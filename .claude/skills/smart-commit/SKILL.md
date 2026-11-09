@@ -28,8 +28,8 @@ Si la rama es `main` o `develop`, para y avisa: se trabaja en
 2. **Commits atómicos.** Agrupa los cambios por responsabilidad: una
    funcionalidad, un fix o unos docs por commit.
 3. **Mensaje.** `<tipo>(<ámbito>): <resumen en imperativo y minúscula>`, en
-   español y sin punto final, emojis ni número de versión. Cada commit termina
-   con la línea `Co-Authored-By` de la sesión.
+   español y sin punto final, emojis ni número de versión. Sin líneas `Co-Authored-By` ni pies de atribución ("Generated with Claude Code" o similares)
+   (AGENTS.md regla 3).
 
 ## 3. Propuesta (espera confirmación)
 

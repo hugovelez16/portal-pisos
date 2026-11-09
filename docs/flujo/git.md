@@ -29,7 +29,8 @@ Sin punto final. Ejemplo:
 feat(inmuebles): añade alta de inmueble con datos registrales
 ```
 
-Los commits son atómicos: un cambio lógico por commit.
+Los commits son atómicos: un cambio lógico por commit. Sin líneas `Co-Authored-By` ni pies de atribución ("Generated with Claude Code" o similares) en commits
+ni PR.
 
 ## PR y merge
 

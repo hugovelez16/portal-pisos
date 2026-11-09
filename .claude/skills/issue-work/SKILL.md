@@ -84,7 +84,7 @@ vuelta del límite de 3.
    el subtítulo que toque, con `(#<n>)` al final.
 2. **Commits.** Sigue `docs/flujo/git.md`: commits atómicos, en español, sin
    emojis. Antes revisa `git status -s` y no metas ficheros ajenos a la issue.
-   Cada commit termina con la línea `Co-Authored-By` de la sesión.
+   Sin líneas `Co-Authored-By` ni pies de atribución ("Generated with Claude Code" o similares) en commits ni en el PR (AGENTS.md regla 3).
 3. **Push.** `git push -u origin <rama>`.
 4. **PR.** Escribe el cuerpo en el scratchpad con las secciones de
    `.github/pull_request_template.md`. Incluye `Closes #<n>` y la verificación

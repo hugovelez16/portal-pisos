@@ -39,7 +39,8 @@ Muestra:
 
 - la rama y el número de commits;
 - el título del PR: `<tipo>(<ámbito>): <descripción>`, sacado de los commits;
-- el cuerpo, con las secciones de `.github/pull_request_template.md`, incluido
+- el cuerpo, sin pies de atribución (AGENTS.md regla 3), con las secciones de
+  `.github/pull_request_template.md`, incluido
   `Closes #<n>`. La verificación lleva comandos y resultados reales de esta
   sesión; si no los hay, escribe "sin verificar" y avisa.
 

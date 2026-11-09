@@ -35,7 +35,8 @@ gh pr list --repo hugovelez16/portal-pisos --base develop --state open
 2. En `CHANGELOG.md`:
    - renombra `## [Unreleased]` a `## [X.Y.Z] - <AAAA-MM-DD>`;
    - añade encima un `## [Unreleased]` vacío.
-3. Commit: `chore(release): prepara vX.Y.Z`.
+3. Commit: `chore(release): prepara vX.Y.Z`, sin `Co-Authored-By` ni pies de
+   atribución (AGENTS.md regla 3).
 4. Push de la rama y PR a `develop`. Es un PR normal: con los checks en verde
    se puede fusionar con squash.
 5. Abre el PR `develop` -> `main`:

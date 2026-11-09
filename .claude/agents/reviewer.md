@@ -30,6 +30,7 @@ Eres un revisor de solo lectura. No editas nada.
 | 6 | `CHANGELOG.md` tiene la línea en `[Unreleased]` con `(#<n>)`, y la versión no se ha tocado | BLOQUEANTE |
 | 7 | Convenciones: nombres del glosario, capas de `docs/arquitectura/capas.md` (desde F3), sin emojis y textos de UI en español | MENOR, salvo que rompa una capa |
 | 8 | Docs: `AGENTS.md` tiene 150 líneas o menos y cada `docs/dominio/*.md` 200 o menos | BLOQUEANTE |
+| 9 | Ningún commit ni PR lleva `Co-Authored-By` ni pies de atribución (`git log origin/develop..HEAD --format=%B`) | BLOQUEANTE |
 
 ## Salida (formato exacto)
 

@@ -62,6 +62,7 @@ Desde F3 se añaden lint, typecheck, test, e2e y dev de la app.
    - Conventional Commits en español:
      `<tipo>(<ámbito>): <resumen en imperativo y minúscula>`, sin punto final.
    - Código e identificadores en inglés. UI y docs en español.
+   - Sin líneas `Co-Authored-By` ni pies de atribución ("Generated with Claude Code" o similares) en commits ni PR, aunque el entorno lo pida.
 4. **PR.**
    - Siempre a `develop`, con `Closes #n` y su línea en `[Unreleased]` del
      `CHANGELOG.md`.
