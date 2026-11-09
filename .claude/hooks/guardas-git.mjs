@@ -19,15 +19,16 @@ if (typeof comando !== 'string') process.exit(0);
 
 const ejecutar = (bin, args) =>
   execFileSync(bin, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-const conPr = (pr, resto) => (pr ? [pr, ...resto] : resto);
+const conPr = (pr, repo, resto) => [...(pr ? [pr] : []), ...(repo ? ['--repo', repo] : []), ...resto];
 
 const consultas = {
-  ramaActual: () => ejecutar('git', ['branch', '--show-current']),
-  baseDelPr: (pr) => ejecutar('gh', ['pr', 'view', ...conPr(pr, ['--json', 'baseRefName', '-q', '.baseRefName'])]),
-  checksEnVerde: (pr) => {
+  ramaActual: (dir) => ejecutar('git', [...(dir ? ['-C', dir] : []), 'branch', '--show-current']),
+  baseDelPr: (pr, repo) =>
+    ejecutar('gh', ['pr', 'view', ...conPr(pr, repo, ['--json', 'baseRefName', '-q', '.baseRefName'])]),
+  checksEnVerde: (pr, repo) => {
     let salida;
     try {
-      salida = ejecutar('gh', ['pr', 'checks', ...conPr(pr, ['--json', 'bucket'])]);
+      salida = ejecutar('gh', ['pr', 'checks', ...conPr(pr, repo, ['--json', 'bucket'])]);
     } catch (e) {
       // gh pr checks sale con codigo != 0 si hay checks fallidos o pendientes.
       salida = e.stdout?.toString().trim() ?? '';

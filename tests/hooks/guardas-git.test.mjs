@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluarComando } from '../../.claude/hooks/lib/guardas-git.mjs';
 
-function consultas({ rama = 'feat/1-x', base = 'develop', verde = true, onPr } = {}) {
+function consultas({ rama = 'feat/1-x', ramas = {}, base = 'develop', verde = true, onPr } = {}) {
   return {
-    ramaActual: () => rama,
-    baseDelPr: (pr) => {
-      onPr?.(pr);
+    ramaActual: (dir) => (dir !== undefined && dir in ramas ? ramas[dir] : rama),
+    baseDelPr: (pr, repo) => {
+      onPr?.(pr, repo);
       return base;
     },
     checksEnVerde: () => verde,
@@ -32,6 +32,32 @@ const casos = [
   ['git status', {}, false],
   ['ls', {}, false],
   ['echo "git push origin main"', {}, false],
+  // opciones globales y prefijos
+  ['git -C ../otro push origin develop', {}, true],
+  ['git -c core.x=1 push origin main', {}, true],
+  ['git --no-pager push origin main', {}, true],
+  ['env git push origin main', {}, true],
+  ['FOO=1 git push origin main', {}, true],
+  ['command git push origin main', {}, true],
+  ['(git push origin main)', {}, true],
+  ['bash -c "git push origin main"', {}, true],
+  ["sh -c 'git push --force'", {}, true],
+  ['gh pr -R hugovelez16/portal-pisos merge 40', { base: 'main' }, true],
+  ['gh -R hugovelez16/portal-pisos pr merge 40', { base: 'main' }, true],
+  // destinos y opciones de push
+  ['git push origin HEAD', { rama: 'develop' }, true],
+  ['git push origin @', { rama: 'main' }, true],
+  ['git push origin HEAD:HEAD', { rama: 'develop' }, true],
+  ['git push origin HEAD', { rama: 'feat/4-y' }, false],
+  ['git push -uf origin feat/4-y', {}, true],
+  ['git push --mirror', {}, true],
+  ['git push --all origin', {}, true],
+  ['git push -u origin feat/4-y', {}, false],
+  ['git push --tags origin', {}, false],
+  // directorio del comando
+  ['cd ../wt && git push', { rama: 'develop', ramas: { '../wt': 'feat/9-z' } }, false],
+  ['cd ../main && git push', { rama: 'feat/9-z', ramas: { '../main': 'develop' } }, true],
+  ['git -C ../wt push', { rama: 'develop', ramas: { '../wt': 'feat/9-z' } }, false],
 ];
 
 for (const [comando, ctx, esperado] of casos) {
@@ -47,6 +73,16 @@ test('gh pr merge sin numero consulta el PR de la rama actual', () => {
   const r = evaluarComando('gh pr merge --squash', consultas({ onPr: (pr) => vistos.push(pr) }));
   assert.equal(r.bloquear, false);
   assert.deepEqual(vistos, [undefined]);
+});
+
+test('gh pr merge salta los valores de opciones y pasa --repo', () => {
+  const vistos = [];
+  const r = evaluarComando(
+    'gh pr merge --repo hugovelez16/portal-pisos -t "titulo con espacios" -b cuerpo 5 --squash',
+    consultas({ onPr: (pr, repo) => vistos.push([pr, repo]) }),
+  );
+  assert.equal(r.bloquear, false);
+  assert.deepEqual(vistos, [['5', 'hugovelez16/portal-pisos']]);
 });
 
 test('gh pr merge con numero pasa el numero a las consultas', () => {

@@ -27,7 +27,7 @@ Eres un revisor de solo lectura. No editas nada.
 | 3 | Toda consulta o mutación de datos de usuario filtra por el `owner_id` de la sesión, y ninguna acepta `owner_id` del cliente (AGENTS.md regla 7) | BLOQUEANTE |
 | 4 | No hay secretos, tokens ni ficheros `.env*` en el diff | BLOQUEANTE |
 | 5 | Nada fuera del alcance de la issue (AGENTS.md regla 10) | BLOQUEANTE si cambia comportamiento; MENOR si es cosmético |
-| 6 | `CHANGELOG.md` tiene la línea en `[Unreleased]` con `(#<n>)`, y la versión no se ha tocado | BLOQUEANTE |
+| 6 | `CHANGELOG.md` tiene la línea en `[Unreleased]` con `(#<n>)`, y la versión no se ha tocado. Excepciones (skill `release`): el PR `chore(release): prepara vX.Y.Z` solo pasa `[Unreleased]` a `[X.Y.Z]`, y el PR `chore/<m>-subir-version` solo sube la versión | BLOQUEANTE |
 | 7 | Convenciones: nombres del glosario, capas de `docs/arquitectura/capas.md` (desde F3), sin emojis y textos de UI en español | MENOR, salvo que rompa una capa |
 | 8 | Docs: `AGENTS.md` tiene 150 líneas o menos y cada `docs/dominio/*.md` 200 o menos | BLOQUEANTE |
 | 9 | Ningún commit ni PR lleva `Co-Authored-By` ni pies de atribución (`git log origin/develop..HEAD --format=%B`) | BLOQUEANTE |

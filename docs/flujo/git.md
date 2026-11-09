@@ -49,9 +49,12 @@ Ejemplo:
    que vive en `package.json` desde F3.
 2. Cada merge a `develop` despliega `0.3.0-dev.N`, donde N es el
    `github.run_number`. Por ejemplo, `0.3.0-dev.17`.
-3. `/release` abre el PR `chore(release): v0.3.0`. Ese PR pasa `[Unreleased]`
-   a `## [0.3.0] - <fecha>`. El usuario hace el merge y se publican `v0.3.0` y
-   `latest`.
+3. `/release`:
+   1. Crea una issue de release.
+   2. Abre a `develop` el PR `chore(release): prepara v0.3.0`, que pasa
+      `[Unreleased]` a `## [0.3.0] - <fecha>`.
+   3. Abre el PR de `develop` a `main`. El usuario hace el merge y se publican
+      `v0.3.0` y `latest`.
 4. Un PR `chore/<n>-subir-version` lleva `develop` a `0.4.0`.
 
 ## Protección local
@@ -70,5 +73,15 @@ El plan Free de GitHub no protege ramas en repos privados. Lo que protege es:
   git config core.hooksPath .githooks
   ```
 
-Límite: GitHub no impide nada en el servidor. Un push desde otra máquina o un
-merge desde la web se saltan estas protecciones.
+Límites:
+
+- GitHub no impide nada en el servidor. Un push desde otra máquina o un merge
+  desde la web se saltan estas protecciones.
+- `proteger-ramas` solo vigila Edit y Write. Una edición por Bash (`sed -i`,
+  `>`) o un `git commit` en `develop` no lo para nada. Lo que sí queda
+  bloqueado es el push posterior.
+- `bloquear-env` es conservador: también bloquea comandos que no leen el
+  contenido, como `ls .env`, `test -f .env` o `cp .env.example .env`. Esos los
+  ejecuta el usuario con `!`. Tampoco detecta ofuscaciones de shell.
+- `guardas-git` evalúa `git push` en la rama del directorio del comando (`cd` y
+  `git -C` incluidos). Si no puede consultar un PR, bloquea el merge.

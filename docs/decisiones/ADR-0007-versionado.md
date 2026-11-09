@@ -18,8 +18,9 @@ Se usa SemVer con prereleases en dev:
    `0.3.0-dev.<github.run_number>`, etiquete con ella la imagen en GHCR, cree
    el tag git `v0.3.0-dev.N` y despliegue el stack dev.
 3. Release:
-   - Un PR de `develop` a `main` (skill `release`) fija la versión y pasa
-     `[Unreleased]` a `[0.3.0]` en el CHANGELOG.
+   - Un PR `chore(release): prepara v0.3.0` a `develop` (skill `release`, con
+     su propia issue) pasa `[Unreleased]` a `[0.3.0]` en el CHANGELOG.
+   - Después se abre el PR de `develop` a `main`.
    - El merge lo hace el usuario.
    - `deploy-prod` publica `v0.3.0` y `latest`.
 4. Después de la release, un PR a `develop` sube la versión a la siguiente.

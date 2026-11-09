@@ -103,6 +103,7 @@ vuelta del límite de 3.
 
    ```bash
    gh pr merge <pr> --squash --delete-branch
+   scripts/project-estado.sh <n> "Hecho"
    ```
 
    Si no se cumplen las dos condiciones, comenta en el PR qué falta y para.

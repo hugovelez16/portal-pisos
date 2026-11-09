@@ -30,9 +30,13 @@ El campo `Estado` tiene estos valores:
 | Listo para agente | Cumple el criterio de abajo | `/issue-triage` |
 | En curso | Tiene worktree y agente | `/issue-start` |
 | En revisión | PR abierto | `/issue-work` |
-| Hecho | PR fusionado | Se mueve sola al cerrarse la issue; si no, `scripts/project-estado.sh` |
+| Hecho | PR fusionado | `/issue-work` después del merge; si no, a mano con `scripts/project-estado.sh` |
 
 Para cambiar el estado: `scripts/project-estado.sh <n> "<Estado>"`.
+
+Usa siempre el campo `Estado`. El campo `Status`, que GitHub crea por defecto,
+se ignora: las automatizaciones de GitHub solo lo mueven a él y no a `Estado`.
+La vista Board del Project se agrupa por `Estado`.
 
 ## Cuándo una issue está lista para un agente
 

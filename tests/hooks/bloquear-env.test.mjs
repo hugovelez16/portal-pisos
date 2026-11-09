@@ -21,6 +21,10 @@ const casos = [
   ['Bash', { command: 'cat ".env"' }, 2],
   ['Bash', { command: 'cat .env.example' }, 0],
   ['Bash', { command: 'echo hola' }, 0],
+  ['Bash', { command: 'cat .env*' }, 2],
+  ['Grep', { pattern: 'KEY', path: '/x/.env' }, 2],
+  ['Grep', { pattern: 'KEY', glob: '.env*' }, 2],
+  ['Grep', { pattern: 'KEY', path: '/x/src', glob: '*.ts' }, 0],
 ];
 
 for (const [tool_name, tool_input, codigo] of casos) {

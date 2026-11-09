@@ -8,7 +8,7 @@
         ]
       },
       {
-        "matcher": "Read|Bash",
+        "matcher": "Read|Grep|Bash",
         "hooks": [
           { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bloquear-env.mjs\"" }
         ]

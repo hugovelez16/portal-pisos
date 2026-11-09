@@ -31,15 +31,25 @@ gh pr list --repo hugovelez16/portal-pisos --base develop --state open
 
 ## 3. PR de release
 
-1. Crea la rama `chore/release-vX.Y.Z` desde `origin/develop`, en un worktree.
-2. En `CHANGELOG.md`:
+1. Crea la issue con `/issue-create`:
+   - título `chore(release): vX.Y.Z`;
+   - labels `tipo/chore`, `area/flujo` y `prioridad/alta`;
+   - milestone `v1` si aplica.
+
+   Te da `<n>`.
+2. Crea la rama `chore/<n>-release-vX-Y-Z` desde `origin/develop`, en un
+   worktree.
+3. En `CHANGELOG.md`:
    - renombra `## [Unreleased]` a `## [X.Y.Z] - <AAAA-MM-DD>`;
    - añade encima un `## [Unreleased]` vacío.
-3. Commit: `chore(release): prepara vX.Y.Z`, sin `Co-Authored-By` ni pies de
+
+   Es la excepción a la regla 4: este PR no añade una línea nueva.
+4. Commit: `chore(release): prepara vX.Y.Z`, sin `Co-Authored-By` ni pies de
    atribución (AGENTS.md regla 3).
-4. Push de la rama y PR a `develop`. Es un PR normal: con los checks en verde
-   se puede fusionar con squash.
-5. Abre el PR `develop` -> `main`:
+5. Push de la rama y PR a `develop` con `Closes #<n>`. Merge con squash solo si
+   se cumplen las dos condiciones: checks en verde y `reviewer` con `APTO`
+   (AGENTS.md regla 5). Después, `scripts/project-estado.sh <n> "Hecho"`.
+6. Abre el PR `develop` -> `main`:
 
    ```bash
    gh pr create --repo hugovelez16/portal-pisos --base main --head develop \
@@ -47,7 +57,7 @@ gh pr list --repo hugovelez16/portal-pisos --base develop --state open
    ```
 
    El cuerpo lleva la sección `[X.Y.Z]` del CHANGELOG y la verificación.
-6. Avisa al usuario: "PR de release listo: <url>. El merge (merge commit) lo
+7. Avisa al usuario: "PR de release listo: <url>. El merge (merge commit) lo
    haces tú cuando los checks estén en verde."
 
 ## 4. Después del merge (cuando el usuario lo confirme)
@@ -56,11 +66,16 @@ gh pr list --repo hugovelez16/portal-pisos --base develop --state open
    `gh pr view <pr> --json state,mergedAt`.
 2. Desde F3, `deploy-prod` publica `vX.Y.Z` y `latest`. Comprueba que el run
    terminó bien.
-3. Rama `chore/<n>-subir-version` desde `origin/develop`:
-   - Desde F3, sube `package.json` (y el lockfile) a la siguiente versión. Por
-     defecto es el siguiente minor; pregunta si es un patch.
-   - Antes de F3 no hay nada que subir: omite este paso.
-4. Haz el PR a `develop` siguiendo `/smart-pr`.
+3. **Antes de F3 no hay nada que subir: omite este paso.**
+
+   Desde F3:
+   1. Crea la issue `chore(release): sube develop a vX.Y.Z` con
+      `/issue-create`. Te da `<m>`.
+   2. Crea la rama `chore/<m>-subir-version` desde `origin/develop`.
+   3. Sube `package.json` y el lockfile a la siguiente versión. Por defecto es
+      el siguiente minor; pregunta si es un patch.
+   4. Haz el PR a `develop` con `Closes #<m>`, siguiendo `/smart-pr`. Es otra
+      excepción a la regla 4: no añade línea de CHANGELOG.
 
 ## 5. Informe
 
