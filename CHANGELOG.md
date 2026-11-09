@@ -6,3 +6,5 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 ## [Unreleased]
 
 ### Añadido
+
+- Base del proyecto: docs, ADRs, hooks de protección local, skills y CI (#1)
