@@ -11,6 +11,19 @@ Una issue equivale a un worktree, una rama, un agente y un PR.
 
 En los ejemplos, `ORCA="${ORCA_CLI_COMMAND:-orca-ide}"`.
 
+## Dónde viven los worktrees
+
+Siempre fuera del checkout del repo (`/home/usuario/00_datos/portal-pisos`).
+Nunca dentro de él.
+
+| Cómo se crea | Dónde |
+|---|---|
+| Orca (`/issue-start`) | El directorio de worktrees configurado en los ajustes de Orca |
+| Terminal, sin Orca | `/home/usuario/00_datos/portal-pisos.worktrees/<n>-<descripcion>` |
+
+El checkout principal se queda siempre en `develop` y solo se usa para
+sincronizar (`/daily-sync`) y para lanzar issues (`/issue-start`).
+
 ## Configuración (una vez)
 
 ```bash

@@ -8,3 +8,4 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 ### Añadido
 
 - Base del proyecto: docs, ADRs, hooks de protección local, skills y CI (#1)
+- Documenta que los worktrees viven siempre fuera del checkout (#34)
