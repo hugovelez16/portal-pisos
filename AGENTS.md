@@ -58,6 +58,9 @@ Desde F3 se añaden lint, typecheck, test, e2e y dev de la app.
    - Nunca trabajes en `main` ni en `develop`; los hooks lo bloquean.
    - Usa ramas `<tipo>/<n>-<descripcion-en-español>`, por ejemplo
      `docs/7-reglas-inmueble`.
+   - Cada issue se trabaja en su worktree, que vive siempre FUERA del checkout:
+     en el directorio de Orca o en `../portal-pisos.worktrees/`
+     (`docs/flujo/orca.md`).
 3. **Commits.**
    - Conventional Commits en español:
      `<tipo>(<ámbito>): <resumen en imperativo y minúscula>`, sin punto final.
