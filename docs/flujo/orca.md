@@ -1,0 +1,80 @@
+# Flujo con Orca
+
+Una issue equivale a un worktree, una rama, un agente y un PR.
+
+## CLI
+
+- Fuera de las terminales de Orca, la CLI es `orca-ide`, o
+  `$ORCA_CLI_COMMAND` si está definida.
+- En Linux, `orca` a secas es el lector de pantalla de GNOME.
+- Dentro de las terminales de Orca, `orca` funciona.
+
+En los ejemplos, `ORCA="${ORCA_CLI_COMMAND:-orca-ide}"`.
+
+## Configuración (una vez)
+
+```bash
+$ORCA repo add --path /home/usuario/00_datos/portal-pisos
+$ORCA repo set-base-ref --repo path:/home/usuario/00_datos/portal-pisos --ref origin/develop
+```
+
+Comprueba los flags con `$ORCA repo add --help` y
+`$ORCA repo set-base-ref --help` si fallan.
+
+## Ciclo de una issue
+
+1. **Lanzar** (skill `/issue-start <n>`, desde el checkout principal):
+
+   ```bash
+   git fetch origin
+   $ORCA worktree create \
+     --repo path:/home/usuario/00_datos/portal-pisos \
+     --name <n>-<descripcion> \
+     --no-parent \
+     --base-branch origin/develop \
+     --branch <tipo>/<n>-<descripcion> \
+     --issue <n> \
+     --agent claude \
+     --prompt "/issue-work <n>" \
+     --json
+   scripts/project-estado.sh <n> "En curso"
+   ```
+
+   - En F0, F1 y F2 no se pasa `--setup run`, porque todavía no hay
+     `orca.yaml`. Se añade en F3.
+   - El agente arranca en bypass permissions. Los hooks de
+     `.claude/settings.json` siguen activos y son la barrera.
+
+2. **Trabajar:** el agente sigue `/issue-work <n>`: plan, TDD, verificación,
+   `reviewer`, PR a `develop` y merge si procede.
+
+3. **Otro agente en el mismo worktree** (por ejemplo, para revisar):
+
+   ```bash
+   $ORCA agent launch --agent claude --worktree path:<ruta-del-worktree> --prompt "<encargo>" --json
+   ```
+
+4. **Limpiar:** archiva el worktree desde Orca. Desde F3, `bin/orca-archive`
+   baja el compose del worktree con `down -v`.
+
+5. **Actualizar** el checkout principal: `/daily-sync`.
+
+## Sin Orca (terminal pura)
+
+```bash
+git fetch origin
+git worktree add --no-track -b <tipo>/<n>-<descripcion> \
+  ../portal-pisos.worktrees/<n>-<descripcion> origin/develop
+cd ../portal-pisos.worktrees/<n>-<descripcion>
+claude "/issue-work <n>"
+```
+
+Limpieza:
+
+```bash
+git worktree remove ../portal-pisos.worktrees/<n>-<descripcion>
+git branch -D <tipo>/<n>-<descripcion>
+```
+
+`-D` porque el squash merge deja la rama sin fusionar a ojos de git. Úsalo
+solo después de confirmar que el PR está fusionado.

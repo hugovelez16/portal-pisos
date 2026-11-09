@@ -1,19 +1,120 @@
 # AGENTS.md
 
-Fuente única de reglas para agentes (Claude Code, Codex y los agentes lanzados con Orca).
+Fuente única de reglas para los agentes (Claude Code, también los que lanza
+Orca) y para las personas. `CLAUDE.md` solo importa este fichero.
 
-## Estado del proyecto
+## Qué es
 
-Fase de definición, iniciada el 2026-11-09. Todavía no hay código.
+Es un SaaS de gestión de inmuebles. Cada usuario registra sus pisos, los
+contratos de servicio, los contactos, los inquilinos y contratos de alquiler,
+y los gastos e ingresos. Detalle en
+[docs/producto/vision.md](docs/producto/vision.md).
 
-1. Antes de preguntar nada al usuario, lee `docs/preguntas-abiertas.md`. Ahí
-   están las decisiones cerradas (D*) y las preguntas pendientes (P*).
-2. No vuelvas a preguntar decisiones cerradas.
-3. No generes código, no hagas scaffolding y no instales dependencias hasta que
-   el spec esté aprobado.
+## Estado
 
-## Reglas provisionales
+- Fase **F0 terminada**. Siguiente: **F1, reglas de dominio**, con una issue
+  por agregado.
+- Hoja de ruta:
+  - F0: base del proyecto.
+  - F1: dominio.
+  - F2: Figma.
+  - F3: bootstrap de código desde `microapp-template`.
+  - F4: funcionalidades.
+  - F5: release v1.
+- Todavía no hay código de aplicación. No crees `package.json`, compose ni
+  `src/` antes de F3.
 
-- Commits y ramas en español, con Conventional Commits. Código e
-  identificadores en inglés.
-- Docs y UI en español.
+## Qué leer según la tarea
+
+No leas todo `docs/`. Lee la issue, este fichero y lo que la issue cite en
+"Contexto a leer". El índice completo está en [docs/README.md](docs/README.md).
+
+| Tarea | Lee además |
+|---|---|
+| Reglas de dominio (F1) | `docs/dominio/borrador-modelo.md` (la sección de tu entidad) y `docs/producto/glosario.md` |
+| Diseño (F2) | `docs/diseno/README.md` y el fichero de dominio de la pantalla |
+| Código (F3 en adelante) | `docs/arquitectura/capas.md`, el fichero de dominio citado y el glosario |
+| Infra o despliegue | `docs/arquitectura/infra.md` y los ADR 0007 a 0009 |
+| Git, issues o Orca | `docs/flujo/git.md`, `docs/flujo/issues.md` y `docs/flujo/orca.md` |
+| Por qué se decidió algo | `docs/decisiones/ADR-*.md` |
+
+## Comandos
+
+| Qué | Comando |
+|---|---|
+| Tests (hooks y estructura) | `node --test 'tests/**/*.test.mjs'` |
+| Lint de Markdown | `npx --yes markdownlint-cli2@0.18.1` |
+| Mover una issue en el Project | `scripts/project-estado.sh <n> "<Estado>"` |
+| Activar el hook git (una vez por clon) | `git config core.hooksPath .githooks` |
+
+Desde F3 se añaden lint, typecheck, test, e2e y dev de la app.
+
+## Reglas
+
+1. **Contexto.** Lee solo la issue, este fichero y el contexto que la issue
+   cite. Si falta contexto, pídelo con un comentario en la issue; no explores
+   el repo entero.
+2. **Ramas.**
+   - Nunca trabajes en `main` ni en `develop`; los hooks lo bloquean.
+   - Usa ramas `<tipo>/<n>-<descripcion-en-español>`, por ejemplo
+     `docs/7-reglas-inmueble`.
+3. **Commits.**
+   - Conventional Commits en español:
+     `<tipo>(<ámbito>): <resumen en imperativo y minúscula>`, sin punto final.
+   - Código e identificadores en inglés. UI y docs en español.
+4. **PR.**
+   - Siempre a `develop`, con `Closes #n` y su línea en `[Unreleased]` del
+     `CHANGELOG.md`.
+   - No toques la versión (ADR-0007).
+5. **Merge.**
+   - Solo puedes hacer merge a `develop`, con `gh pr merge <n> --squash
+     --delete-branch`, y solo si se cumplen las dos condiciones: checks en
+     verde y `reviewer` con `APTO`.
+   - Nunca hagas merge a `main`: lo hace el usuario.
+6. **Dominio.**
+   - Toda regla de negocio vive en `docs/dominio/` con un ID (`R-INM-01`).
+   - El código y los tests citan ese ID.
+   - Si una regla falta o es ambigua, para y pregunta en la issue.
+7. **Aislamiento.** Toda consulta o mutación de datos de usuario filtra por el
+   `owner_id` de la sesión (ADR-0002). Si falta el filtro, es bloqueante.
+8. **Secretos.** No leas ni imprimas `.env*` (salvo `.env.example`), tokens ni
+   credenciales. Si ves uno en claro, avisa.
+9. **Verificación.** No afirmes que algo funciona sin haber ejecutado el
+   comando. Cita el comando y su resultado.
+10. **Alcance.**
+    - No añadas funcionalidades, abstracciones ni refactors que la issue no
+      pida.
+    - Las ideas nuevas se apuntan con `/issue-create`.
+11. **Formato.** Sin emojis en código, docs, commits ni PR. Los logs usan los
+    prefijos `[INFO]`, `[WARNING]` y `[ERROR]`.
+12. **Docs vivos.**
+    - Si cambia una decisión, actualiza su ADR en el mismo PR.
+    - Ningún `docs/dominio/*.md` pasa de unas 200 líneas, y este fichero no
+      pasa de 150.
+
+## Flujo con agentes
+
+1. `/issue-create`: la idea pasa a issue en Backlog.
+2. `/issue-triage`: se completa el contexto, las reglas y los criterios, y la
+   issue pasa a "Listo para agente".
+3. `/issue-start <n>`, desde el checkout principal: crea el worktree con Orca
+   desde `origin/develop` y lanza un agente con `/issue-work <n>`.
+4. `/issue-work <n>`, dentro del worktree:
+   1. plan;
+   2. TDD;
+   3. verificación;
+   4. subagente `reviewer`;
+   5. commit;
+   6. PR.
+5. Si los checks están en verde y `reviewer` da `APTO`, el agente hace squash
+   merge a `develop`. Si no, comenta en el PR y para.
+6. Archivar el worktree en Orca.
+7. `/release`: PR de `develop` a `main`. El merge lo hace el usuario.
+
+Los comandos exactos están en [docs/flujo/orca.md](docs/flujo/orca.md).
+
+## Cómo dar contexto a un subagente
+
+Pásale el texto de las reglas que afectan a la tarea (con sus IDs), las rutas
+exactas de los ficheros que debe tocar y el criterio de aceptación. No le digas
+"lee docs/".
