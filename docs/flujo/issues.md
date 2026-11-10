@@ -18,7 +18,12 @@ apuntado fuera.
 | `tipo/*` | `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci` |
 | `area/*` | `dominio`, `frontend`, `backend`, `infra`, `diseno`, `flujo`, `legal` |
 | `prioridad/*` | `alta`, `media`, `baja` |
+| `modelo/*` | `opus` |
 | otras | `bloqueada` |
+
+Sin label `modelo/*`, `/issue-start` lanza el agente con Sonnet. Pon
+`modelo/opus` solo en issues que exigen criterio: redacción de dominio, diseño
+o arquitectura con decisiones abiertas.
 
 ## Project "portal-pisos"
 

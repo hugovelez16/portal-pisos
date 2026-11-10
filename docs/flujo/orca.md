@@ -48,6 +48,8 @@ Comprueba los flags con `$ORCA repo add --help` y
      --branch <tipo>/<n>-<descripcion> \
      --issue <n> \
      --agent claude \
+     --model <sonnet|opus> \
+     --effort medium \
      --prompt "/issue-work <n>" \
      --json
    ```
@@ -75,6 +77,11 @@ Comprueba los flags con `$ORCA repo add --help` y
 
    - En F0, F1 y F2 no se pasa `--setup run`, porque todavía no hay
      `orca.yaml`. Se añade en F3.
+   - Modelo: `sonnet` con esfuerzo `medium` por defecto. `opus` (también con
+     `medium`) solo si la issue tiene la label `modelo/opus`.
+   - Como máximo 2 issues en "En curso" a la vez. `/issue-start` para si ya
+     hay 2. Dos issues en paralelo no deben compartir "Ficheros probables",
+     salvo `CHANGELOG.md`.
    - El agente arranca en bypass permissions. Los hooks de
      `.claude/settings.json` siguen activos y son la barrera.
 
