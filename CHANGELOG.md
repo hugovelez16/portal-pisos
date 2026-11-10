@@ -12,6 +12,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - Reglas de dominio de Inmueble (`docs/dominio/inmueble.md`) (#2)
 - Reglas de dominio de Contacto (`docs/dominio/contacto.md`) (#4)
 - `/issue-start` comprueba que el agente recibe `/issue-work <n>` y lo reenvía si no (#36)
+- Reglas de dominio de Movimiento, cobro de alquiler y categoría (`docs/dominio/movimiento.md`) (#6)
 - Reglas de dominio de Contrato de servicio (`docs/dominio/contrato-servicio.md`) (#3)
 - Reglas de dominio de Usuario, admin y RGPD (`docs/dominio/usuario.md`) (#7)
 
