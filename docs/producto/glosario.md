@@ -7,6 +7,12 @@ el mismo PR que lo introduce.
 | Término | Código | Nota |
 |---|---|---|
 | Inmueble, piso | `Property` | |
+| Dirección | `address` | Campo de `Property` |
+| Registro de la propiedad | `landRegistry` | Campo de `Property` |
+| Escritura | `deedUrl` | Enlace al documento (ADR-0005) |
+| Referencia catastral | `cadastralReference` | Campo de `Property` |
+| Notas | `notes` | Texto libre |
+| Archivar, archivado | `archive` / `archivedAt` | Dejar de usar un inmueble sin borrarlo |
 | Contrato de servicio | `ServiceContract` | Agua, luz, gas, TV, internet, seguro, comunidad u otro |
 | Tipo de servicio | `ServiceType` | |
 | Titular | `holder` | A nombre de quién está el contrato de servicio |
