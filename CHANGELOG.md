@@ -11,3 +11,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - Documenta que los worktrees viven siempre fuera del checkout (#34)
 - Reglas de dominio de Inmueble (`docs/dominio/inmueble.md`) (#2)
 - `/issue-start` comprueba que el agente recibe `/issue-work <n>` y lo reenvía si no (#36)
+
+### Cambiado
+
+- Los subagentes usan Sonnet por defecto y Haiku en tareas acotadas; Opus queda para el orquestador (#39)

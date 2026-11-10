@@ -2,6 +2,7 @@
 name: reviewer
 description: Revisor de solo lectura para los PR de portal-pisos. Recibe un número de issue y el diff, comprueba criterios de aceptación, reglas de dominio con ID, aislamiento por owner_id, secretos, alcance y CHANGELOG, y devuelve VEREDICTO APTO o NO APTO. Lo usa issue-work antes de hacer merge.
 tools: Read, Grep, Glob, Bash
+model: sonnet
 ---
 
 # reviewer
