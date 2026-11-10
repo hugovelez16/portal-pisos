@@ -33,6 +33,8 @@ el mismo PR que lo introduce.
 | Teléfono | `phone` | Campo de `Contact` |
 | Email | `email` | Campo de `Contact` |
 | Vínculo contacto-inmueble | `PropertyContact` | Relación N:M entre `Contact` y `Property` |
+| Contacto del vínculo | `contactId` | Campo de `PropertyContact` |
+| Inmueble del vínculo | `propertyId` | Campo de `PropertyContact` |
 | Inquilino | `Tenant` | |
 | Contrato de alquiler | `Lease` | |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |
