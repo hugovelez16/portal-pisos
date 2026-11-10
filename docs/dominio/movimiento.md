@@ -49,7 +49,7 @@ categoría (`Category`), de la lista base o creada por el usuario (P3).
 | Nombre | `name` | texto | Sí | Lo que se muestra en la UI |
 
 Lista base (P3 y P5): luz (`electricity`), agua (`water`), gas (`gas`),
-comunidad (`communityFees`), seguro (`insurance`), IBI (`propertyTax`),
+comunidad (`community`), seguro (`insurance`), IBI (`propertyTax`),
 hipoteca (`mortgage`), reparaciones (`repairs`), limpieza (`cleaning`), butano
 (`butane`) y otros (`other`).
 
