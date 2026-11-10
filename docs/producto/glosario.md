@@ -29,7 +29,19 @@ el mismo PR que lo introduce.
 | Titular | `holder` | A nombre de quién está el contrato de servicio |
 | Contacto | `Contact` | Agenda común del usuario |
 | Inquilino | `Tenant` | |
+| Nombre | `name` | Campo de `Tenant`: nombre y apellidos |
+| DNI o NIE | `idNumber` | Campo de `Tenant` |
+| Teléfono | `phone` | Texto libre |
+| Email | `email` | |
+| Documento de identidad | `idDocumentUrl` | Enlace al DNI o NIE (ADR-0005) |
 | Contrato de alquiler | `Lease` | |
+| Inmueble del contrato | `propertyId` | Campo de `Lease` |
+| Inquilino titular | `tenantId` | Campo de `Lease` |
+| Fecha de inicio / fin | `startDate` / `endDate` | Campos de `Lease`, fechas sin hora |
+| Renta base | `baseRent` | Campo de `Lease`, importe en EUR |
+| Suministros repercutidos | `passThroughServiceTypes` | Campo de `Lease`: lista de `ServiceType` |
+| Contrato firmado | `signedContractUrl` | Enlace al PDF (ADR-0005) |
+| Vigente | `isActive` | Contrato con hoy dentro de su periodo (R-ALQ-13) |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |
 | Ingreso / gasto | `income` / `expense` | Valores de `Transaction.kind` |
 | Categoría | `Category` | Hay una lista base y el usuario puede añadir las suyas |
