@@ -11,12 +11,9 @@ La issue es la especificación. No necesitas la conversación que la originó.
 ## Autorización
 
 Ejecutar esta skill sobre una issue en "Listo para agente" autoriza, solo para
-esa issue y su rama:
-
-- hacer commits;
-- `git push -u origin <rama>`;
-- abrir un PR a `develop`;
-- hacer squash merge a `develop` si se cumplen las condiciones del paso 6.
+esa issue y su rama: hacer commits, `git push -u origin <rama>`, abrir un PR a
+`develop`, sincronizarla con `git merge origin/develop` y hacer squash merge a
+`develop` si se cumplen las condiciones del paso 6.
 
 No autoriza: push a `main` o `develop`, force-push, merge a `main`, tocar otras
 ramas o issues, ni salirse del alcance de la issue. Los hooks bloquean lo
@@ -60,23 +57,15 @@ encargo.
 - Desde F3, además, los comandos de la sección "Comandos" de `AGENTS.md`.
 - Comprueba cada criterio de aceptación con su comando y guarda la salida
   resumida.
-- Tienes como máximo 3 vueltas para corregir. Si después de 3 vueltas sigue
-  fallando algo:
-  1. No hagas push.
-  2. Comenta en la issue qué falla.
-  3. Ejecuta `scripts/project-estado.sh <n> "Backlog"`, añade la label
-     `bloqueada` y para.
+- Tienes como máximo 3 vueltas para corregir. Si después de 3 sigue fallando
+  algo, no hagas push: comenta en la issue qué falla, ejecuta
+  `scripts/project-estado.sh <n> "Backlog"`, añade la label `bloqueada` y para.
 
 ### 5. Revisión
 
-Lanza el subagente `reviewer` y pásale:
-
-- el número de la issue;
-- la salida de `git diff origin/develop...HEAD`;
-- el texto de las reglas citadas.
-
-Con `NO APTO`, corrige y vuelve al paso 4. Cada corrección cuenta como una
-vuelta del límite de 3.
+Lanza el subagente `reviewer` y pásale el número de la issue, la salida de
+`git diff origin/develop...HEAD` y el texto de las reglas citadas. Con
+`NO APTO`, corrige y vuelve al paso 4. Cada corrección cuenta como una vuelta.
 
 ### 6. Entrega
 
@@ -99,7 +88,22 @@ vuelta del límite de 3.
 5. **Checks.** `gh pr checks <pr> --watch`. Si alguno falla:
    1. Diagnostica con `gh run view <id> --log-failed`.
    2. Corrige y vuelve al paso 4. Cuenta como vuelta.
-6. **Merge.** Solo si los checks están en verde y el `reviewer` dio `APTO`:
+6. **Sincronización.** Antes del merge, mira
+   `gh pr view <pr> --json mergeable,mergeStateStatus`. Si es `DIRTY` o
+   `BEHIND`, ejecuta `git fetch origin && git merge origin/develop`. Nunca
+   rebase ni force-push. Resuelve los conflictos así:
+   - `CHANGELOG.md` y `docs/preguntas-abiertas.md`: conserva las dos partes.
+     Si un ID de pregunta se repite, renumera el tuyo.
+   - `docs/producto/glosario.md`: conserva las dos partes. Si un término sale
+     con dos nombres de código, para y comenta en el PR.
+   - Conflicto en otro fichero: para y comenta en el PR.
+
+   Repite la verificación del paso 4, haz commit del merge y push normal.
+   Después mira `gh api repos/{owner}/{repo}/pulls/<pr> --jq .mergeable_state`: con
+   `dirty`, repite la sincronización; con `clean` o `unstable` y sin run para
+   el SHA de cabeza a los 2 minutos, cierra y reabre el PR una vez. Si sigue
+   sin run, comenta en el PR y para. Espera a que los checks pasen otra vez.
+7. **Merge.** Solo si los checks están en verde y el `reviewer` dio `APTO`:
 
    ```bash
    gh pr merge <pr> --squash --delete-branch
@@ -111,10 +115,6 @@ vuelta del límite de 3.
 
 ### 7. Informe
 
-Devuelve:
-
-- la URL de la issue y la del PR;
-- si se hizo merge o no, y por qué;
-- la verificación (comando y resultado);
-- las issues creadas durante el trabajo;
-- el veredicto del `reviewer`.
+Devuelve la URL de la issue y la del PR, si se hizo merge o no y por qué, la
+verificación (comando y resultado), las issues creadas durante el trabajo y el
+veredicto del `reviewer`.
