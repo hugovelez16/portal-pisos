@@ -17,6 +17,11 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | Usuario (P-USR-6) | ¿Cómo se nombra a un admin (semilla, variable de entorno o desde `/admin`)? ¿Un admin puede bloquear, eliminar o quitar el rol a otro admin o a sí mismo? | R-USR-11, R-USR-19 |
 | Usuario (P-USR-7) | Si alguien entra con Google con un email ya registrado con contraseña, ¿se vinculan las dos formas de acceso a la misma cuenta o se rechaza? | R-USR-02, R-USR-06 |
 | Usuario (P-USR-8) | ¿Qué requisitos tiene la contraseña: solo longitud mínima (Better Auth usa 8) u otros? | R-USR-01 |
+| P-CON-1 | ¿Qué datos mínimos tiene un contacto: basta con el nombre o hace falta además al menos un teléfono o un email? | Validación de `Contact` |
+| P-CON-2 | El rol u oficio, ¿es texto libre o una lista base que el usuario puede ampliar, como las categorías (P3)? | Campo `role` de `Contact`, diseño (F2) |
+| P-CON-3 | ¿Se valida el formato del teléfono (por ejemplo, solo dígitos, espacios y `+`) o se acepta cualquier texto? | Validación de `phone` |
+| P-CON-4 | ¿Se pueden crear o quitar vínculos con un inmueble archivado, o los vínculos quedan en solo lectura como el resto del inmueble (R-INM-23)? | Reglas de vínculos de `Contact` |
+| P-CON-5 | ¿Un usuario puede tener dos contactos con el mismo nombre, o con el mismo teléfono o email? | Reglas de unicidad de `Contact` |
 
 ## Dónde viven las decisiones de la fase de definición (2026-11-09)
 
