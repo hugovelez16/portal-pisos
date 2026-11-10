@@ -94,10 +94,26 @@ Comprueba los flags con `$ORCA repo add --help` y
    $ORCA agent launch --agent claude --worktree path:<ruta-del-worktree> --prompt "<encargo>" --json
    ```
 
-4. **Limpiar:** archiva el worktree desde Orca. Desde F3, `bin/orca-archive`
+4. **Reanudar un agente cortado** (límite de uso, sesión cerrada o
+   interrupción con Esc). El trabajo no se pierde: `/issue-work` deja
+   commits locales `wip(<ámbito>): <fase>` y, al arrancar, detecta el estado
+   (commits `wip`, cambios sin commit, rama en el remoto, PR, comentarios) y
+   continúa desde ahí. Dos opciones:
+   - En la terminal del agente, si sigue abierta: escribe `continúa`.
+   - En una terminal nueva del mismo worktree: `claude "/issue-work <n>"`
+     (con Orca, `$ORCA agent launch --worktree path:<ruta-del-worktree>
+     --prompt "/issue-work <n>"`).
+
+   Para parar a un agente sin perder nada, escríbele `pausa`: deja un
+   checkpoint y un comentario en la issue con la fase y el siguiente paso.
+   Los `wip` no se suben: antes del push se componen en commits atómicos, y
+   el squash merge absorbe el resto. No reanudes en otro worktree: los `wip`
+   solo existen en el local.
+
+5. **Limpiar:** archiva el worktree desde Orca. Desde F3, `bin/orca-archive`
    baja el compose del worktree con `down -v`.
 
-5. **Actualizar** el checkout principal: `/daily-sync`.
+6. **Actualizar** el checkout principal: `/daily-sync`.
 
 ## Sin Orca (terminal pura)
 

@@ -19,6 +19,51 @@ No autoriza: push a `main` o `develop`, force-push, merge a `main`, tocar otras
 ramas o issues, ni salirse del alcance de la issue. Los hooks bloquean lo
 peor, pero la responsabilidad es tuya.
 
+## Checkpoints, reanudación y pausa
+
+El agente puede cortarse en cualquier momento (límite de uso, sesión cerrada).
+Para no perder trabajo ni repetir efectos externos:
+
+- **Checkpoint.** Al terminar cada fase (plan, tests en rojo, implementación
+  en verde, verificación), haz un commit local `wip(<ámbito>): <fase>`. Si
+  no hay cambios (por ejemplo, en el plan), usa `git commit --allow-empty`
+  con el plan en el cuerpo. Los `wip` no se suben: el paso 6.2 los compone en
+  commits atómicos antes del push. Desde el primer push no hagas más `wip`;
+  usa commits normales.
+- **Pausa.** Si recibes "pausa": haz un checkpoint (con `git add -A` solo de
+  ficheros de la issue), comenta en la issue la fase y el siguiente paso, y
+  para. No empieces trabajo nuevo.
+- **Reanudar.** Al arrancar, antes del paso 1, detecta el estado y continúa
+  desde ahí. Nunca empieces de cero si hay rastro:
+
+  ```bash
+  git status -s
+  git log --oneline origin/develop..HEAD
+  git ls-remote --heads origin <rama>
+  gh pr list --repo hugovelez16/portal-pisos --head <rama> --state all \
+    --json number,state,mergedAt
+  gh issue view <n> --repo hugovelez16/portal-pisos --comments
+  ```
+
+  | Estado | Continúa en |
+  |---|---|
+  | Cambios sin commit | Fase de esos cambios; haz su checkpoint |
+  | Último `wip` de plan | Paso 3 |
+  | Último `wip` de tests en rojo | Paso 3, implementación |
+  | Último `wip` de implementación | Paso 4 |
+  | Último `wip` de verificación | Paso 5 |
+  | Sin `wip`, rama en el remoto | Paso 6.4 (¿hay PR?) |
+  | PR abierta | Paso 6.5 en adelante |
+  | PR fusionada | Paso 7, informe |
+
+  Los comentarios propios de la issue dicen qué se dejó a medias. Si el
+  estado no encaja con ninguna fila, para y comenta en la issue.
+- **Efectos externos idempotentes.** Antes de crear una PR, un comentario o
+  un recurso externo (por ejemplo, un fichero de Figma), comprueba si ya
+  existe y reutilízalo. Una PR, con `gh pr list --head <rama>`. Un
+  comentario, buscando su marca en `gh issue view <n> --comments`. Firma tus
+  comentarios con una marca fija, como `[issue-work #<n>] <fase>`.
+
 ## Flujo
 
 ### 1. Contexto (solo lectura)
@@ -35,13 +80,16 @@ peor, pero la responsabilidad es tuya.
 
 Escribe un plan corto: qué ficheros, qué tests y en qué orden. Tiene que
 cubrir cada criterio de aceptación. No lo pidas aprobar: la issue ya es el
-encargo.
+encargo. Checkpoint: `wip(<ámbito>): plan`.
 
 ### 3. Implementación
 
-- Hay código: TDD. Escribe el test, míralo fallar, implementa y míralo pasar.
-  El test cita el ID de la regla (`// R-XXX-NN`).
-- Solo docs: escribe el contenido y verifícalo con el lint.
+- Hay código: TDD. Escribe el test, míralo fallar (checkpoint
+  `wip(<ámbito>): tests en rojo`), implementa y míralo pasar (checkpoint
+  `wip(<ámbito>): implementación`). El test cita el ID de la regla
+  (`// R-XXX-NN`).
+- Solo docs: escribe el contenido, verifícalo con el lint y haz el checkpoint
+  `wip(<ámbito>): implementación`.
 - Lo que encuentres fuera del alcance de la issue no lo arregles. Regístralo
   con `/issue-create` y cítalo en el PR.
 
@@ -56,7 +104,7 @@ encargo.
 
 - Desde F3, además, los comandos de la sección "Comandos" de `AGENTS.md`.
 - Comprueba cada criterio de aceptación con su comando y guarda la salida
-  resumida.
+  resumida. Checkpoint: `wip(<ámbito>): verificación`.
 - Tienes como máximo 3 vueltas para corregir. Si después de 3 sigue fallando
   algo, no hagas push: comenta en la issue qué falla, ejecuta
   `scripts/project-estado.sh <n> "Backlog"`, añade la label `bloqueada` y para.
@@ -74,10 +122,24 @@ Lanza el subagente `reviewer` y pásale el número de la issue, la salida de
 2. **Commits.** Sigue `docs/flujo/git.md`: commits atómicos, en español, sin
    emojis. Antes revisa `git status -s` y no metas ficheros ajenos a la issue.
    Sin líneas `Co-Authored-By` ni pies de atribución ("Generated with Claude Code" o similares) en commits ni en el PR (AGENTS.md regla 3).
-3. **Push.** `git push -u origin <rama>`.
-4. **PR.** Escribe el cuerpo en el scratchpad con las secciones de
-   `.github/pull_request_template.md`. Incluye `Closes #<n>` y la verificación
-   real (comandos y resultado). Después ejecuta:
+   Si hay commits `wip` sin subir, compónlos (nunca se suben tal cual):
+
+   ```bash
+   git reset --soft "$(git merge-base origin/develop HEAD)"
+   # después, commits atómicos con git add de los ficheros de cada uno
+   ```
+
+   Si no hay rama en el remoto, esto es seguro. Si ya está subida, no hay
+   `wip` que componer.
+3. **Push.** Antes comprueba que `git log origin/develop..HEAD --format=%s`
+   no contiene `wip(`. Si lo contiene, vuelve al paso 2.
+   Después `git push -u origin <rama>`.
+4. **PR.** Comprueba antes si ya existe:
+   `gh pr list --repo hugovelez16/portal-pisos --head <rama> --state open`.
+   Si existe, reutilízala y salta a `gh pr checks`. Si no, escribe el cuerpo
+   en el scratchpad con las secciones de `.github/pull_request_template.md`.
+   Incluye `Closes #<n>` y la verificación real (comandos y resultado).
+   Después ejecuta:
 
    ```bash
    gh pr create --repo hugovelez16/portal-pisos --base develop \
