@@ -10,6 +10,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - Base del proyecto: docs, ADRs, hooks de protección local, skills y CI (#1)
 - Documenta que los worktrees viven siempre fuera del checkout (#34)
 - Reglas de dominio de Inmueble (`docs/dominio/inmueble.md`) (#2)
+- Reglas de dominio de Contacto (`docs/dominio/contacto.md`) (#4)
 - `/issue-start` comprueba que el agente recibe `/issue-work <n>` y lo reenvía si no (#36)
 - Reglas de dominio de Contrato de servicio (`docs/dominio/contrato-servicio.md`) (#3)
 

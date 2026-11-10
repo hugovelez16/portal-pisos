@@ -19,6 +19,11 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | P-SRV-8 | ¿`referenceAmount` y `periodicity` deben ir siempre juntos (los dos o ninguno) o son independientes? | Validación de `ServiceContract` |
 | P-SRV-9 | ¿Se puede mover un contrato de servicio a otro inmueble (cambiar `propertyId`) o queda fijo al crearlo? | Edición de `ServiceContract` |
 | P-SRV-10 | ¿`provider` es obligatorio o opcional? | Campos de `ServiceContract` |
+| P-CON-1 | ¿Qué datos mínimos tiene un contacto: basta con el nombre o hace falta además al menos un teléfono o un email? | Validación de `Contact` |
+| P-CON-2 | El rol u oficio, ¿es texto libre o una lista base que el usuario puede ampliar, como las categorías (P3)? | Campo `role` de `Contact`, diseño (F2) |
+| P-CON-3 | ¿Se valida el formato del teléfono (por ejemplo, solo dígitos, espacios y `+`) o se acepta cualquier texto? | Validación de `phone` |
+| P-CON-4 | ¿Se pueden crear o quitar vínculos con un inmueble archivado, o los vínculos quedan en solo lectura como el resto del inmueble (R-INM-23)? | Reglas de vínculos de `Contact` |
+| P-CON-5 | ¿Un usuario puede tener dos contactos con el mismo nombre, o con el mismo teléfono o email? | Reglas de unicidad de `Contact` |
 
 ## Dónde viven las decisiones de la fase de definición (2026-11-09)
 

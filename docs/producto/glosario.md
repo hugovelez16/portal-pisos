@@ -27,7 +27,7 @@ el mismo PR que lo introduce.
 | Contrato de servicio | `ServiceContract` | Agua, luz, gas, TV, internet, seguro, comunidad u otro |
 | Tipo de servicio | `ServiceType` | Campo `serviceType`: `water`, `electricity`, `gas`, `tv`, `internet`, `insurance`, `community`, `other` |
 | Titular | `holder` | A nombre de quién está el contrato de servicio: `owner`, `tenant` u `other` |
-| Inmueble (referencia) | `propertyId` | Inmueble al que pertenece un contrato o movimiento |
+| Inmueble del contrato de servicio | `propertyId` | Campo de `ServiceContract` |
 | Proveedor | `provider` | Compañía, aseguradora o administrador de un contrato de servicio |
 | Número de contrato o póliza | `contractNumber` | Campo de `ServiceContract` |
 | Persona, teléfono y email de contacto | `contactName` / `contactPhone` / `contactEmail` | Campos de `ServiceContract` |
@@ -38,6 +38,13 @@ el mismo PR que lo introduce.
 | Vigente | — | Contrato sin `endDate` o con `endDate` de hoy o posterior |
 | Documento del contrato | `documentUrl` | Enlace al contrato o póliza (ADR-0005) |
 | Contacto | `Contact` | Agenda común del usuario |
+| Nombre del contacto | `name` | Campo de `Contact`, persona o empresa |
+| Rol u oficio | `role` | Campo de `Contact`: butanero, fontanero... |
+| Teléfono | `phone` | Campo de `Contact` |
+| Email | `email` | Campo de `Contact` |
+| Vínculo contacto-inmueble | `PropertyContact` | Relación N:M entre `Contact` y `Property` |
+| Contacto del vínculo | `contactId` | Campo de `PropertyContact` |
+| Inmueble del vínculo | `propertyId` | Campo de `PropertyContact` |
 | Inquilino | `Tenant` | |
 | Contrato de alquiler | `Lease` | |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |
