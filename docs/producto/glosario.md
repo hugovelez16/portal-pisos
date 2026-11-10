@@ -34,7 +34,7 @@ el mismo PR que lo introduce.
 | Periodicidad | `periodicity` | `monthly`, `bimonthly`, `quarterly`, `semiannual`, `annual` |
 | Fecha de alta / de baja | `startDate` / `endDate` | Vigencia de un contrato |
 | Dar de baja | `endDate` | Poner la fecha de fin de un contrato de servicio sin borrarlo |
-| Vigente | — | Contrato sin `endDate` o con `endDate` de hoy o posterior |
+| Vigente | `isActive` | Contrato en vigor: servicio según R-SRV-16, alquiler según R-ALQ-13 |
 | Documento del contrato | `documentUrl` | Enlace al contrato o póliza (ADR-0005) |
 | Contacto | `Contact` | Agenda común del usuario |
 | Nombre del contacto | `name` | Campo de `Contact`, persona o empresa |
@@ -55,7 +55,6 @@ el mismo PR que lo introduce.
 | Renta base | `baseRent` | Campo de `Lease`, importe en EUR |
 | Suministros repercutidos | `passThroughServiceTypes` | Campo de `Lease`: lista de `ServiceType` |
 | Contrato firmado | `signedContractUrl` | Enlace al PDF (ADR-0005) |
-| Vigente | `isActive` | Contrato con hoy dentro de su periodo (R-ALQ-13) |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |
 | Ingreso / gasto | `income` / `expense` | Valores de `Transaction.kind` |
 | Tipo de movimiento | `kind` | Campo de `Transaction`: ingreso o gasto |
