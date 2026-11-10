@@ -115,7 +115,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   no cambian.
 - **R-CON-17.** Archivar un inmueble no borra ni modifica sus vínculos
   (R-INM-13). Mientras el inmueble está archivado no se crean ni se quitan
-  vínculos con él; para cambiarlos, se desarchiva (R-INM-22).
+  vínculos con él, salvo al borrar el contacto (R-CON-18); para cambiarlos,
+  se desarchiva (R-INM-22).
 
 ### Borrado
 

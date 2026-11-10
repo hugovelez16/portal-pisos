@@ -95,7 +95,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   servicio (R-SRV-25) no se borra: se archiva (`archivedAt`). Sin contratos
   se puede borrar.
 - **R-ALQ-29.** Un inquilino archivado conserva sus contratos, no se puede
-  elegir como titular de un contrato nuevo y se puede desarchivar.
+  elegir como titular de un contrato nuevo (de alquiler o de servicio) y se
+  puede desarchivar.
 
 ### Contrato de alquiler
 

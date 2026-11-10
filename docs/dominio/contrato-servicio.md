@@ -78,6 +78,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   `owner_id`; uno de otro usuario falla igual que uno que no existe (R-CON-05).
 - **R-SRV-25.** Si `holder` es `tenant`, `tenantId` es obligatorio y apunta a
   un inquilino del mismo `owner_id`; con otro `holder`, `tenantId` va vacío.
+  En un contrato nuevo, el inquilino no puede estar archivado (R-ALQ-29).
 - **R-SRV-26.** Si `holder` es `other`, `holderName` es obligatorio y no puede
   quedar vacío; con otro `holder`, `holderName` va vacío.
 - **R-SRV-27.** `referenceAmount` y `periodicity` son independientes: cada uno
@@ -108,8 +109,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - **R-SRV-20.** No se puede crear un contrato de servicio en un inmueble
   archivado (R-INM-23).
 - **R-SRV-31.** Los contratos de un inmueble archivado están en solo lectura:
-  no se modifican, no se dan de baja ni se borran. Para corregirlos, se
-  desarchiva el inmueble (R-INM-22).
+  no se modifican, no se dan de baja ni se borran, salvo perder `contactId` al
+  borrar el contacto (R-CON-18). Para corregirlos, se desarchiva el inmueble
+  (R-INM-22).
 - **R-SRV-32.** Un contrato con al menos un movimiento enlazado no se puede
   borrar; solo se puede dar de baja (R-SRV-17).
 - **R-SRV-33.** Un contrato sin movimientos enlazados se puede borrar.
