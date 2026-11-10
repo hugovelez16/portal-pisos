@@ -21,3 +21,6 @@ miran informes y fichas largas.
 - Los tokens de Figma se trasladan a variables CSS de Tailwind 4 y shadcn en
   F3.
 - El enlace al fichero y la lista de pantallas viven en `docs/diseno/README.md`.
+- El plan Starter de Figma solo admite un modo por colección: el tema claro y
+  el oscuro son dos colecciones, `Light` y `Dark`, con las mismas variables
+  (detalle en `docs/diseno/README.md`).
