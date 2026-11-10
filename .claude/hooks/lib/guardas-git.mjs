@@ -7,7 +7,15 @@
 import { join, isAbsolute } from 'node:path';
 
 const PROTEGIDAS = new Set(['main', 'develop']);
-const PREFIJOS = new Set(['env', 'command', 'sudo', 'time', 'nohup', 'exec', 'builtin']);
+const PREFIJOS = new Set(['env', 'command', 'sudo', 'time', 'nohup', 'exec', 'builtin', 'timeout', 'nice', 'xargs']);
+// Opciones de cada prefijo que consumen el token siguiente.
+const PREFIJOS_OPCIONES_CON_VALOR = {
+  sudo: new Set(['-u', '-g', '-C', '-h', '-p', '-U', '-T', '-D', '-R']),
+  env: new Set(['-u', '-C', '-S']),
+  timeout: new Set(['-s', '-k', '--signal', '--kill-after']),
+  nice: new Set(['-n']),
+  xargs: new Set(['-I', '-n', '-P', '-d', '-E', '-L', '-s', '-a', '-l']),
+};
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash']);
 const GIT_OPCIONES_CON_VALOR = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path']);
 const PUSH_OPCIONES_CON_VALOR = new Set(['--repo', '-o', '--push-option', '--receive-pack', '--exec']);
@@ -32,8 +40,35 @@ export function segmentar(comando) {
     if (tokens.length) segmentos.push(tokens);
     tokens = [];
   };
+  let heredocs = [];
   for (let i = 0; i < comando.length; i++) {
     const c = comando[i];
+    if (!comilla && c === '<' && comando[i + 1] === '<' && comando[i + 2] !== '<') {
+      const m = /^<<(-?)[ \t]*(?:'([^']*)'|"([^"]*)"|\\?([^\s;|&<>()'"]+))/.exec(comando.slice(i));
+      if (m) {
+        cerrarToken();
+        heredocs.push({ guion: m[1] === '-', marca: m[2] ?? m[3] ?? m[4] });
+        i += m[0].length - 1;
+        continue;
+      }
+    }
+    if (!comilla && c === '\n' && heredocs.length) {
+      // El cuerpo de cada heredoc es texto, no comandos: se salta hasta su marca.
+      cerrarSegmento();
+      let pos = i + 1;
+      for (const { guion, marca } of heredocs) {
+        while (pos < comando.length) {
+          let fin = comando.indexOf('\n', pos);
+          if (fin < 0) fin = comando.length;
+          const linea = comando.slice(pos, fin);
+          pos = fin + 1;
+          if ((guion ? linea.replace(/^\t+/, '') : linea) === marca) break;
+        }
+      }
+      heredocs = [];
+      i = pos - 1;
+      continue;
+    }
     if (comilla) {
       if (c === comilla) comilla = null;
       else actual += c;
@@ -58,11 +93,22 @@ const unirDir = (dir, ruta) => (isAbsolute(ruta) || dir === undefined ? ruta : j
 
 function quitarPrefijos(tokens) {
   let i = 0;
+  let prefijo = null;
+  let duracionPendiente = false;
   while (i < tokens.length) {
     const t = tokens[i];
-    if (PREFIJOS.has(t) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(t)) i++;
-    else if (i > 0 && PREFIJOS.has(tokens[i - 1]) && t.startsWith('-')) i++;
-    else break;
+    if (PREFIJOS.has(t)) {
+      prefijo = t;
+      duracionPendiente = t === 'timeout';
+      i++;
+    } else if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(t)) {
+      i++;
+    } else if (prefijo && t.startsWith('-')) {
+      i += PREFIJOS_OPCIONES_CON_VALOR[prefijo]?.has(t) ? 2 : 1;
+    } else if (duracionPendiente && /^\d/.test(t)) {
+      duracionPendiente = false;
+      i++;
+    } else break;
   }
   return tokens.slice(i);
 }
@@ -139,11 +185,14 @@ export function evaluarComando(comando, consultas, dirInicial) {
     if (cmd === 'cd') {
       dir = unirDir(dir, args[0] ?? '');
     } else if (SHELLS.has(cmd)) {
-      const c = args.indexOf('-c');
+      const c = args.findIndex((a) => /^-[A-Za-z]+$/.test(a) && a.includes('c'));
       if (c >= 0 && args[c + 1] !== undefined) {
         const r = evaluarComando(args[c + 1], consultas, dir);
         if (r.bloquear) return r;
       }
+    } else if (cmd === 'eval') {
+      const r = evaluarComando(args.join(' '), consultas, dir);
+      if (r.bloquear) return r;
     } else if (cmd === 'git') {
       motivo = evaluarGit(args, dir, consultas);
     } else if (cmd === 'gh') {

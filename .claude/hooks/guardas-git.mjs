@@ -40,9 +40,9 @@ const consultas = {
 
 let resultado;
 try {
-  resultado = evaluarComando(comando, consultas);
+  resultado = evaluarComando(comando, consultas, typeof datos.cwd === 'string' ? datos.cwd : undefined);
 } catch (e) {
-  resultado = { bloquear: true, motivo: `no se pudo verificar el PR (${e.message.split('\n')[0]})` };
+  resultado = { bloquear: true, motivo: `no se pudo evaluar el comando (${e.message.split('\n')[0]})` };
 }
 
 if (resultado.bloquear) {

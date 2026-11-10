@@ -89,3 +89,7 @@ Límites:
   ejecuta el usuario con `!`. Tampoco detecta ofuscaciones de shell.
 - `guardas-git` evalúa `git push` en la rama del directorio del comando (`cd` y
   `git -C` incluidos). Si no puede consultar un PR, bloquea el merge.
+  Parte desde el `cwd` de la sesión, atraviesa `bash -c`, `eval`, `sudo`,
+  `timeout` y `xargs`, e ignora el cuerpo de los heredocs.
+- `bloquear-env` no bloquea un Grep sobre un directorio sin glob ni con un glob
+  de llaves (`{a,b}`). Es un límite asumido: no se corrige.
