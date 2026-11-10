@@ -13,7 +13,15 @@ Se rellena en F2 (ADR-0010).
 
 Se revisarán cuando F1 cierre el dominio.
 
-- Registro, login, verificación de email y recuperación de contraseña.
+- Registro, login, verificación de email y recuperación de contraseña, en la
+  página `Acceso` (#60). Cada sección tiene las vistas móvil y escritorio, los
+  estados de error y una nota con los IDs de las reglas (`R-USR-NN`):
+  - [Registro](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG?node-id=10-10): con Google o con nombre, email y contraseña.
+  - [Login](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG?node-id=10-128): con Google o con email y contraseña; error único
+    (R-USR-08) y cuenta sin verificar (R-USR-05).
+  - [Verificación de email](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG?node-id=10-273): email enviado y email verificado.
+  - [Recuperación de contraseña](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG?node-id=10-319): solicitud, respuesta única
+    (R-USR-07) y nueva contraseña.
 - Panel: resumen global y avisos de vencimiento.
 - Lista de inmuebles y ficha de inmueble, con pestañas: datos, contratos de
   servicio, contactos, alquiler y movimientos.
