@@ -18,6 +18,13 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | P-ALQ-7 | ¿La renta base es siempre mensual o tiene periodicidad? ¿Se modelan en v1 la fianza y la actualización anual de la renta, o quedan en notas? | Campo `baseRent`, cobros |
 | P-ALQ-8 | ¿Se valida el formato del email del inquilino? ¿Se guarda en minúsculas? | Campo `email` de `Tenant` |
 | P-ALQ-9 | ¿Se puede repercutir un tipo de suministro aunque el inmueble no tenga un contrato de servicio de ese tipo a nombre del propietario? ¿La lista de suministros repercutidos admite repetidos? | Campo `passThroughServiceTypes` |
+| P-MOV-1 | Categorías propias: ¿el nombre es único por usuario (sin distinguir mayúsculas) y distinto de los de la lista base? ¿Se pueden renombrar? ¿Se puede borrar una que tiene movimientos, o solo las que no tienen ninguno? | `docs/dominio/movimiento.md` (R-MOV-24) |
+| P-MOV-2 | La lista base (P3) solo tiene gastos. ¿Las categorías distinguen ingreso y gasto? ¿Qué categoría lleva un cobro de alquiler (por ejemplo, una base `rent`) y qué categorías base de ingreso hay? | `docs/dominio/movimiento.md` (R-MOV-22) |
+| P-MOV-3 | R-INM-23 prohíbe movimientos nuevos en un inmueble archivado. ¿Sus movimientos existentes se pueden editar o borrar, o quedan en solo lectura? | `docs/dominio/movimiento.md` (R-MOV-14) |
+| P-MOV-4 | Si un gasto está enlazado como origen de una línea repercutida, ¿borrarlo se rechaza o deja la línea sin enlace? ¿Un mismo gasto (factura bimestral) puede ser origen de varias líneas? | `docs/dominio/movimiento.md` (R-MOV-19) |
+| P-MOV-5 | ¿Se admiten movimientos con fecha futura (por ejemplo, el seguro anual apuntado por adelantado)? | `docs/dominio/movimiento.md` (R-MOV-05) |
+| P-MOV-6 | Exportación CSV: ¿separador `;` y coma decimal (Excel en español) o `,` y punto decimal? | `docs/dominio/movimiento.md` (R-MOV-32) |
+| P-MOV-7 | Al duplicar un cobro, ¿las líneas repercutidas conservan el enlace al gasto de origen (`sourceExpenseId`) o se copian sin enlace para enlazar la factura del nuevo periodo? | `docs/dominio/movimiento.md` (R-MOV-28) |
 | P-SRV-1 | El contacto de un contrato de servicio, ¿son campos propios (`contactName`, `contactPhone`, `contactEmail`) o un vínculo a un `Contact` de la agenda (Q3)? | Campos de `ServiceContract` |
 | P-SRV-2 | Si `holder` es `tenant` u `other`, ¿se enlaza al `Tenant` concreto o se guarda el nombre del titular? | Campos de `ServiceContract` |
 | P-SRV-3 | ¿Puede un inmueble tener a la vez dos contratos vigentes del mismo `serviceType` (por ejemplo, seguro de hogar y seguro de impago)? | Reglas de unicidad de `ServiceContract` |
