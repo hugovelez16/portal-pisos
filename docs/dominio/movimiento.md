@@ -1,14 +1,15 @@
-# Movimiento (`Transaction`), cobro de alquiler y categoría
+# Movimiento (`Transaction`) y cobro de alquiler
 
-Estado: reglas de F1 (issue #6). Sale de la sección "Movimiento" de
+Estado: reglas de F1 (issues #6 y #50). Sale de la sección "Movimiento" de
 `borrador-modelo.md`, de sus decisiones Q1, Q2, Q4, P3, P3b, P5, P7 y P8, de
-ADR-0002, de ADR-0005 y de `inmueble.md`. Las dudas sin decidir son P-MOV-1 a
-P-MOV-7 en `docs/preguntas-abiertas.md`.
+ADR-0002, de ADR-0005, de `inmueble.md` y de las decisiones del usuario
+(2026-11-10). Las categorías están en `docs/dominio/categoria.md`.
 
 Un movimiento es un apunte económico de un inmueble: un ingreso o un gasto. Un
 cobro de alquiler (`RentCollection`) es un movimiento de ingreso enlazado a un
-contrato de alquiler y desglosado en líneas (Q1). Cada movimiento tiene una
-categoría (`Category`), de la lista base o creada por el usuario (P3).
+contrato de alquiler y desglosado en líneas (Q1); no es una tabla propia. Cada
+movimiento tiene una categoría (`Category`), de la lista base o creada por el
+usuario (P3).
 
 ## Campos
 
@@ -39,20 +40,6 @@ categoría (`Category`), de la lista base o creada por el usuario (P3).
 | Tipo de servicio | `serviceType` | `ServiceType` | Solo en `passThrough` | Luz, agua, gas... |
 | Gasto de origen | `sourceExpenseId` | referencia a `Transaction` | No | Solo en `passThrough`: la factura repercutida |
 
-### Categoría (`Category`)
-
-| Campo | Código | Tipo | Obligatorio | Nota |
-|---|---|---|---|---|
-| Identificador | `id` | identificador | Sí | Lo asigna el sistema |
-| Propietario | `owner_id` | referencia a `user` | Solo en las propias | Vacío en las categorías base |
-| Código | `code` | texto | Solo en las base | Identificador fijo de la lista base |
-| Nombre | `name` | texto | Sí | Lo que se muestra en la UI |
-
-Lista base (P3 y P5): luz (`electricity`), agua (`water`), gas (`gas`),
-comunidad (`community`), seguro (`insurance`), IBI (`propertyTax`),
-hipoteca (`mortgage`), reparaciones (`repairs`), limpieza (`cleaning`), butano
-(`butane`) y otros (`other`).
-
 ## Reglas
 
 Cada regla es una frase verificable. El código y los tests citan su ID.
@@ -73,7 +60,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 ### Datos del movimiento
 
 - **R-MOV-05.** `propertyId`, `kind`, `date`, `amount` y `categoryId` son
-  obligatorios. Si `date` admite fechas futuras: P-MOV-5.
+  obligatorios. `date` admite fechas futuras.
 - **R-MOV-06.** `kind` vale `income` o `expense`; cualquier otro valor se
   rechaza.
 - **R-MOV-07.** `amount` es un importe en EUR mayor que 0 y con 2 decimales
@@ -90,8 +77,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   (ADR-0005, igual que R-INM-09 y R-INM-10).
 - **R-MOV-13.** `notes` y los textos se guardan sin espacios al principio ni
   al final; un opcional vacío o con solo espacios se guarda sin valor.
-- **R-MOV-14.** No se crean movimientos en un inmueble archivado (R-INM-23).
-  Editar o borrar los existentes depende de P-MOV-3.
+- **R-MOV-14.** Los movimientos de un inmueble archivado están en solo
+  lectura: no se crean, modifican ni borran (R-INM-23). Para corregirlos, se
+  desarchiva el inmueble (R-INM-22).
 
 ### Cobro de alquiler
 
@@ -101,28 +89,21 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   por suministro repercutido (Q1).
 - **R-MOV-17.** Una línea `passThrough` tiene `serviceType`; una línea
   `baseRent` no tiene `serviceType` ni `sourceExpenseId`.
+- **R-MOV-35.** El `serviceType` de una línea `passThrough` está en
+  `passThroughServiceTypes` del contrato del cobro (R-ALQ-19).
 - **R-MOV-18.** El `amount` de un cobro es la suma de los `amount` de sus
   líneas; no se edita a mano.
 - **R-MOV-19.** `sourceExpenseId`, si tiene valor, apunta a un movimiento con
-  `kind` = `expense` del mismo inmueble que el cobro. Borrar ese gasto o
-  enlazarlo a varias líneas: P-MOV-4.
+  `kind` = `expense` del mismo inmueble que el cobro.
+- **R-MOV-33.** Un mismo gasto puede ser origen de varias líneas (por
+  ejemplo, una factura bimestral repercutida en dos cobros).
+- **R-MOV-34.** Borrar un gasto de origen se acepta, con aviso previo; las
+  líneas que lo enlazaban quedan sin `sourceExpenseId`.
 - **R-MOV-20.** El importe de una línea repercutida no tiene que coincidir con
   el del gasto de origen; la diferencia es la comparativa repercutido frente a
   pagado (Q1).
 - **R-MOV-21.** Las líneas solo existen en un cobro: un movimiento que no
   cumple R-MOV-15 no tiene líneas.
-
-### Categorías
-
-- **R-MOV-22.** Las categorías base son las de la lista base, las ve todo
-  usuario y nadie las crea, modifica ni borra. Categorías de ingreso y
-  categoría del cobro: P-MOV-2.
-- **R-MOV-23.** Una categoría propia pertenece al usuario que la crea
-  (`owner_id` de la sesión) y solo la ve y usa él.
-- **R-MOV-24.** El `name` de una categoría propia es obligatorio y no puede
-  quedar vacío ni con solo espacios. Unicidad, renombrado y borrado: P-MOV-1.
-- **R-MOV-25.** La hipoteca se apunta como gasto de la categoría `mortgage`;
-  no se modela el préstamo (P5).
 
 ### Duplicar
 
@@ -131,7 +112,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   (P3b).
 - **R-MOV-27.** El duplicado se valida como un alta: cumple todas las reglas
   de este fichero, incluida R-MOV-14.
-- **R-MOV-28.** Duplicar un cobro copia sus líneas; `sourceExpenseId`: P-MOV-7.
+- **R-MOV-28.** Duplicar un cobro copia sus líneas sin `sourceExpenseId`.
 
 ### Resumen y exportación
 
@@ -145,7 +126,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - **R-MOV-32.** La exportación CSV contiene exactamente los movimientos del
   filtro activo, con una fila por movimiento y las columnas fecha, inmueble
   (`alias`), tipo, categoría, importe, contrato enlazado, justificante y
-  notas. Separador y formato decimal: P-MOV-6.
+  notas. Usa `;` como separador y coma decimal, en UTF-8 con BOM.
 
 ## Casos límite
 
@@ -153,29 +134,29 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 |---|---|---|
 | La petición de alta trae otro `owner_id` | Se usa el de la sesión | R-MOV-01 |
 | `propertyId` de un inmueble de otro usuario | Falla como "no existe" | R-MOV-03 |
-| `amount` = `0` o `-50` | Se rechaza | R-MOV-07 |
-| `amount` = `10.555` | Se rechaza | R-MOV-07 |
+| Seguro anual apuntado con fecha del mes que viene | Se acepta | R-MOV-05 |
+| `amount` = `0`, `-50` o `10.555` | Se rechaza | R-MOV-07 |
 | `0.10` + `0.20` | Suma `0.30` exacto | R-MOV-08 |
 | Movimiento con `serviceContractId` y `leaseId` | Se rechaza | R-MOV-09 |
 | Gasto del piso A enlazado a un contrato del piso B | Se rechaza | R-MOV-10 |
 | Factura de luz enlazada a un contrato ya dado de baja | Se acepta | R-MOV-11 |
 | `receiptUrl` = `"javascript:alert(1)"` | Se rechaza | R-MOV-12 |
-| Nuevo movimiento en un inmueble archivado | Se rechaza | R-MOV-14 |
-| Cobro sin líneas | Se rechaza | R-MOV-15, R-MOV-16 |
-| Cobro con dos líneas `baseRent` | Se rechaza | R-MOV-16 |
+| Crear, editar o borrar un movimiento de un inmueble archivado | Se rechaza | R-MOV-14 |
+| Cobro sin líneas o con dos líneas `baseRent` | Se rechaza | R-MOV-15, R-MOV-16 |
 | Cobro solo con una línea de luz repercutida | Se rechaza | R-MOV-16 |
 | Línea `passThrough` sin `serviceType` | Se rechaza | R-MOV-17 |
+| Línea de gas en un contrato que solo repercute luz | Se rechaza | R-MOV-35 |
 | Cobro de 700 base + 45 luz | `amount` = 745 | R-MOV-18 |
 | Línea enlazada a un ingreso o a un gasto de otro piso | Se rechaza | R-MOV-19 |
+| Factura bimestral de agua enlazada en dos cobros | Se acepta | R-MOV-33 |
+| Borrar la factura enlazada en una línea | Se borra con aviso; la línea queda sin enlace | R-MOV-34 |
 | Luz repercutida 45, factura 52 | Se acepta; diferencia 7 | R-MOV-20 |
 | Gasto con líneas | Se rechaza | R-MOV-21 |
-| Renombrar o borrar la categoría base `water` | Se rechaza | R-MOV-22 |
-| Usar la categoría propia de otro usuario | Falla como "no existe" | R-MOV-03, R-MOV-23 |
-| Categoría propia con `name` = `"  "` | Se rechaza | R-MOV-24 |
 | Duplicar un movimiento de un inmueble archivado | Se rechaza | R-MOV-27 |
-| Duplicar un cobro de 700 base + 45 luz | Copia las dos líneas | R-MOV-28 |
+| Duplicar un cobro con una línea enlazada a una factura | La copia no tiene enlace | R-MOV-28 |
 | Neto de marzo: cobro 745, luz 52, comunidad 60 | 633 | R-MOV-29, R-MOV-30 |
 | Resumen anual de un inmueble archivado en junio | Incluye sus movimientos | R-MOV-31 |
+| Exportar un importe de 1234.5 | Celda `1234,50` | R-MOV-32 |
 
 ## Permisos
 
@@ -183,18 +164,15 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 |---|---|---|---|
 | Crear y duplicar movimientos | Sí, si el inmueble no está archivado | No | No, para otro usuario |
 | Ver, listar, resumir y exportar | Sí, solo los suyos | No | No ve contenido ajeno |
-| Modificar y borrar movimientos | Sí (inmueble archivado: P-MOV-3) | No | No |
-| Crear categorías propias | Sí, a su nombre | No aplica | No, para otro usuario |
-| Usar categorías propias | Sí | No | No |
+| Modificar y borrar movimientos | Sí, si el inmueble no está archivado (R-MOV-14) | No | No |
 
 - El admin solo ve el número de movimientos de cada usuario en `/admin`, nunca
   importes ni contenido, y no puede suplantar a un usuario (ADR-0002).
-- Si el admin elimina una cuenta, se borran sus movimientos y categorías
-  propias con ella (R-INM-27).
+- Si se elimina una cuenta, se borran sus movimientos con ella (R-INM-27,
+  R-USR-25).
 
 ## Referencias
 
 - Glosario: `docs/producto/glosario.md`.
-- Reglas del inmueble: `docs/dominio/inmueble.md`.
-- Entidades relacionadas, cada una con su fichero cuando exista:
-  `ServiceContract`, `Lease` y `Property`.
+- Inmueble: `docs/dominio/inmueble.md`; categorías: `docs/dominio/categoria.md`.
+- Contratos: `docs/dominio/contrato-servicio.md` y `docs/dominio/alquiler.md`.
