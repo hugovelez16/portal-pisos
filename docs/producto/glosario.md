@@ -32,9 +32,19 @@ el mismo PR que lo introduce.
 | Contrato de alquiler | `Lease` | |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |
 | Ingreso / gasto | `income` / `expense` | Valores de `Transaction.kind` |
+| Tipo de movimiento | `kind` | Campo de `Transaction`: ingreso o gasto |
+| Fecha | `date` | Campo de `Transaction`, sin hora |
+| Importe | `amount` | En EUR, mayor que 0; en `Transaction` y `RentCollectionLine` |
+| Justificante | `receiptUrl` | Enlace al documento (ADR-0005) |
+| Duplicar | `duplicate` | Crear un movimiento nuevo copiando otro |
+| Neto | `net` | Ingresos menos gastos de un inmueble en un periodo |
 | Categoría | `Category` | Hay una lista base y el usuario puede añadir las suyas |
+| Código de categoría | `code` | Campo de `Category`, solo en las de la lista base |
 | Cobro de alquiler | `RentCollection` | |
 | Línea de cobro | `RentCollectionLine` | La renta base o un suministro repercutido |
+| Tipo de línea | `lineType` | Campo de `RentCollectionLine`: `baseRent` o `passThrough` |
+| Renta base | `baseRent` | Línea de cobro con la renta del contrato |
+| Gasto de origen | `sourceExpenseId` | Gasto (factura) del que sale una línea repercutida |
 | Repercutir | `passThrough` | Cobrar al inquilino un suministro que paga el propietario |
 | Propietario (usuario dueño de los datos) | `owner` | La columna es `owner_id` |
 | Usuario / admin | `user` / `admin` | Roles de Better Auth |

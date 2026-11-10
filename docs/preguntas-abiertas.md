@@ -9,6 +9,12 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | Tema | Pregunta | Bloquea |
 |---|---|---|
 | RGPD | ¿Quién figura como responsable del tratamiento en el aviso legal y en la política de privacidad: Vesotel o el usuario como persona física? | Textos legales (F5) |
+| P-MOV-1 | Categorías propias: ¿el nombre es único por usuario (sin distinguir mayúsculas) y distinto de los de la lista base? ¿Se pueden renombrar? ¿Se puede borrar una que tiene movimientos, o solo las que no tienen ninguno? | `docs/dominio/movimiento.md` (R-MOV-24) |
+| P-MOV-2 | La lista base (P3) solo tiene gastos. ¿Las categorías distinguen ingreso y gasto? ¿Qué categoría lleva un cobro de alquiler (por ejemplo, una base `rent`) y qué categorías base de ingreso hay? | `docs/dominio/movimiento.md` (R-MOV-22) |
+| P-MOV-3 | R-INM-23 prohíbe movimientos nuevos en un inmueble archivado. ¿Sus movimientos existentes se pueden editar o borrar, o quedan en solo lectura? | `docs/dominio/movimiento.md` (R-MOV-14) |
+| P-MOV-4 | Si un gasto está enlazado como origen de una línea repercutida, ¿borrarlo se rechaza o deja la línea sin enlace? ¿Un mismo gasto (factura bimestral) puede ser origen de varias líneas? | `docs/dominio/movimiento.md` (R-MOV-19) |
+| P-MOV-5 | ¿Se admiten movimientos con fecha futura (por ejemplo, el seguro anual apuntado por adelantado)? | `docs/dominio/movimiento.md` (R-MOV-05) |
+| P-MOV-6 | Exportación CSV: ¿separador `;` y coma decimal (Excel en español) o `,` y punto decimal? | `docs/dominio/movimiento.md` (R-MOV-32) |
 
 ## Dónde viven las decisiones de la fase de definición (2026-11-09)
 
