@@ -22,3 +22,4 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 - Los subagentes usan Sonnet por defecto y Haiku en tareas acotadas; Opus queda para el orquestador (#39)
 - Reglas de Inmueble con las decisiones P-INM-1 a P-INM-6: dirección por campos y alias, unicidad y formato del catastro, archivado reversible y borrado (#41)
+- Reglas de dominio con las decisiones de las preguntas abiertas de F1 y correcciones de coherencia; las categorías pasan a `docs/dominio/categoria.md` (#50)
