@@ -23,6 +23,25 @@ contacto de sus inquilinos). En v1 no hay copropiedad.
 - Métricas de admin: contadores SQL de usuarios totales, altas por semana,
   usuarios activos y pisos totales.
 
+## Autorización
+
+Decisión del 2026-11-10.
+
+- **Sin RBAC genérico en v1.** No hay tablas de roles ni de permisos. Hay dos
+  roles de plataforma, `user` y `admin`, gestionados con el plugin `admin` de
+  Better Auth. Los admins se definen con `ADMIN_EMAILS` (R-USR-35).
+- **Capa de políticas única desde F3.** Toda comprobación de autorización
+  (dueño por `owner_id` o admin) pasa por un único módulo del backend. Los
+  handlers no comparan roles ni `owner_id` por su cuenta. Los tests de
+  aislamiento (AGENTS.md, regla 7) ejercitan esa capa.
+- **Compartir inmuebles (#20), más adelante.** Se hará con permisos por
+  recurso, por ejemplo `property_members(property_id, user_id, role)` con
+  `owner`, `editor` y `viewer`, no con RBAC global. Solo se cambia la capa de
+  políticas.
+- **Cuándo revisar la decisión.** Si aparecen perfiles de cliente con
+  capacidades distintas (gestoría, administrador de fincas, soporte con
+  permisos parciales) o planes de pago con funciones restringidas.
+
 ## Consecuencias
 
 - La política de privacidad puede afirmar que el operador no accede al

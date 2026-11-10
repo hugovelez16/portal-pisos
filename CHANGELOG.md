@@ -20,6 +20,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - `/issue-start` lanza los agentes con Sonnet por defecto (Opus con la label `modelo/opus`) y limita a 2 las issues en curso (#52)
 - Fichero de Figma con tokens (colecciones Light, Dark y Base) y componentes base alineados con shadcn/ui, documentados en `docs/diseno/README.md` (#8)
 - `/issue-work` hace checkpoints `wip` por fase, reanuda tras un corte, comprueba los efectos externos antes de crearlos y admite "pausa" (#55)
+- ADR-0002 documenta la autorización sin RBAC en v1 y la capa de políticas única (#56)
 
 ### Cambiado
 
