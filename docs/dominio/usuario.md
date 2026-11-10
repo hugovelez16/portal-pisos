@@ -196,5 +196,5 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 ## Referencias
 
 - Glosario: `docs/producto/glosario.md`.
-- Decisiones: ADR-0002 a ADR-0004, ADR-0008, ADR-0009 y `vision.md` (D12).
+- Decisiones: ADR-0002 (roles: sección "Autorización"), 0003, 0004, 0008, 0009, D12.
 - Efecto sobre inmuebles: R-INM-25 y R-INM-27 en `docs/dominio/inmueble.md`.
