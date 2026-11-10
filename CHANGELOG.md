@@ -19,9 +19,14 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - `/issue-work` sincroniza el PR con `develop` mediante merge antes de fusionar, con reglas de resolución por fichero (#48)
 - `/issue-start` lanza los agentes con Sonnet por defecto (Opus con la label `modelo/opus`) y limita a 2 las issues en curso (#52)
 - Fichero de Figma con tokens (colecciones Light, Dark y Base) y componentes base alineados con shadcn/ui, documentados en `docs/diseno/README.md` (#8)
+- `/issue-work` hace checkpoints `wip` por fase, reanuda tras un corte, comprueba los efectos externos antes de crearlos y admite "pausa" (#55)
 
 ### Cambiado
 
 - Los subagentes usan Sonnet por defecto y Haiku en tareas acotadas; Opus queda para el orquestador (#39)
 - Reglas de Inmueble con las decisiones P-INM-1 a P-INM-6: dirección por campos y alias, unicidad y formato del catastro, archivado reversible y borrado (#41)
 - Reglas de dominio con las decisiones de las preguntas abiertas de F1 y correcciones de coherencia; las categorías pasan a `docs/dominio/categoria.md` (#50)
+
+### Corregido
+
+- `guardas-git` usa el cwd de la sesión, cubre `bash -lc`, `timeout`, `sudo -u`, `eval` y `xargs`, e ignora el cuerpo de los heredocs; se documentan los límites de `bloquear-env` (#33)

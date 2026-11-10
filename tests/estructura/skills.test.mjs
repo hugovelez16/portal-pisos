@@ -44,7 +44,8 @@ for (const nombre of ESPERADAS) {
     assert.equal(fm.name, nombre);
     assert.ok(fm.description && fm.description.length > 0, 'description vacia');
     const lineas = texto.trimEnd().split('\n').length;
-    assert.ok(lineas <= 120, `${nombre} tiene ${lineas} lineas`);
+    const maximo = nombre === 'issue-work' ? 190 : 120;
+    assert.ok(lineas <= maximo, `${nombre} tiene ${lineas} lineas`);
     const desactivada = fm['disable-model-invocation'] === 'true';
     assert.equal(desactivada, CON_INVOCACION_DESACTIVADA.includes(nombre));
   });
