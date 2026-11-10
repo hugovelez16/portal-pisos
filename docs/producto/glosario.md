@@ -28,6 +28,11 @@ el mismo PR que lo introduce.
 | Tipo de servicio | `ServiceType` | |
 | Titular | `holder` | A nombre de quién está el contrato de servicio |
 | Contacto | `Contact` | Agenda común del usuario |
+| Nombre del contacto | `name` | Campo de `Contact`, persona o empresa |
+| Rol u oficio | `role` | Campo de `Contact`: butanero, fontanero... |
+| Teléfono | `phone` | Campo de `Contact` |
+| Email | `email` | Campo de `Contact` |
+| Vínculo contacto-inmueble | `PropertyContact` | Relación N:M entre `Contact` y `Property` |
 | Inquilino | `Tenant` | |
 | Contrato de alquiler | `Lease` | |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |
