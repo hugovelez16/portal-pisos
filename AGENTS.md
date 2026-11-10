@@ -122,3 +122,15 @@ Los comandos exactos están en [docs/flujo/orca.md](docs/flujo/orca.md).
 Pásale el texto de las reglas que afectan a la tarea (con sus IDs), las rutas
 exactas de los ficheros que debe tocar y el criterio de aceptación. No le digas
 "lee docs/".
+
+Modelo de cada subagente (pásalo siempre en `model` al lanzarlo):
+
+- **Opus**: solo el orquestador (la sesión principal o el agente de
+  `/issue-work <n>`). Ningún subagente usa Opus.
+- **Sonnet**: review, redacción y cambios que requieren criterio. Es el valor
+  por defecto (`CLAUDE_CODE_SUBAGENT_MODEL` en `.claude/settings.json`) y el
+  que fija `reviewer`.
+- **Haiku**: tareas acotadas con instrucciones exactas: localizar código, leer
+  ficheros o logs, y ediciones mecánicas de 1 a 3 ficheros con rutas y cambio
+  concretos.
+- Sin forks (`subagent_type: "fork"`): heredan siempre el modelo del padre.
