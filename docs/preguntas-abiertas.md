@@ -9,6 +9,15 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | Tema | Pregunta | Bloquea |
 |---|---|---|
 | RGPD | ¿Quién figura como responsable del tratamiento en el aviso legal y en la política de privacidad: Vesotel o el usuario como persona física? | Textos legales (F5) |
+| P-ALQ-1 | ¿Un inmueble puede tener dos contratos de alquiler con fechas solapadas (por ejemplo, habitaciones alquiladas por separado) o se rechaza el solape? | Reglas de `Lease`, avisos y resúmenes |
+| P-ALQ-2 | ¿La fecha de fin es siempre obligatoria? Si no, ¿un contrato sin fecha de fin está vigente desde su inicio? ¿Se modela la prórroga (tácita o pactada) o se crea un contrato nuevo al renovar? | Campo `endDate`, R-ALQ-11, R-ALQ-13 |
+| P-ALQ-3 | DNI o NIE: ¿es obligatorio? ¿Se guarda en mayúsculas y sin espacios ni guiones? ¿Se valida el formato y la letra de control, o se acepta cualquier texto? ¿Se admiten pasaportes u otros documentos? | Campo `idNumber` |
+| P-ALQ-4 | ¿Se puede borrar un inquilino con contratos, o un contrato con cobros o movimientos asociados? ¿Se archivan como los inmuebles? | Borrado de `Tenant` y `Lease`, permisos |
+| P-ALQ-5 | ¿Con cuántos días de antelación aparece el aviso de vencimiento de un contrato de alquiler? ¿Lo puede cambiar el usuario? | Avisos de vencimiento (P7) |
+| P-ALQ-6 | Rescisión anticipada: ¿se edita la fecha de fin o se guarda aparte la fecha de rescisión, conservando la pactada? | Campos de `Lease` |
+| P-ALQ-7 | ¿La renta base es siempre mensual o tiene periodicidad? ¿Se modelan en v1 la fianza y la actualización anual de la renta, o quedan en notas? | Campo `baseRent`, cobros |
+| P-ALQ-8 | ¿Se valida el formato del email del inquilino? ¿Se guarda en minúsculas? | Campo `email` de `Tenant` |
+| P-ALQ-9 | ¿Se puede repercutir un tipo de suministro aunque el inmueble no tenga un contrato de servicio de ese tipo a nombre del propietario? ¿La lista de suministros repercutidos admite repetidos? | Campo `passThroughServiceTypes` |
 | P-MOV-1 | Categorías propias: ¿el nombre es único por usuario (sin distinguir mayúsculas) y distinto de los de la lista base? ¿Se pueden renombrar? ¿Se puede borrar una que tiene movimientos, o solo las que no tienen ninguno? | `docs/dominio/movimiento.md` (R-MOV-24) |
 | P-MOV-2 | La lista base (P3) solo tiene gastos. ¿Las categorías distinguen ingreso y gasto? ¿Qué categoría lleva un cobro de alquiler (por ejemplo, una base `rent`) y qué categorías base de ingreso hay? | `docs/dominio/movimiento.md` (R-MOV-22) |
 | P-MOV-3 | R-INM-23 prohíbe movimientos nuevos en un inmueble archivado. ¿Sus movimientos existentes se pueden editar o borrar, o quedan en solo lectura? | `docs/dominio/movimiento.md` (R-MOV-14) |

@@ -34,18 +34,27 @@ el mismo PR que lo introduce.
 | Periodicidad | `periodicity` | `monthly`, `bimonthly`, `quarterly`, `semiannual`, `annual` |
 | Fecha de alta / de baja | `startDate` / `endDate` | Vigencia de un contrato |
 | Dar de baja | `endDate` | Poner la fecha de fin de un contrato de servicio sin borrarlo |
-| Vigente | — | Contrato sin `endDate` o con `endDate` de hoy o posterior |
+| Vigente | `isActive` | Contrato en vigor: servicio según R-SRV-16, alquiler según R-ALQ-13 |
 | Documento del contrato | `documentUrl` | Enlace al contrato o póliza (ADR-0005) |
 | Contacto | `Contact` | Agenda común del usuario |
 | Nombre del contacto | `name` | Campo de `Contact`, persona o empresa |
 | Rol u oficio | `role` | Campo de `Contact`: butanero, fontanero... |
-| Teléfono | `phone` | Campo de `Contact` |
-| Email | `email` | Campo de `Contact` |
+| Teléfono | `phone` | Campo de `Contact` y de `Tenant`, texto libre |
+| Email | `email` | Campo de `Contact` y de `Tenant` |
 | Vínculo contacto-inmueble | `PropertyContact` | Relación N:M entre `Contact` y `Property` |
 | Contacto del vínculo | `contactId` | Campo de `PropertyContact` |
 | Inmueble (referencia) | `propertyId` | Referencia a `Property` en `ServiceContract`, `PropertyContact` y `Transaction` |
 | Inquilino | `Tenant` | |
+| Nombre del inquilino | `name` | Campo de `Tenant`, nombre y apellidos |
+| DNI o NIE | `idNumber` | Campo de `Tenant` |
+| Documento de identidad | `idDocumentUrl` | Enlace al DNI o NIE (ADR-0005) |
 | Contrato de alquiler | `Lease` | |
+| Inmueble del contrato | `propertyId` | Campo de `Lease` |
+| Inquilino titular | `tenantId` | Campo de `Lease` |
+| Fecha de inicio / fin | `startDate` / `endDate` | Campos de `Lease`, fechas sin hora |
+| Renta base | `baseRent` | Campo de `Lease`, importe en EUR |
+| Suministros repercutidos | `passThroughServiceTypes` | Campo de `Lease`: lista de `ServiceType` |
+| Contrato firmado | `signedContractUrl` | Enlace al PDF (ADR-0005) |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |
 | Ingreso / gasto | `income` / `expense` | Valores de `Transaction.kind` |
 | Tipo de movimiento | `kind` | Campo de `Transaction`: ingreso o gasto |
