@@ -39,6 +39,10 @@ ni PR.
 - El PR añade su línea en `## [Unreleased]` del `CHANGELOG.md` y no toca la
   versión.
 - Merge a `develop`: squash, con `--delete-branch`.
+- Antes del merge, si el PR está en conflicto o desfasado (`DIRTY` o
+  `BEHIND`), se sincroniza con `git merge origin/develop` y push normal, nunca
+  con rebase ni force-push. Las reglas de resolución por fichero están en el
+  paso "Sincronización" de `.claude/skills/issue-work/SKILL.md`.
 - Release de `develop` a `main`: merge commit, que hace el usuario.
 
 ## Versionado (ADR-0007)
