@@ -28,6 +28,13 @@ el mismo PR que lo introduce.
 | Tipo de servicio | `ServiceType` | |
 | Titular | `holder` | A nombre de quién está el contrato de servicio |
 | Contacto | `Contact` | Agenda común del usuario |
+| Nombre del contacto | `name` | Campo de `Contact`, persona o empresa |
+| Rol u oficio | `role` | Campo de `Contact`: butanero, fontanero... |
+| Teléfono | `phone` | Campo de `Contact` |
+| Email | `email` | Campo de `Contact` |
+| Vínculo contacto-inmueble | `PropertyContact` | Relación N:M entre `Contact` y `Property` |
+| Contacto del vínculo | `contactId` | Campo de `PropertyContact` |
+| Inmueble del vínculo o del movimiento | `propertyId` | Referencia a `Property` en `PropertyContact` y `Transaction` |
 | Inquilino | `Tenant` | |
 | Contrato de alquiler | `Lease` | |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |
@@ -46,7 +53,6 @@ el mismo PR que lo introduce.
 | Renta base | `baseRent` | Línea de cobro con la renta del contrato |
 | Gasto de origen | `sourceExpenseId` | Gasto (factura) del que sale una línea repercutida |
 | Tipo de servicio (campo) | `serviceType` | Campo de `RentCollectionLine` con un valor de `ServiceType` |
-| Inmueble del movimiento | `propertyId` | Referencia a `Property` |
 | Contrato de servicio enlazado | `serviceContractId` | Referencia a `ServiceContract` |
 | Contrato de alquiler enlazado | `leaseId` | Referencia a `Lease` |
 | Categoría del movimiento | `categoryId` | Referencia a `Category` |
