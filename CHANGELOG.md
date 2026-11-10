@@ -17,6 +17,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - Reglas de dominio de Contrato de servicio (`docs/dominio/contrato-servicio.md`) (#3)
 - Reglas de dominio de Usuario, admin y RGPD (`docs/dominio/usuario.md`) (#7)
 - `/issue-work` sincroniza el PR con `develop` mediante merge antes de fusionar, con reglas de resolución por fichero (#48)
+- `/issue-start` lanza los agentes con Sonnet por defecto (Opus con la label `modelo/opus`) y limita a 2 las issues en curso (#52)
 
 ### Cambiado
 

@@ -6,8 +6,8 @@ disable-model-invocation: true
 
 # issue-start
 
-Una issue equivale a un worktree, una rama y un agente. Los comandos de
-referencia están en `docs/flujo/orca.md`.
+Una issue equivale a un worktree, una rama y un agente. Comandos en
+`docs/flujo/orca.md`.
 
 ## Entrada
 
@@ -29,6 +29,11 @@ nada:
   `gh project item-list`.
 - Tiene la label `bloqueada`.
 - Le falta alguna sección obligatoria de `tarea-agente`.
+- Ya hay 2 issues en "En curso" en el Project (`gh project item-list`):
+  informa de cuáles son.
+
+Si la issue comparte "Ficheros probables" (salvo `CHANGELOG.md`) con alguna
+en "En curso", avisa en el informe antes de lanzar.
 
 ### 2. Nombre de la rama
 
@@ -43,6 +48,9 @@ Nombre del worktree: `<n>-<descripcion>`.
 
 ### 3. Worktree y agente
 
+Modelo: `sonnet` por defecto, `opus` si la issue tiene la label
+`modelo/opus`. Esfuerzo siempre `medium`.
+
 ```bash
 ORCA="${ORCA_CLI_COMMAND:-orca-ide}"
 git fetch origin
@@ -50,13 +58,13 @@ $ORCA worktree create \
   --repo path:/home/usuario/00_datos/portal-pisos \
   --name <n>-<descripcion> --no-parent \
   --base-branch origin/develop --branch <tipo>/<n>-<descripcion> \
-  --issue <n> --agent claude --prompt "/issue-work <n>" --json
+  --issue <n> --agent claude --model <sonnet|opus> --effort medium \
+  --prompt "/issue-work <n>" --json
 ```
 
 - Desde F3, cuando exista `orca.yaml`, añade `--setup run`.
 - Si el comando falla, lee `$ORCA worktree create --help` y corrige los flags.
-  No reintentes a ciegas. Si la respuesta habla de `--retry-launch`, sigue sus
-  instrucciones.
+  No reintentes a ciegas. Si habla de `--retry-launch`, sigue sus instrucciones.
 
 ### 4. Comprobar que el agente recibió el prompt
 
@@ -77,8 +85,7 @@ terminada. No te fíes del JSON de `worktree create`.
    $ORCA terminal read --terminal <handle> --screen --json
    ```
 
-3. Si `/issue-work <n>` aparece en la pantalla, el agente arrancó. Sigue a la
-   sección "5. Estado".
+3. Si `/issue-work <n>` aparece, el agente arrancó: sigue a "5. Estado".
 4. Si no aparece, reenvíalo:
 
    ```bash
@@ -86,12 +93,11 @@ terminada. No te fíes del JSON de `worktree create`.
      --enter --wait-submit 20 --json
    ```
 
-   La respuesta tiene que incluir `turn_started`. Si no lo incluye, vuelve a
-   leer la pantalla con `terminal read --screen`. No reenvíes a ciegas.
-5. Si el agente sigue sin arrancar, no des la issue por lanzada:
-   - No ejecutes la sección "5. Estado".
-   - Di en el informe que el agente no arrancó, con el handle y la última
-     pantalla leída.
+   La respuesta tiene que incluir `turn_started`. Si no, vuelve a leer la
+   pantalla. No reenvíes a ciegas.
+5. Si sigue sin arrancar, no des la issue por lanzada: no ejecutes "5.
+   Estado" y di en el informe que no arrancó, con el handle y la última
+   pantalla leída.
 
 ### 5. Estado
 
@@ -103,10 +109,9 @@ gh issue comment <n> --repo hugovelez16/portal-pisos \
 
 ### 6. Informe
 
-Devuelve la rama, la ruta del worktree (del JSON de Orca), el handle de la
-terminal y el estado del agente: arrancado al primer intento, arrancado tras
-reenviar el prompt o no arrancado. Lo que sigue lo hace el agente con
-`/issue-work <n>`.
+Devuelve la rama, la ruta del worktree (del JSON de Orca), el modelo, el
+handle de la terminal y el estado del agente: arrancado al primer intento,
+tras reenviar el prompt o no arrancado, y los avisos de ficheros compartidos.
 
 ## Sin Orca
 

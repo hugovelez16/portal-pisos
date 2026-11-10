@@ -102,7 +102,8 @@ Desde F3 se añaden lint, typecheck, test, e2e y dev de la app.
 2. `/issue-triage`: se completa el contexto, las reglas y los criterios, y la
    issue pasa a "Listo para agente".
 3. `/issue-start <n>`, desde el checkout principal: crea el worktree con Orca
-   desde `origin/develop` y lanza un agente con `/issue-work <n>`.
+   desde `origin/develop` y lanza un agente con `/issue-work <n>`. Máximo 2
+   issues en "En curso" a la vez.
 4. `/issue-work <n>`, dentro del worktree:
    1. plan;
    2. TDD;
@@ -126,7 +127,8 @@ exactas de los ficheros que debe tocar y el criterio de aceptación. No le digas
 Modelo de cada subagente (pásalo siempre en `model` al lanzarlo):
 
 - **Opus**: solo el orquestador (la sesión principal o el agente de
-  `/issue-work <n>`). Ningún subagente usa Opus.
+  `/issue-work <n>`, que es Sonnet por defecto y Opus con la label
+  `modelo/opus`). Ningún subagente usa Opus.
 - **Sonnet**: review, redacción y cambios que requieren criterio. Es el valor
   por defecto (`CLAUDE_CODE_SUBAGENT_MODEL` en `.claude/settings.json`) y el
   que fija `reviewer`.
