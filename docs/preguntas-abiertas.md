@@ -18,6 +18,16 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | P-ALQ-7 | ¿La renta base es siempre mensual o tiene periodicidad? ¿Se modelan en v1 la fianza y la actualización anual de la renta, o quedan en notas? | Campo `baseRent`, cobros |
 | P-ALQ-8 | ¿Se valida el formato del email del inquilino? ¿Se guarda en minúsculas? | Campo `email` de `Tenant` |
 | P-ALQ-9 | ¿Se puede repercutir un tipo de suministro aunque el inmueble no tenga un contrato de servicio de ese tipo a nombre del propietario? ¿La lista de suministros repercutidos admite repetidos? | Campo `passThroughServiceTypes` |
+| P-SRV-1 | El contacto de un contrato de servicio, ¿son campos propios (`contactName`, `contactPhone`, `contactEmail`) o un vínculo a un `Contact` de la agenda (Q3)? | Campos de `ServiceContract` |
+| P-SRV-2 | Si `holder` es `tenant` u `other`, ¿se enlaza al `Tenant` concreto o se guarda el nombre del titular? | Campos de `ServiceContract` |
+| P-SRV-3 | ¿Puede un inmueble tener a la vez dos contratos vigentes del mismo `serviceType` (por ejemplo, seguro de hogar y seguro de impago)? | Reglas de unicidad de `ServiceContract` |
+| P-SRV-4 | ¿Qué fecha dispara el aviso de vencimiento de un contrato de servicio (`endDate` u otra fecha de renovación, como la del seguro anual)? La antelación es P-USR-5 | Avisos (P7) |
+| P-SRV-5 | En un inmueble archivado, ¿se pueden modificar o dar de baja sus contratos de servicio? R-INM-23 solo prohíbe crear contratos nuevos | Permisos de `ServiceContract` |
+| P-SRV-6 | ¿Se puede editar `provider` o `holder` de un contrato existente para corregir un error, o cualquier cambio de esos campos obliga a baja y alta (Q4)? | Edición de `ServiceContract` |
+| P-SRV-7 | ¿Se puede borrar un contrato de servicio con movimientos enlazados? Si se puede, ¿qué pasa con esos movimientos (se desenlazan o se borran)? Si no, solo se podría dar de baja | Borrado de `ServiceContract` |
+| P-SRV-8 | ¿`referenceAmount` y `periodicity` deben ir siempre juntos (los dos o ninguno) o son independientes? | Validación de `ServiceContract` |
+| P-SRV-9 | ¿Se puede mover un contrato de servicio a otro inmueble (cambiar `propertyId`) o queda fijo al crearlo? | Edición de `ServiceContract` |
+| P-SRV-10 | ¿`provider` es obligatorio o opcional? | Campos de `ServiceContract` |
 | Usuario (P-USR-1) | Al eliminar su cuenta, ¿qué confirmación se pide al usuario (repetir contraseña, escribir el email...) y hay un plazo de gracia antes del borrado o es inmediato? | R-USR-24 a R-USR-26 |
 | Usuario (P-USR-2) | Tras eliminar una cuenta, sus datos siguen en los backups (ADR-0009). ¿Cuánto tardan en desaparecer y cómo se cuenta en la política de privacidad? | Textos legales (F5) |
 | Usuario (P-USR-3) | ¿En qué formato se exportan los datos: un JSON, un ZIP con un CSV por entidad u otro? | R-USR-29 |
