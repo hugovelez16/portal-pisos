@@ -15,6 +15,7 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | P-MOV-4 | Si un gasto está enlazado como origen de una línea repercutida, ¿borrarlo se rechaza o deja la línea sin enlace? ¿Un mismo gasto (factura bimestral) puede ser origen de varias líneas? | `docs/dominio/movimiento.md` (R-MOV-19) |
 | P-MOV-5 | ¿Se admiten movimientos con fecha futura (por ejemplo, el seguro anual apuntado por adelantado)? | `docs/dominio/movimiento.md` (R-MOV-05) |
 | P-MOV-6 | Exportación CSV: ¿separador `;` y coma decimal (Excel en español) o `,` y punto decimal? | `docs/dominio/movimiento.md` (R-MOV-32) |
+| P-MOV-7 | Al duplicar un cobro, ¿las líneas repercutidas conservan el enlace al gasto de origen (`sourceExpenseId`) o se copian sin enlace para enlazar la factura del nuevo periodo? | `docs/dominio/movimiento.md` (R-MOV-28) |
 
 ## Dónde viven las decisiones de la fase de definición (2026-11-09)
 

@@ -45,6 +45,12 @@ el mismo PR que lo introduce.
 | Tipo de línea | `lineType` | Campo de `RentCollectionLine`: `baseRent` o `passThrough` |
 | Renta base | `baseRent` | Línea de cobro con la renta del contrato |
 | Gasto de origen | `sourceExpenseId` | Gasto (factura) del que sale una línea repercutida |
+| Tipo de servicio (campo) | `serviceType` | Campo de `RentCollectionLine` con un valor de `ServiceType` |
+| Inmueble del movimiento | `propertyId` | Referencia a `Property` |
+| Contrato de servicio enlazado | `serviceContractId` | Referencia a `ServiceContract` |
+| Contrato de alquiler enlazado | `leaseId` | Referencia a `Lease` |
+| Categoría del movimiento | `categoryId` | Referencia a `Category` |
+| Cobro de la línea | `transactionId` | Referencia de `RentCollectionLine` a su `Transaction` |
 | Repercutir | `passThrough` | Cobrar al inquilino un suministro que paga el propietario |
 | Propietario (usuario dueño de los datos) | `owner` | La columna es `owner_id` |
 | Usuario / admin | `user` / `admin` | Roles de Better Auth |

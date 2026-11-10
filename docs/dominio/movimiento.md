@@ -3,7 +3,7 @@
 Estado: reglas de F1 (issue #6). Sale de la sección "Movimiento" de
 `borrador-modelo.md`, de sus decisiones Q1, Q2, Q4, P3, P3b, P5, P7 y P8, de
 ADR-0002, de ADR-0005 y de `inmueble.md`. Las dudas sin decidir son P-MOV-1 a
-P-MOV-6 en `docs/preguntas-abiertas.md`.
+P-MOV-7 en `docs/preguntas-abiertas.md`.
 
 Un movimiento es un apunte económico de un inmueble: un ingreso o un gasto. Un
 cobro de alquiler (`RentCollection`) es un movimiento de ingreso enlazado a un
@@ -83,8 +83,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - **R-MOV-09.** Un movimiento tiene como máximo un contrato enlazado:
   `serviceContractId` o `leaseId`, nunca los dos.
 - **R-MOV-10.** El contrato enlazado es del mismo inmueble que el movimiento.
-- **R-MOV-11.** Se puede enlazar un contrato de servicio dado de baja; el
-  movimiento sigue enlazado al contrato vigente en su fecha (Q4).
+- **R-MOV-11.** Un movimiento enlazado a un contrato de servicio conserva el
+  enlace cuando el contrato se da de baja (Q4).
 - **R-MOV-12.** `receiptUrl`, si tiene valor, es una URL absoluta con esquema
   `http` o `https`; otro esquema se rechaza. La app no comprueba su contenido
   (ADR-0005, igual que R-INM-09 y R-INM-10).
@@ -96,8 +96,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 ### Cobro de alquiler
 
 - **R-MOV-15.** Un cobro de alquiler es un movimiento con `kind` = `income` y
-  `leaseId` con valor, y tiene al menos una línea.
-- **R-MOV-16.** Un cobro tiene como máximo una línea `baseRent`.
+  `leaseId` con valor, y tiene líneas (Q1).
+- **R-MOV-16.** Un cobro tiene una sola línea `baseRent` y una `passThrough`
+  por suministro repercutido (Q1).
 - **R-MOV-17.** Una línea `passThrough` tiene `serviceType`; una línea
   `baseRent` no tiene `serviceType` ni `sourceExpenseId`.
 - **R-MOV-18.** El `amount` de un cobro es la suma de los `amount` de sus
@@ -130,8 +131,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   (P3b).
 - **R-MOV-27.** El duplicado se valida como un alta: cumple todas las reglas
   de este fichero, incluida R-MOV-14.
-- **R-MOV-28.** Duplicar un cobro copia sus líneas sin `sourceExpenseId`: cada
-  factura se enlaza en su propio cobro.
+- **R-MOV-28.** Duplicar un cobro copia sus líneas; `sourceExpenseId`: P-MOV-7.
 
 ### Resumen y exportación
 
@@ -161,9 +161,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Factura de luz enlazada a un contrato ya dado de baja | Se acepta | R-MOV-11 |
 | `receiptUrl` = `"javascript:alert(1)"` | Se rechaza | R-MOV-12 |
 | Nuevo movimiento en un inmueble archivado | Se rechaza | R-MOV-14 |
-| Cobro sin líneas | Se rechaza | R-MOV-15 |
+| Cobro sin líneas | Se rechaza | R-MOV-15, R-MOV-16 |
 | Cobro con dos líneas `baseRent` | Se rechaza | R-MOV-16 |
-| Cobro solo con una línea de luz repercutida | Se acepta | R-MOV-15, R-MOV-16 |
+| Cobro solo con una línea de luz repercutida | Se rechaza | R-MOV-16 |
 | Línea `passThrough` sin `serviceType` | Se rechaza | R-MOV-17 |
 | Cobro de 700 base + 45 luz | `amount` = 745 | R-MOV-18 |
 | Línea enlazada a un ingreso o a un gasto de otro piso | Se rechaza | R-MOV-19 |
@@ -173,7 +173,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Usar la categoría propia de otro usuario | Falla como "no existe" | R-MOV-03, R-MOV-23 |
 | Categoría propia con `name` = `"  "` | Se rechaza | R-MOV-24 |
 | Duplicar un movimiento de un inmueble archivado | Se rechaza | R-MOV-27 |
-| Duplicar un cobro con luz enlazada a su factura | Copia la línea sin enlace | R-MOV-28 |
+| Duplicar un cobro de 700 base + 45 luz | Copia las dos líneas | R-MOV-28 |
 | Neto de marzo: cobro 745, luz 52, comunidad 60 | 633 | R-MOV-29, R-MOV-30 |
 | Resumen anual de un inmueble archivado en junio | Incluye sus movimientos | R-MOV-31 |
 
