@@ -38,3 +38,12 @@ el mismo PR que lo introduce.
 | Repercutir | `passThrough` | Cobrar al inquilino un suministro que paga el propietario |
 | Propietario (usuario dueño de los datos) | `owner` | La columna es `owner_id` |
 | Usuario / admin | `user` / `admin` | Roles de Better Auth |
+| Nombre del usuario | `name` | Campo de `user` |
+| Email | `email` | Campo de `user`, único |
+| Email verificado | `emailVerified` | Campo de `user` |
+| Rol | `role` | Campo de `user`: `user` o `admin` |
+| Bloquear, bloqueado | `ban` / `banned` | El admin impide el acceso sin borrar datos |
+| Motivo del bloqueo | `banReason` | Campo de `user` |
+| Fecha de alta | `createdAt` | Momento de creación de un registro |
+| Eliminar la cuenta | `deleteAccount` | Borra la cuenta y todos sus datos |
+| Exportar datos | `exportData` | Descarga de todos los datos del usuario (RGPD) |

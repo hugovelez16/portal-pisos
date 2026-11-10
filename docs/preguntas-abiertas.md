@@ -9,6 +9,14 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | Tema | Pregunta | Bloquea |
 |---|---|---|
 | RGPD | ¿Quién figura como responsable del tratamiento en el aviso legal y en la política de privacidad: Vesotel o el usuario como persona física? | Textos legales (F5) |
+| Usuario (P-USR-1) | Al eliminar su cuenta, ¿qué confirmación se pide al usuario (repetir contraseña, escribir el email...) y hay un plazo de gracia antes del borrado o es inmediato? | R-USR-24 a R-USR-26 |
+| Usuario (P-USR-2) | Tras eliminar una cuenta, sus datos siguen en los backups (ADR-0009). ¿Cuánto tardan en desaparecer y cómo se cuenta en la política de privacidad? | Textos legales (F5) |
+| Usuario (P-USR-3) | ¿En qué formato se exportan los datos: un JSON, un ZIP con un CSV por entidad u otro? | R-USR-29 |
+| Usuario (P-USR-4) | ¿El bloqueo puede tener fecha de fin (`banExpires` de Better Auth) o solo es indefinido? ¿El motivo (`banReason`) es obligatorio? | R-USR-20 a R-USR-23 |
+| Usuario (P-USR-5) | ¿Con cuántos días de antelación se avisa del vencimiento de un contrato de alquiler o de servicio? ¿Es igual para los dos? | R-USR-32 |
+| Usuario (P-USR-6) | ¿Cómo se nombra a un admin (semilla, variable de entorno o desde `/admin`)? ¿Un admin puede bloquear, eliminar o quitar el rol a otro admin o a sí mismo? | R-USR-11, R-USR-19 |
+| Usuario (P-USR-7) | Si alguien entra con Google con un email ya registrado con contraseña, ¿se vinculan las dos formas de acceso a la misma cuenta o se rechaza? | R-USR-02, R-USR-06 |
+| Usuario (P-USR-8) | ¿Qué requisitos tiene la contraseña: solo longitud mínima (Better Auth usa 8) u otros? | R-USR-01 |
 
 ## Dónde viven las decisiones de la fase de definición (2026-11-09)
 
