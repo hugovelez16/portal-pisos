@@ -1,8 +1,8 @@
 # Inmueble (`Property`)
 
-Estado: reglas de F1 (issues #2 y #41). Sale de la sección "Inmueble" de
-`borrador-modelo.md`, de sus decisiones P2 y Q2, de ADR-0002, de ADR-0005 y
-de las respuestas del usuario a P-INM-1 a P-INM-6 (2026-11-10).
+Estado: reglas de F1 (issues #2, #41 y #50). Sale de la sección "Inmueble"
+de `borrador-modelo.md`, de sus decisiones P2 y Q2, de ADR-0002, de ADR-0005
+y de las decisiones del usuario (2026-11-10).
 
 Un inmueble es la ficha de un piso del usuario: dónde está, sus datos
 registrales y notas libres. Cuelgan de él los contratos de servicio
@@ -87,9 +87,11 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   `archivedAt` queda vacío.
 - **R-INM-23.** Un inmueble archivado está en solo lectura: no admite cambios
   en sus campos, salvo desarchivar (R-INM-22), ni contratos de servicio,
-  contratos de alquiler o movimientos nuevos.
-- **R-INM-24.** Un inmueble con un contrato de alquiler vigente no se puede
-  archivar.
+  contratos de alquiler o movimientos nuevos. Sus contratos, movimientos y
+  vínculos con contactos existentes tampoco se modifican (R-SRV-31, R-ALQ-16,
+  R-MOV-14, R-CON-17); para corregirlos, se desarchiva.
+- **R-INM-24.** Un inmueble con un contrato de alquiler vigente o futuro
+  (`startDate` posterior a hoy) no se puede archivar.
 - **R-INM-25.** Un inmueble archivado no genera avisos, pero sus datos siguen
   contando en los resúmenes históricos.
 - **R-INM-14.** Un inmueble con al menos un contrato de servicio, un contrato
@@ -101,10 +103,10 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   que el inmueble tiene datos asociados y que se puede archivar.
 - **R-INM-26.** Al borrar un inmueble se borran sus vínculos con contactos;
   los contactos siguen en la agenda del usuario.
-- **R-INM-27.** Cuando el admin elimina la cuenta de un usuario, se borran
-  todos sus inmuebles con sus contratos y movimientos; R-INM-14 no aplica.
+- **R-INM-27.** Cuando se elimina la cuenta de un usuario, se borran todos
+  sus inmuebles con sus contratos y movimientos; R-INM-14 no aplica.
   Bloquear la cuenta no borra ni modifica sus inmuebles. El detalle de
-  cuentas va en la #7.
+  cuentas está en `usuario.md` (R-USR-25).
 
 ## Casos límite
 
@@ -129,6 +131,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Borrar un inmueble con un solo movimiento | Se rechaza | R-INM-14 |
 | Borrar un inmueble recién creado sin nada asociado | Se borra | R-INM-15 |
 | Archivar un inmueble con contrato de alquiler vigente | Se rechaza | R-INM-24 |
+| Archivar un inmueble con un contrato que empieza el mes que viene | Se rechaza | R-INM-24 |
+| Editar un gasto de un inmueble archivado | Se rechaza | R-INM-23 |
 | Añadir un movimiento a un inmueble archivado | Se rechaza | R-INM-23 |
 | Desarchivar y añadir un movimiento | Se acepta | R-INM-22 |
 | Borrar un inmueble que solo tiene contactos vinculados | Se borra; los contactos siguen | R-INM-15, R-INM-26 |
