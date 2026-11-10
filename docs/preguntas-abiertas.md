@@ -16,6 +16,14 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | P-MOV-5 | ¿Se admiten movimientos con fecha futura (por ejemplo, el seguro anual apuntado por adelantado)? | `docs/dominio/movimiento.md` (R-MOV-05) |
 | P-MOV-6 | Exportación CSV: ¿separador `;` y coma decimal (Excel en español) o `,` y punto decimal? | `docs/dominio/movimiento.md` (R-MOV-32) |
 | P-MOV-7 | Al duplicar un cobro, ¿las líneas repercutidas conservan el enlace al gasto de origen (`sourceExpenseId`) o se copian sin enlace para enlazar la factura del nuevo periodo? | `docs/dominio/movimiento.md` (R-MOV-28) |
+| Usuario (P-USR-1) | Al eliminar su cuenta, ¿qué confirmación se pide al usuario (repetir contraseña, escribir el email...) y hay un plazo de gracia antes del borrado o es inmediato? | R-USR-24 a R-USR-26 |
+| Usuario (P-USR-2) | Tras eliminar una cuenta, sus datos siguen en los backups (ADR-0009). ¿Cuánto tardan en desaparecer y cómo se cuenta en la política de privacidad? | Textos legales (F5) |
+| Usuario (P-USR-3) | ¿En qué formato se exportan los datos: un JSON, un ZIP con un CSV por entidad u otro? | R-USR-29 |
+| Usuario (P-USR-4) | ¿El bloqueo puede tener fecha de fin (`banExpires` de Better Auth) o solo es indefinido? ¿El motivo (`banReason`) es obligatorio? | R-USR-20 a R-USR-23 |
+| Usuario (P-USR-5) | ¿Con cuántos días de antelación se avisa del vencimiento de un contrato de alquiler o de servicio? ¿Es igual para los dos? | R-USR-32 |
+| Usuario (P-USR-6) | ¿Cómo se nombra a un admin (semilla, variable de entorno o desde `/admin`)? ¿Un admin puede bloquear, eliminar o quitar el rol a otro admin o a sí mismo? | R-USR-11, R-USR-19 |
+| Usuario (P-USR-7) | Si alguien entra con Google con un email ya registrado con contraseña, ¿se vinculan las dos formas de acceso a la misma cuenta o se rechaza? | R-USR-02, R-USR-06 |
+| Usuario (P-USR-8) | ¿Qué requisitos tiene la contraseña: solo longitud mínima (Better Auth usa 8) u otros? | R-USR-01 |
 | P-CON-1 | ¿Qué datos mínimos tiene un contacto: basta con el nombre o hace falta además al menos un teléfono o un email? | Validación de `Contact` |
 | P-CON-2 | El rol u oficio, ¿es texto libre o una lista base que el usuario puede ampliar, como las categorías (P3)? | Campo `role` de `Contact`, diseño (F2) |
 | P-CON-3 | ¿Se valida el formato del teléfono (por ejemplo, solo dígitos, espacios y `+`) o se acepta cualquier texto? | Validación de `phone` |
