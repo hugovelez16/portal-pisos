@@ -1,9 +1,8 @@
 # Inmueble (`Property`)
 
-Estado: reglas de F1 (issue #2). Sale de la sección "Inmueble" de
-`borrador-modelo.md`, de sus decisiones P2 y Q2, de ADR-0002 y de ADR-0005.
-Lo que sigue sin decidir está en `docs/preguntas-abiertas.md` (P-INM-1 a
-P-INM-6) y aquí solo se cita.
+Estado: reglas de F1 (issues #2 y #41). Sale de la sección "Inmueble" de
+`borrador-modelo.md`, de sus decisiones P2 y Q2, de ADR-0002, de ADR-0005 y
+de las respuestas del usuario a P-INM-1 a P-INM-6 (2026-11-10).
 
 Un inmueble es la ficha de un piso del usuario: dónde está, sus datos
 registrales y notas libres. Cuelgan de él los contratos de servicio
@@ -16,10 +15,21 @@ registrales y notas libres. Cuelgan de él los contratos de servicio
 |---|---|---|---|---|
 | Identificador | `id` | identificador | Sí | Lo asigna el sistema |
 | Propietario | `owner_id` | referencia a `user` | Sí | Usuario de la sesión al crear |
-| Dirección | `address` | texto | Sí | Estructura pendiente (P-INM-1) |
+| Alias | `alias` | texto | Sí | Nombre corto para listados, p. ej. "Piso Centro" |
+| Tipo de vía | `streetType` | texto | Sí | Calle, avenida, plaza, paseo... |
+| Nombre de la vía | `streetName` | texto | Sí | |
+| Número | `streetNumber` | texto | Sí | Texto: "12", "12 bis", "s/n" |
+| Portal | `block` | texto | No | |
+| Escalera | `staircase` | texto | No | |
+| Piso (planta) | `floor` | texto | No | |
+| Puerta | `door` | texto | No | Puerta o letra |
+| Código postal | `postalCode` | texto | Sí | 5 dígitos |
+| Municipio | `municipality` | texto | Sí | |
+| Provincia | `province` | texto | Sí | |
+| Dirección extra | `addressExtra` | texto | No | Texto libre para casos raros |
 | Registro de la propiedad | `landRegistry` | texto | No | Registro y datos de la finca, texto libre |
 | Escritura | `deedUrl` | URL | No | Enlace al documento (ADR-0005) |
-| Referencia catastral | `cadastralReference` | texto | No | Formato pendiente (P-INM-4) |
+| Referencia catastral | `cadastralReference` | texto | No | 20 caracteres alfanuméricos (R-INM-19) |
 | Notas | `notes` | texto | No | Texto libre |
 | Archivado | `archivedAt` | fecha y hora | No | Vacío: activo. Con valor: archivado |
 
@@ -41,8 +51,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 
 ### Datos
 
-- **R-INM-06.** `address` es obligatoria y no puede quedar vacía ni con solo
-  espacios en blanco.
+- **R-INM-06.** `alias`, `streetType`, `streetName`, `streetNumber`,
+  `postalCode`, `municipality` y `province` son obligatorios y no pueden
+  quedar vacíos ni con solo espacios en blanco.
 - **R-INM-07.** Los campos de texto se guardan sin espacios en blanco al
   principio ni al final.
 - **R-INM-08.** Un campo opcional vacío o con solo espacios se guarda como
@@ -52,6 +63,17 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   `data:` o `file:`) se rechaza.
 - **R-INM-10.** La app no descarga ni comprueba el contenido de `deedUrl`; un
   enlace roto no es un error de validación (ADR-0005).
+- **R-INM-17.** `postalCode` tiene exactamente 5 dígitos (0 a 9).
+- **R-INM-18.** `streetNumber` es texto: admite valores como `12`, `12 bis` o
+  `s/n`.
+- **R-INM-19.** `cadastralReference`, si tiene valor, se guarda en mayúsculas y
+  sin espacios, y después tiene exactamente 20 caracteres alfanuméricos
+  (`A-Z` y `0-9`); si no, se rechaza.
+- **R-INM-20.** `cadastralReference`, si tiene valor, es única entre los
+  inmuebles del mismo usuario, archivados incluidos. Dos usuarios distintos
+  pueden tener la misma.
+- **R-INM-21.** La dirección no es única: un usuario puede tener varios
+  inmuebles con los mismos campos de dirección.
 
 ### Archivado y borrado
 
@@ -61,20 +83,41 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   la operación.
 - **R-INM-13.** Archivar no borra ni modifica los contratos de servicio,
   contratos de alquiler, movimientos ni vínculos con contactos del inmueble.
+- **R-INM-22.** Un inmueble archivado se puede desarchivar; al hacerlo,
+  `archivedAt` queda vacío.
+- **R-INM-23.** Un inmueble archivado está en solo lectura: no admite cambios
+  en sus campos, salvo desarchivar (R-INM-22), ni contratos de servicio,
+  contratos de alquiler o movimientos nuevos.
+- **R-INM-24.** Un inmueble con un contrato de alquiler vigente no se puede
+  archivar.
+- **R-INM-25.** Un inmueble archivado no genera avisos, pero sus datos siguen
+  contando en los resúmenes históricos.
 - **R-INM-14.** Un inmueble con al menos un contrato de servicio, un contrato
   de alquiler o un movimiento asociado no se puede borrar (decisión del
   usuario, 2026-11-10).
 - **R-INM-15.** Un inmueble sin contratos de servicio, contratos de alquiler
-  ni movimientos asociados se puede borrar.
+  ni movimientos asociados se puede borrar, aunque tenga contactos vinculados.
 - **R-INM-16.** Cuando se rechaza un borrado por R-INM-14, el mensaje indica
   que el inmueble tiene datos asociados y que se puede archivar.
+- **R-INM-26.** Al borrar un inmueble se borran sus vínculos con contactos;
+  los contactos siguen en la agenda del usuario.
+- **R-INM-27.** Cuando el admin elimina la cuenta de un usuario, se borran
+  todos sus inmuebles con sus contratos y movimientos; R-INM-14 no aplica.
+  Bloquear la cuenta no borra ni modifica sus inmuebles. El detalle de
+  cuentas va en la #7.
 
 ## Casos límite
 
 | Caso | Resultado | Regla |
 |---|---|---|
-| `address` = `"   "` | Se rechaza | R-INM-06 |
-| `address` = `"  Calle Mayor 1  "` | Se guarda `"Calle Mayor 1"` | R-INM-07 |
+| `streetName` = `"   "` | Se rechaza | R-INM-06 |
+| `alias` = `"  Piso Centro  "` | Se guarda `"Piso Centro"` | R-INM-07 |
+| `postalCode` = `"2800"` o `"28A01"` | Se rechaza | R-INM-17 |
+| `streetNumber` = `"s/n"` | Se acepta | R-INM-18 |
+| `cadastralReference` = `"9872023 vh5797s 0001 wx"` | Se guarda `"9872023VH5797S0001WX"` | R-INM-19 |
+| `cadastralReference` con 19 caracteres o con `-` | Se rechaza | R-INM-19 |
+| Dos inmuebles del mismo usuario con igual `cadastralReference` | Se rechaza el segundo | R-INM-20 |
+| Dos inmuebles del mismo usuario con igual dirección | Se aceptan | R-INM-21 |
 | `notes` = `"  "` | Se guarda vacío | R-INM-08 |
 | `deedUrl` = `"javascript:alert(1)"` | Se rechaza | R-INM-09 |
 | `deedUrl` = `"drive.google.com/x"` (sin esquema) | Se rechaza | R-INM-09 |
@@ -85,9 +128,11 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Borrar un inmueble con un contrato de servicio dado de baja | Se rechaza: sigue asociado | R-INM-14 |
 | Borrar un inmueble con un solo movimiento | Se rechaza | R-INM-14 |
 | Borrar un inmueble recién creado sin nada asociado | Se borra | R-INM-15 |
-| Archivar un inmueble con contrato de alquiler vigente | Pendiente | P-INM-3 |
-| Borrar un inmueble que solo tiene contactos vinculados | Pendiente | P-INM-5 |
-| Dos inmuebles del mismo usuario con igual dirección o referencia catastral | Pendiente | P-INM-2 |
+| Archivar un inmueble con contrato de alquiler vigente | Se rechaza | R-INM-24 |
+| Añadir un movimiento a un inmueble archivado | Se rechaza | R-INM-23 |
+| Desarchivar y añadir un movimiento | Se acepta | R-INM-22 |
+| Borrar un inmueble que solo tiene contactos vinculados | Se borra; los contactos siguen | R-INM-15, R-INM-26 |
+| El admin elimina una cuenta con inmuebles con movimientos | Se borra todo | R-INM-27 |
 
 ## Permisos
 
@@ -95,16 +140,16 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 |---|---|---|---|
 | Crear | Sí, siempre a su nombre | No aplica | No, para otro usuario |
 | Ver y listar | Sí, solo los suyos | No | No ve contenido ajeno |
-| Modificar | Sí | No | No |
-| Archivar | Sí | No | No |
+| Modificar | Sí, si no está archivado (R-INM-23) | No | No |
+| Archivar y desarchivar | Sí | No | No |
 | Borrar | Sí, si cumple R-INM-15 | No | No |
 
 - El admin solo ve el número de pisos de cada usuario en el panel `/admin`,
   nunca su contenido, y no puede suplantar a un usuario (ADR-0002).
 - Un admin que use la app como usuario es el dueño de sus propios inmuebles y
   sigue estas mismas reglas.
-- El borrado de la cuenta completa desde `/admin` y su efecto sobre los
-  inmuebles está pendiente (P-INM-6).
+- El admin puede eliminar o bloquear la cuenta completa desde `/admin`; el
+  efecto sobre los inmuebles es R-INM-27.
 
 ## Referencias
 

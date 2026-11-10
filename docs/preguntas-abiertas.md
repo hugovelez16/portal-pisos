@@ -9,12 +9,6 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | Tema | Pregunta | Bloquea |
 |---|---|---|
 | RGPD | ¿Quién figura como responsable del tratamiento en el aviso legal y en la política de privacidad: Vesotel o el usuario como persona física? | Textos legales (F5) |
-| P-INM-1 | ¿La dirección es un único texto o se separa en campos (calle, número, piso, código postal, municipio, provincia)? ¿Hace falta además un nombre corto o alias del piso para los listados? | Campos de `Property`, diseño (F2) |
-| P-INM-2 | ¿Un mismo usuario puede tener dos inmuebles con la misma dirección o la misma referencia catastral? | Reglas de unicidad de `Property` |
-| P-INM-3 | Inmueble archivado: ¿se puede desarchivar? ¿Admite contratos o movimientos nuevos? ¿Se puede archivar con un contrato de alquiler vigente? ¿Cuenta en los resúmenes y avisos? | Reglas de archivado, resúmenes (borrador-modelo.md, P7) |
-| P-INM-4 | ¿Se valida el formato de la referencia catastral (20 caracteres alfanuméricos) o se acepta cualquier texto? | Validación de `cadastralReference` |
-| P-INM-5 | ¿Un inmueble que solo tiene contactos vinculados se puede borrar (quitando los vínculos y conservando los contactos)? | Regla de borrado de `Property` |
-| P-INM-6 | Cuando el admin borra la cuenta de un usuario (ADR-0002), ¿se borran sus inmuebles aunque tengan contratos o movimientos (R-INM-14 no aplica) o hace falta otro tratamiento? | Borrado de cuenta, reglas de `Property` |
 
 ## Dónde viven las decisiones de la fase de definición (2026-11-09)
 

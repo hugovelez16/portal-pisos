@@ -7,7 +7,18 @@ el mismo PR que lo introduce.
 | Término | Código | Nota |
 |---|---|---|
 | Inmueble, piso | `Property` | |
-| Dirección | `address` | Campo de `Property` |
+| Alias | `alias` | Nombre corto del inmueble para listados |
+| Tipo de vía | `streetType` | Campo de `Property`: calle, avenida, plaza... |
+| Nombre de la vía | `streetName` | Campo de `Property` |
+| Número | `streetNumber` | Campo de `Property`, texto ("12 bis", "s/n") |
+| Portal | `block` | Campo de `Property` |
+| Escalera | `staircase` | Campo de `Property` |
+| Piso (planta) | `floor` | Campo de `Property` |
+| Puerta | `door` | Campo de `Property`, puerta o letra |
+| Código postal | `postalCode` | Campo de `Property`, 5 dígitos |
+| Municipio | `municipality` | Campo de `Property` |
+| Provincia | `province` | Campo de `Property` |
+| Dirección extra | `addressExtra` | Campo de `Property`, texto libre |
 | Registro de la propiedad | `landRegistry` | Campo de `Property` |
 | Escritura | `deedUrl` | Enlace al documento (ADR-0005) |
 | Referencia catastral | `cadastralReference` | Campo de `Property` |
