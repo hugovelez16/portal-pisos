@@ -50,6 +50,26 @@ Comprueba los flags con `$ORCA repo add --help` y
      --agent claude \
      --prompt "/issue-work <n>" \
      --json
+   ```
+
+   Comprueba que el agente recibió el prompt. `handed-to-terminal` no lo
+   garantiza, y el handle del JSON puede ser de una terminal ya terminada:
+
+   ```bash
+   $ORCA terminal list --worktree path:<ruta-del-worktree> --json
+   $ORCA terminal read --terminal <handle> --screen --json
+   # Solo si /issue-work <n> no aparece en la pantalla:
+   $ORCA terminal send --terminal <handle> --text "/issue-work <n>" \
+     --enter --wait-submit 20 --json
+   ```
+
+   El `<handle>` es el de la terminal con `status` `running`. La respuesta de
+   `send` tiene que incluir `turn_started`. Si el agente no arranca, la issue
+   no se da por lanzada y no se mueve a "En curso".
+
+   Si arrancó:
+
+   ```bash
    scripts/project-estado.sh <n> "En curso"
    ```
 

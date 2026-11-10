@@ -9,3 +9,4 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 - Base del proyecto: docs, ADRs, hooks de protección local, skills y CI (#1)
 - Documenta que los worktrees viven siempre fuera del checkout (#34)
+- `/issue-start` comprueba que el agente recibe `/issue-work <n>` y lo reenvía si no (#36)

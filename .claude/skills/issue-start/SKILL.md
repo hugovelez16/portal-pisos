@@ -58,7 +58,42 @@ $ORCA worktree create \
   No reintentes a ciegas. Si la respuesta habla de `--retry-launch`, sigue sus
   instrucciones.
 
-### 4. Estado
+### 4. Comprobar que el agente recibió el prompt
+
+`launch.prompt.outcome: "handed-to-terminal"` no garantiza que Claude haya
+recibido el prompt, y `launch.outcome.handle` puede apuntar a una terminal ya
+terminada. No te fíes del JSON de `worktree create`.
+
+1. Localiza la terminal viva del worktree. Usa el handle de la fila con
+   `status` `running`:
+
+   ```bash
+   $ORCA terminal list --worktree path:<ruta del JSON> --json
+   ```
+
+2. Lee lo que muestra:
+
+   ```bash
+   $ORCA terminal read --terminal <handle> --screen --json
+   ```
+
+3. Si `/issue-work <n>` aparece en la pantalla, el agente arrancó. Sigue a la
+   sección "5. Estado".
+4. Si no aparece, reenvíalo:
+
+   ```bash
+   $ORCA terminal send --terminal <handle> --text "/issue-work <n>" \
+     --enter --wait-submit 20 --json
+   ```
+
+   La respuesta tiene que incluir `turn_started`. Si no lo incluye, vuelve a
+   leer la pantalla con `terminal read --screen`. No reenvíes a ciegas.
+5. Si el agente sigue sin arrancar, no des la issue por lanzada:
+   - No ejecutes la sección "5. Estado".
+   - Di en el informe que el agente no arrancó, con el handle y la última
+     pantalla leída.
+
+### 5. Estado
 
 ```bash
 scripts/project-estado.sh <n> "En curso"
@@ -66,10 +101,12 @@ gh issue comment <n> --repo hugovelez16/portal-pisos \
   --body "En curso. Rama <tipo>/<n>-<descripcion>, worktree <ruta del JSON>."
 ```
 
-### 5. Informe
+### 6. Informe
 
-Devuelve la rama, la ruta del worktree (del JSON de Orca) y el estado del
-agente. Lo que sigue lo hace el agente con `/issue-work <n>`.
+Devuelve la rama, la ruta del worktree (del JSON de Orca), el handle de la
+terminal y el estado del agente: arrancado al primer intento, arrancado tras
+reenviar el prompt o no arrancado. Lo que sigue lo hace el agente con
+`/issue-work <n>`.
 
 ## Sin Orca
 
