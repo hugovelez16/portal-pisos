@@ -18,6 +18,11 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 | P-ALQ-7 | ¿La renta base es siempre mensual o tiene periodicidad? ¿Se modelan en v1 la fianza y la actualización anual de la renta, o quedan en notas? | Campo `baseRent`, cobros |
 | P-ALQ-8 | ¿Se valida el formato del email del inquilino? ¿Se guarda en minúsculas? | Campo `email` de `Tenant` |
 | P-ALQ-9 | ¿Se puede repercutir un tipo de suministro aunque el inmueble no tenga un contrato de servicio de ese tipo a nombre del propietario? ¿La lista de suministros repercutidos admite repetidos? | Campo `passThroughServiceTypes` |
+| P-CON-1 | ¿Qué datos mínimos tiene un contacto: basta con el nombre o hace falta además al menos un teléfono o un email? | Validación de `Contact` |
+| P-CON-2 | El rol u oficio, ¿es texto libre o una lista base que el usuario puede ampliar, como las categorías (P3)? | Campo `role` de `Contact`, diseño (F2) |
+| P-CON-3 | ¿Se valida el formato del teléfono (por ejemplo, solo dígitos, espacios y `+`) o se acepta cualquier texto? | Validación de `phone` |
+| P-CON-4 | ¿Se pueden crear o quitar vínculos con un inmueble archivado, o los vínculos quedan en solo lectura como el resto del inmueble (R-INM-23)? | Reglas de vínculos de `Contact` |
+| P-CON-5 | ¿Un usuario puede tener dos contactos con el mismo nombre, o con el mismo teléfono o email? | Reglas de unicidad de `Contact` |
 
 ## Dónde viven las decisiones de la fase de definición (2026-11-09)
 

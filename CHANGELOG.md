@@ -11,6 +11,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - Documenta que los worktrees viven siempre fuera del checkout (#34)
 - Reglas de dominio de Inmueble (`docs/dominio/inmueble.md`) (#2)
 - Reglas de dominio de Inquilino y Contrato de alquiler (`docs/dominio/alquiler.md`) (#5)
+- Reglas de dominio de Contacto (`docs/dominio/contacto.md`) (#4)
 - `/issue-start` comprueba que el agente recibe `/issue-work <n>` y lo reenvía si no (#36)
 
 ### Cambiado

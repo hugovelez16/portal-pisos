@@ -28,11 +28,16 @@ el mismo PR que lo introduce.
 | Tipo de servicio | `ServiceType` | |
 | Titular | `holder` | A nombre de quién está el contrato de servicio |
 | Contacto | `Contact` | Agenda común del usuario |
+| Nombre del contacto | `name` | Campo de `Contact`, persona o empresa |
+| Rol u oficio | `role` | Campo de `Contact`: butanero, fontanero... |
+| Teléfono | `phone` | Campo de `Contact` y de `Tenant`, texto libre |
+| Email | `email` | Campo de `Contact` y de `Tenant` |
+| Vínculo contacto-inmueble | `PropertyContact` | Relación N:M entre `Contact` y `Property` |
+| Contacto del vínculo | `contactId` | Campo de `PropertyContact` |
+| Inmueble del vínculo | `propertyId` | Campo de `PropertyContact` |
 | Inquilino | `Tenant` | |
-| Nombre | `name` | Campo de `Tenant`: nombre y apellidos |
+| Nombre del inquilino | `name` | Campo de `Tenant`, nombre y apellidos |
 | DNI o NIE | `idNumber` | Campo de `Tenant` |
-| Teléfono | `phone` | Texto libre |
-| Email | `email` | |
 | Documento de identidad | `idDocumentUrl` | Enlace al DNI o NIE (ADR-0005) |
 | Contrato de alquiler | `Lease` | |
 | Inmueble del contrato | `propertyId` | Campo de `Lease` |
