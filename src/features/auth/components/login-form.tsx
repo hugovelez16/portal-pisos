@@ -25,6 +25,11 @@ export function LoginForm() {
     setPending(false);
     if (signInError) {
       // R-USR-08: el mismo mensaje si el email no existe o la contraseña no coincide.
+      // R-USR-21: una cuenta bloqueada no entra (el plugin admin responde 403 BANNED_USER).
+      if (signInError.code === "BANNED_USER") {
+        setError("Tu cuenta está bloqueada");
+        return;
+      }
       setError(
         signInError.status === 403 ? "Verifica tu correo antes de entrar" : "Correo o contraseña incorrectos",
       );
