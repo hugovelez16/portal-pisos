@@ -4,13 +4,15 @@ import { isArchived } from "@/domain/property";
 import { PropertyActions } from "@/features/properties/components/property-actions";
 import { getProperty } from "@/features/properties/queries";
 import { Button } from "@/components/ui/button";
+import { LeaseList } from "@/features/leases/components/lease-list";
+import { listLeases, todayIso } from "@/features/leases/queries";
 import { TransactionList } from "@/features/transactions/components/transaction-list";
 import { listTransactions } from "@/features/transactions/queries";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const OTHER_TABS = ["Servicios", "Contactos", "Alquiler"];
+const OTHER_TABS = ["Servicios", "Contactos"];
 
 function Item({ label, value, wide }: { label: string; value: string | null; wide?: boolean }) {
   return (
@@ -33,7 +35,10 @@ export default async function PropertyPage({
   const p = await getProperty(id);
   const archived = isArchived(p);
   const showTransactions = pestana === "movimientos";
+  const showLeases = pestana === "alquiler";
+  const showData = !showTransactions && !showLeases;
   const rows = showTransactions ? await listTransactions({ inmueble: p.id }) : [];
+  const leases = showLeases ? await listLeases(p.id) : [];
 
   return (
     <main className="flex flex-col gap-4">
@@ -68,8 +73,8 @@ export default async function PropertyPage({
         <Link
           role="tab"
           href={`/inmuebles/${p.id}`}
-          aria-selected={!showTransactions}
-          className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", !showTransactions && "bg-background text-foreground shadow-sm")}
+          aria-selected={showData}
+          className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", showData && "bg-background text-foreground shadow-sm")}
         >
           Datos
         </Link>
@@ -80,6 +85,14 @@ export default async function PropertyPage({
         ))}
         <Link
           role="tab"
+          href={`/inmuebles/${p.id}?pestana=alquiler`}
+          aria-selected={showLeases}
+          className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", showLeases && "bg-background text-foreground shadow-sm")}
+        >
+          Alquiler
+        </Link>
+        <Link
+          role="tab"
           href={`/inmuebles/${p.id}?pestana=movimientos`}
           aria-selected={showTransactions}
           className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", showTransactions && "bg-background text-foreground shadow-sm")}
@@ -87,7 +100,7 @@ export default async function PropertyPage({
           Movimientos
         </Link>
       </div>
-      <p className="text-xs text-muted-foreground">Servicios, contactos y alquiler: próximamente.</p>
+      <p className="text-xs text-muted-foreground">Servicios y contactos: próximamente.</p>
 
       {showTransactions ? (
         <section className="grid gap-3">
@@ -106,7 +119,24 @@ export default async function PropertyPage({
         </section>
       ) : null}
 
-      <div className={cn("grid grid-cols-1 gap-4 lg:grid-cols-2", showTransactions && "hidden")}>
+      {showLeases ? (
+        <section className="grid gap-3">
+          {archived ? (
+            <p className="text-sm text-muted-foreground">El inmueble está archivado: sus contratos de alquiler son de solo lectura.</p>
+          ) : (
+            <Button asChild size="sm" className="justify-self-start">
+              <Link href={`/inmuebles/${p.id}/alquiler/nuevo`}>Añadir contrato</Link>
+            </Button>
+          )}
+          {leases.length === 0 ? (
+            <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Este inmueble aún no tiene contratos de alquiler.</p>
+          ) : (
+            <LeaseList rows={leases} propertyId={p.id} today={todayIso()} editable={!archived} />
+          )}
+        </section>
+      ) : null}
+
+      <div className={cn("grid grid-cols-1 gap-4 lg:grid-cols-2", !showData && "hidden")}>
         <section className="rounded-xl border bg-card p-4 text-card-foreground sm:p-6">
           <h2 className="font-semibold">Dirección</h2>
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">

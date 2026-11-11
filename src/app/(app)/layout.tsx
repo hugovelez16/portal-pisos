@@ -26,6 +26,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/inmuebles" className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground">
           Inmuebles
         </Link>
+        <Link href="/inquilinos" className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+          Inquilinos
+        </Link>
         <Link href="/movimientos" className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground">
           Movimientos
         </Link>

@@ -155,3 +155,74 @@ export const transaction = pgTable(
     check("transaction_amount_check", sql`${table.amountCents} > 0`),
   ],
 );
+
+/** Inquilino (R-ALQ-01 a R-ALQ-10, R-ALQ-24 a R-ALQ-29, docs/dominio/alquiler.md). Borrar la cuenta los borra (R-ALQ-23). */
+export const tenant = pgTable(
+  "tenant",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // R-ALQ-01, R-ALQ-02: un solo dueño, el de la sesion; no cambia.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    idType: text("id_type"),
+    idNumber: text("id_number"),
+    phone: text("phone"),
+    email: text("email"),
+    idDocumentUrl: text("id_document_url"),
+    notes: text("notes"),
+    // R-ALQ-28: archivado si y solo si tiene valor.
+    archivedAt: timestamp("archived_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("tenant_owner_id_idx").on(table.ownerId),
+    check("tenant_id_type_check", sql`${table.idType} in ('dni', 'nie', 'passport', 'other')`),
+    // R-ALQ-24: tipo y numero van los dos o ninguno.
+    check("tenant_id_pair_check", sql`(${table.idType} is null) = (${table.idNumber} is null)`),
+  ],
+);
+
+/** Contrato de alquiler (R-ALQ-11 a R-ALQ-17, R-ALQ-19, R-ALQ-31 a R-ALQ-34). Borrar la cuenta o el inmueble los borra. */
+export const lease = pgTable(
+  "lease",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id")
+      .notNull()
+      .references(() => property.id, { onDelete: "cascade" }),
+    // R-ALQ-17: un unico titular. R-ALQ-28: el inquilino con contratos no se borra.
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenant.id, { onDelete: "no action" }),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    endDate: date("end_date", { mode: "string" }).notNull(),
+    terminationDate: date("termination_date", { mode: "string" }),
+    // R-ALQ-12, R-ALQ-33: centimos mensuales, mayor que 0.
+    baseRentCents: bigint("base_rent_cents", { mode: "number" }).notNull(),
+    depositCents: bigint("deposit_cents", { mode: "number" }),
+    // R-ALQ-19: tipos de servicio repercutidos, sin repetidos.
+    passThroughServiceTypes: text("pass_through_service_types").array().notNull().default(sql`'{}'::text[]`),
+    signedContractUrl: text("signed_contract_url"),
+    notes: text("notes"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("lease_owner_id_idx").on(table.ownerId),
+    index("lease_property_id_idx").on(table.propertyId),
+    index("lease_tenant_id_idx").on(table.tenantId),
+    check("lease_end_after_start_check", sql`${table.endDate} > ${table.startDate}`),
+    check(
+      "lease_termination_range_check",
+      sql`${table.terminationDate} is null or (${table.terminationDate} >= ${table.startDate} and ${table.terminationDate} <= ${table.endDate})`,
+    ),
+    check("lease_base_rent_check", sql`${table.baseRentCents} > 0`),
+    check("lease_deposit_check", sql`${table.depositCents} is null or ${table.depositCents} > 0`),
+  ],
+);
