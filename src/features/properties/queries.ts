@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { PropertyAssociations } from "@/domain/property";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
+import { countPropertyLeases } from "@/features/leases/queries";
 import { property, transaction } from "@/server/db/schema";
 
 export type Property = typeof property.$inferSelect;
@@ -54,8 +55,8 @@ export async function getProperty(id: string): Promise<Property> {
 
 /**
  * Datos asociados que bloquean archivar (R-INM-24) o borrar (R-INM-14).
- * Los contratos de servicio y los alquileres aun no tienen tabla (issues posteriores): hasta
- * entonces no cuentan. Los movimientos si (R-INM-15).
+ * Los contratos de servicio aun no tienen tabla (issue posterior): hasta entonces no cuentan.
+ * Los alquileres (R-INM-24) y los movimientos (R-INM-15) si.
  */
 export async function getPropertyAssociations(
   propertyId: string,
@@ -65,5 +66,11 @@ export async function getPropertyAssociations(
     .select({ total: count() })
     .from(transaction)
     .where(and(eq(transaction.propertyId, propertyId), eq(transaction.ownerId, actor.id)));
-  return { serviceContracts: 0, leases: 0, transactions: row?.total ?? 0, hasCurrentOrFutureLease: false };
+  const leases = await countPropertyLeases(propertyId);
+  return {
+    serviceContracts: 0,
+    leases: leases.total,
+    transactions: row?.total ?? 0,
+    hasCurrentOrFutureLease: leases.currentOrFuture > 0,
+  };
 }

@@ -1,0 +1,66 @@
+import { Pencil } from "lucide-react";
+import Link from "next/link";
+import { effectiveEndDate, isLeaseActive } from "@/domain/lease";
+import { formatCents } from "@/domain/transaction";
+import { SERVICE_TYPE_LABELS } from "@/lib/labels";
+import type { LeaseRow } from "../queries";
+
+function formatDate(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+function status(row: LeaseRow, today: string): string {
+  if (isLeaseActive(row, today)) return "Vigente";
+  return effectiveEndDate(row) < today ? "Finalizado" : "Futuro";
+}
+
+export function LeaseList({ rows, propertyId, today, editable }: { rows: LeaseRow[]; propertyId: string; today: string; editable: boolean }) {
+  return (
+    <ul className="grid gap-3">
+      {rows.map((row) => (
+        <li key={row.id} className="rounded-xl border bg-card p-4 text-card-foreground">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="font-display text-lg font-semibold">{row.tenantName}</p>
+              <p className="text-sm text-muted-foreground">
+                {formatDate(row.startDate)} - {formatDate(row.endDate)}
+                {row.terminationDate ? ` · rescindido el ${formatDate(row.terminationDate)}` : ""}
+              </p>
+            </div>
+            <span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
+              {status(row, today)}
+            </span>
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Renta mensual</dt>
+              <dd className="font-medium">{formatCents(row.baseRentCents)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Fianza</dt>
+              <dd className="font-medium">{row.depositCents === null ? "-" : formatCents(row.depositCents)}</dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-muted-foreground">Suministros repercutidos</dt>
+              <dd className="font-medium">
+                {row.passThroughServiceTypes.length === 0
+                  ? "-"
+                  : row.passThroughServiceTypes.map((type) => SERVICE_TYPE_LABELS[type as keyof typeof SERVICE_TYPE_LABELS] ?? type).join(", ")}
+              </dd>
+            </div>
+          </dl>
+          {editable ? (
+            <Link
+              href={`/inmuebles/${propertyId}/alquiler/${row.id}/editar`}
+              aria-label={`Editar contrato de ${row.tenantName}`}
+              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              <Pencil className="size-3.5" /> Editar
+            </Link>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
