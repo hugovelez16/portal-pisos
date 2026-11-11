@@ -18,7 +18,7 @@ export function TransactionList({ rows, showProperty = true }: { rows: Transacti
           <div className="min-w-0">
             <p className="font-medium">
               {row.categoryName}
-              <span className="ml-2 text-xs font-normal text-muted-foreground">{KIND_LABELS[row.kind as "income" | "expense"]}</span>
+              <span className="ml-2 text-xs font-normal text-muted-foreground">{row.leaseId ? "Cobro de alquiler" : KIND_LABELS[row.kind as "income" | "expense"]}</span>
             </p>
             <p className="text-sm text-muted-foreground">
               {formatDate(row.date)}
@@ -35,10 +35,10 @@ export function TransactionList({ rows, showProperty = true }: { rows: Transacti
               <span className="text-xs text-muted-foreground">Solo lectura</span>
             ) : (
               <>
-                <Link href={`/movimientos/${row.id}/editar`} aria-label={`Editar ${row.categoryName} ${formatDate(row.date)}`} className="rounded-md p-2 hover:bg-accent">
+                <Link href={row.leaseId ? `/inmuebles/${row.propertyId}/alquiler/${row.leaseId}/cobro/${row.id}/editar` : `/movimientos/${row.id}/editar`} aria-label={`Editar ${row.categoryName} ${formatDate(row.date)}`} className="rounded-md p-2 hover:bg-accent">
                   <Pencil className="size-4" />
                 </Link>
-                <Link href={`/movimientos/nuevo?duplicar=${row.id}`} aria-label={`Duplicar ${row.categoryName} ${formatDate(row.date)}`} className="rounded-md p-2 hover:bg-accent">
+                <Link href={row.leaseId ? `/inmuebles/${row.propertyId}/alquiler/${row.leaseId}/cobro/nuevo?duplicar=${row.id}` : `/movimientos/nuevo?duplicar=${row.id}`} aria-label={`Duplicar ${row.categoryName} ${formatDate(row.date)}`} className="rounded-md p-2 hover:bg-accent">
                   <Copy className="size-4" />
                 </Link>
               </>

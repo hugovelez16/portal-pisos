@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, date, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, bigint, boolean, check, date, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 // Tablas requeridas por Better Auth.
 export const user = pgTable("user", {
@@ -142,6 +142,8 @@ export const transaction = pgTable(
     categoryId: uuid("category_id")
       .notNull()
       .references(() => category.id, { onDelete: "no action" }),
+    // R-MOV-15: un cobro de alquiler es un ingreso con `lease_id`. R-ALQ-35: el contrato con cobros no se borra.
+    leaseId: uuid("lease_id").references((): AnyPgColumn => lease.id, { onDelete: "no action" }),
     receiptUrl: text("receipt_url"),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -153,6 +155,9 @@ export const transaction = pgTable(
     index("transaction_category_id_idx").on(table.categoryId),
     check("transaction_kind_check", sql`${table.kind} in ('income', 'expense')`),
     check("transaction_amount_check", sql`${table.amountCents} > 0`),
+    index("transaction_lease_id_idx").on(table.leaseId),
+    // R-MOV-15: solo un ingreso puede ser un cobro.
+    check("transaction_lease_income_check", sql`${table.leaseId} is null or ${table.kind} = 'income'`),
   ],
 );
 
@@ -224,5 +229,37 @@ export const lease = pgTable(
     ),
     check("lease_base_rent_check", sql`${table.baseRentCents} > 0`),
     check("lease_deposit_check", sql`${table.depositCents} is null or ${table.depositCents} > 0`),
+  ],
+);
+
+/**
+ * Linea de cobro (R-MOV-15 a R-MOV-21, R-MOV-33, R-MOV-34). Borrar el cobro borra sus lineas; borrar el
+ * gasto de origen deja `source_expense_id` sin valor.
+ */
+export const rentCollectionLine = pgTable(
+  "rent_collection_line",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    transactionId: uuid("transaction_id")
+      .notNull()
+      .references(() => transaction.id, { onDelete: "cascade" }),
+    lineType: text("line_type").notNull(),
+    // R-MOV-07, R-MOV-08: centimos enteros, mayor que 0.
+    amountCents: bigint("amount_cents", { mode: "number" }).notNull(),
+    serviceType: text("service_type"),
+    // R-MOV-34: borrar el gasto de origen deja la linea sin enlace.
+    sourceExpenseId: uuid("source_expense_id").references(() => transaction.id, { onDelete: "set null" }),
+    position: integer("position").notNull().default(0),
+  },
+  (table) => [
+    index("rent_collection_line_transaction_id_idx").on(table.transactionId),
+    index("rent_collection_line_source_expense_id_idx").on(table.sourceExpenseId),
+    check("rent_collection_line_type_check", sql`${table.lineType} in ('baseRent', 'passThrough')`),
+    check("rent_collection_line_amount_check", sql`${table.amountCents} > 0`),
+    // R-MOV-17: la repercutida tiene tipo de servicio; la renta base ni tipo ni gasto de origen.
+    check(
+      "rent_collection_line_shape_check",
+      sql`(${table.lineType} = 'passThrough' and ${table.serviceType} is not null) or (${table.lineType} = 'baseRent' and ${table.serviceType} is null and ${table.sourceExpenseId} is null)`,
+    ),
   ],
 );

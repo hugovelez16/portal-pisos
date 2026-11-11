@@ -72,6 +72,8 @@ export async function updateTransactionAction(
   const actor = await requireUser();
   const current = await findTransaction(id);
   if (!current) return { message: "El movimiento no existe" };
+  // R-MOV-15, R-MOV-18: un cobro se edita con sus lineas, no como movimiento suelto.
+  if (current.leaseId) return { message: "Un cobro de alquiler se edita desde la pestaña Alquiler del inmueble" };
   const parsed = parseTransactionForm(formData);
   if (!parsed.ok) return fail(formData, { fieldErrors: parsed.fieldErrors });
 
