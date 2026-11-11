@@ -6,9 +6,7 @@ producto (`docs/producto/vision.md`), y se borra de este fichero.
 
 ## Pendientes
 
-| Tema | Pregunta | Bloquea |
-|---|---|---|
-| P-RGPD-1 | ¿Quién figura como responsable del tratamiento en el aviso legal y en la política de privacidad: Vesotel o el usuario como persona física? | Textos legales (F5) |
+No hay preguntas pendientes.
 
 ## Dónde viven las decisiones de la fase de definición (2026-11-09)
 
