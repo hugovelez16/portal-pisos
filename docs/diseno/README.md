@@ -118,7 +118,7 @@ Se revisarán cuando F1 cierre el dominio.
     métricas (R-USR-18) y acceso denegado (R-USR-16).
   - [Páginas legales](prototipos/legal.html): estructura de aviso legal,
     privacidad y cookies técnicas; los textos son de la #16 y el responsable
-    depende de P-RGPD-1.
+    es Vesotel (`docs/producto/vision.md`).
 
 ## Tokens
 

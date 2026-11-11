@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Decisión: Vesotel es el responsable del tratamiento (RGPD); se cierra `P-RGPD-1` (#18)
 - Skills `workspace-dev` y `workspace-clean` para levantar y cerrar el entorno de un worktree (#15)
 - `orca.yaml`, `bin/orca-setup` (puerto y `COMPOSE_PROJECT_NAME` propios por worktree) y `bin/orca-archive` (`down -v`), y `/issue-start` lanza con `--setup run` (#14)
 - Base del proyecto: docs, ADRs, hooks de protección local, skills y CI (#1)

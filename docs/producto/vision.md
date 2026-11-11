@@ -66,7 +66,9 @@ Cada punto será una issue futura:
   - Si más adelante hay suscripción, la factura Vesotel. La pasarela está sin
     decidir.
   - El modelo de datos no debe impedir que existan planes.
-- **RGPD (D12):** ver "Qué entra en v1". Pendiente: quién figura como
-  responsable del tratamiento.
+- **RGPD (D12):** ver "Qué entra en v1".
+  - **Responsable del tratamiento:** Vesotel (decisión del 2026-11-11). Figura
+    así en el aviso legal y en la política de privacidad.
+  - Los datos fiscales de Vesotel (NIF y domicilio) se piden en la #16.
 - **Nombre (D13):** `portal-pisos` es provisional. El nombre comercial y el
   dominio quedan como issue.
