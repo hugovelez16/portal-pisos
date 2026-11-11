@@ -29,9 +29,28 @@ describe("parseConfig", () => {
     expect(parseConfig(valid).ADMIN_EMAILS).toEqual([]);
   });
 
-  it("exige las dos credenciales de Google a la vez", () => {
-    expect(() => parseConfig({ ...valid, GOOGLE_CLIENT_ID: "id" })).toThrow(/GOOGLE_CLIENT_SECRET/);
+  // R-USR-06
+  it("trata las dos credenciales de Google vacias como no definidas", () => {
+    const config = parseConfig({ ...valid, GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "" });
+    expect(config.GOOGLE_CLIENT_ID).toBeUndefined();
+    expect(config.GOOGLE_CLIENT_SECRET).toBeUndefined();
+  });
+
+  // R-USR-06
+  it("falla con las dos o ninguna si solo una credencial de Google tiene valor", () => {
+    expect(() => parseConfig({ ...valid, GOOGLE_CLIENT_ID: "id" })).toThrow(/las dos o ninguna/);
+    expect(() => parseConfig({ ...valid, GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "" })).toThrow(
+      /las dos o ninguna/,
+    );
+    expect(() => parseConfig({ ...valid, GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "secret" })).toThrow(
+      /las dos o ninguna/,
+    );
+  });
+
+  // R-USR-06
+  it("activa Google con las dos credenciales con valor", () => {
     const config = parseConfig({ ...valid, GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" });
     expect(config.GOOGLE_CLIENT_ID).toBe("id");
+    expect(config.GOOGLE_CLIENT_SECRET).toBe("secret");
   });
 });

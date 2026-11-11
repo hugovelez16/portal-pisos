@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { parseAdminEmails } from "@/domain/roles";
 
+const emptyAsUndefined = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema);
+
 const configSchema = z.object({
   DATABASE_URL: z.string().url(),
   BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET debe tener al menos 32 caracteres"),
@@ -12,10 +15,11 @@ const configSchema = z.object({
     .transform((value) => parseAdminEmails(value)),
   // El rate limit de Better Auth sigue activo por defecto; el e2e lo apaga porque lanza muchos logins desde una IP.
   AUTH_RATE_LIMIT: z.enum(["on", "off"]).default("on"),
-  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
-  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  // R-USR-06: la cadena vacia (como en .env.example) cuenta como no definida.
+  GOOGLE_CLIENT_ID: emptyAsUndefined(z.string().min(1).optional()),
+  GOOGLE_CLIENT_SECRET: emptyAsUndefined(z.string().min(1).optional()),
 }).refine((value) => Boolean(value.GOOGLE_CLIENT_ID) === Boolean(value.GOOGLE_CLIENT_SECRET), {
-  message: "GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET deben definirse juntos (falta GOOGLE_CLIENT_SECRET o GOOGLE_CLIENT_ID)",
+  message: "GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET: las dos o ninguna (falta GOOGLE_CLIENT_SECRET o GOOGLE_CLIENT_ID)",
   path: ["GOOGLE_CLIENT_SECRET"],
 });
 
