@@ -72,6 +72,33 @@ Cada stack lleva su propio Postgres, un servicio `migrate` de un solo uso (la
 imagen tools) y `gateway`. Komodo hace pull de GHCR con un token que tiene el
 permiso `read:packages`.
 
+## Workflows de deploy
+
+| Workflow | Disparo | Versión | Imágenes | Tag git |
+|---|---|---|---|---|
+| `deploy-dev` | push a `develop` | `X.Y.Z-dev.<run_number>` | `app:X.Y.Z-dev.N` y `app-tools:X.Y.Z-dev.N` | `vX.Y.Z-dev.N` |
+| `deploy-prod` | push a `main` | `X.Y.Z` | `app:vX.Y.Z` y `latest`, `app-tools:vX.Y.Z` y `latest` | `vX.Y.Z` |
+
+`X.Y.Z` sale de `package.json` (ADR-0007) y los workflows no lo modifican. Las
+imágenes viven bajo `ghcr.io/hugovelez16/portal-pisos/`. Cada workflow, tras
+publicar y etiquetar, llama al webhook de Komodo firmado con HMAC SHA-256 en
+`X-Hub-Signature-256`, con el cuerpo `{"ref":"refs/heads/<rama>"}`.
+
+### Secretos del repositorio
+
+Se dan de alta en Settings > Secrets and variables > Actions. Los valores no se
+versionan.
+
+| Secreto | Uso |
+|---|---|
+| `KOMODO_WEBHOOK_URL_DEV` | URL del webhook de despliegue del stack `portal-pisos-dev` |
+| `KOMODO_WEBHOOK_URL_PROD` | URL del webhook de despliegue del stack `portal-pisos-prod` |
+| `KOMODO_WEBHOOK_SECRET` | Secreto HMAC configurado en Komodo para validar el webhook |
+
+`GITHUB_TOKEN` lo da Actions y publica en GHCR y crea el tag. Si faltan la URL
+o el secreto de Komodo, el paso del webhook se omite con un aviso `[WARNING]` y
+el workflow no falla: el alta de los stacks en Komodo es del usuario.
+
 ## Backups (solo prod)
 
 - Un contenedor hace `pg_dump` cada día.
