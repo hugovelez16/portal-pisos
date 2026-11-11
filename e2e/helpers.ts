@@ -25,3 +25,31 @@ export async function goToNav(page: Page, name: string): Promise<void> {
   if (await abrir.isVisible()) await abrir.click();
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name, exact: true }).click();
 }
+
+/** Crea un inmueble de un usuario directamente en la base y devuelve su id. */
+export async function createPropertyFor(email: string, alias: string): Promise<string> {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    const [row] = await sql`insert into "property"
+      (owner_id, alias, street_type, street_name, street_number, postal_code, municipality, province)
+      select id, ${alias}, 'Calle', 'Mayor', '1', '28013', 'Madrid', 'Madrid' from "user" where email = ${email}
+      returning id`;
+    return String(row!.id);
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Cuenta las filas de una tabla de datos de un usuario (por email), para comprobar borrados. */
+export async function countRowsFor(table: "property" | "user", email: string): Promise<number> {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    const [row] =
+      table === "user"
+        ? await sql`select count(*)::int as n from "user" where email = ${email}`
+        : await sql`select count(*)::int as n from "property" p join "user" u on u.id = p.owner_id where u.email = ${email}`;
+    return Number(row!.n);
+  } finally {
+    await sql.end();
+  }
+}
