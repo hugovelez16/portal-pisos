@@ -90,9 +90,31 @@ el stack de dev (`APP_VERSION=dev`, `pull_policy: always`) la descarga al
 desplegar. Prod no la usa: versión fija `vX.Y.Z`, para poder volver atrás.
 
 `X.Y.Z` sale de `package.json` (ADR-0007) y los workflows no lo modifican. Las
-imágenes viven bajo `ghcr.io/hugovelez16/portal-pisos/`. Cada workflow, tras
-publicar y etiquetar, llama al webhook de Komodo firmado con HMAC SHA-256 en
-`X-Hub-Signature-256`, con el cuerpo `{"ref":"refs/heads/<rama>"}`.
+imágenes viven bajo `ghcr.io/hugovelez16/portal-pisos/`.
+
+### Jobs de los workflows de deploy
+
+`deploy-dev` y `deploy-prod` tienen la misma estructura:
+
+| Job | Qué hace | Depende de |
+|---|---|---|
+| `version` | Calcula la versión una vez y la publica como salida | |
+| `build` | Matriz con `app`, `app-tools`, `app-gateway` y `app-backup`: construye y publica cada imagen en paralelo, con caché de buildx `type=gha` y `scope` por imagen | `version` |
+| `tag` | Crea el tag git `vX.Y.Z` (si ya existe, no hace nada) | `version`, `build` |
+| `deploy` | Llama al webhook de Komodo (firmado con HMAC SHA-256 en `X-Hub-Signature-256`, cuerpo `{"ref":"refs/heads/<rama>"}`) y verifica el resultado | `version`, `build`, `tag` |
+
+Komodo responde 200 aunque rechace la firma (`Signature does not equal
+expected`, #108). Por eso `deploy` consulta `<APP_URL>/api/health` cada 15 s,
+hasta 10 minutos, y falla con `[ERROR]` si `version` no es la recién publicada.
+La URL base sale de la variable de Actions `APP_URL_DEV` o `APP_URL_PROD`. Si
+falta, se omite la verificación con un aviso `[WARNING]`.
+
+Para repetir solo el despliegue (por ejemplo, tras corregir el webhook en
+Komodo), abre el run en Actions y pulsa "Re-run failed jobs": `version`,
+`build` y `tag` ya están en verde y no se vuelven a ejecutar.
+
+El job `docker` del CI usa los mismos `scope` de caché que `build` y solo la
+lee, así que no reconstruye las capas que no han cambiado.
 
 ### Secretos del repositorio
 
@@ -104,6 +126,10 @@ versionan.
 | `KOMODO_WEBHOOK_URL_DEV` | URL del webhook de despliegue del stack `portal-pisos-dev` |
 | `KOMODO_WEBHOOK_URL_PROD` | URL del webhook de despliegue del stack `portal-pisos-prod` |
 | `KOMODO_WEBHOOK_SECRET` | Secreto HMAC configurado en Komodo para validar el webhook |
+
+Variables de Actions (no secretas), opcionales: `APP_URL_DEV` y `APP_URL_PROD`,
+URL pública de cada entorno (por ejemplo `https://dev.ejemplo.es`), para que
+`deploy` verifique la versión servida.
 
 `GITHUB_TOKEN` lo da Actions y publica en GHCR y crea el tag. Si faltan la URL
 o el secreto de Komodo, el paso del webhook se omite con un aviso `[WARNING]` y
