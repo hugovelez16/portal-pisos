@@ -40,7 +40,7 @@ test('el servicio backup monta el destino configurable y no lo crea en el host',
   const backup = servicio(leer('deploy/docker-compose.prod.yml'), 'backup');
   assert.match(backup, /BACKUP_HOST_DIR:-\/mnt\/nas_backups\/portal_pisos/);
   assert.match(backup, /create_host_path: false/);
-  assert.match(backup, /backup\.sh/);
+  assert.match(backup, /app-backup:\$\{APP_VERSION/);
 });
 
 test('el script de backup existe y es POSIX valido', () => {

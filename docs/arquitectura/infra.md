@@ -73,15 +73,17 @@ Guía paso a paso para dar de alta el stack de dev (y diferencias para prod):
 cada stack están en `deploy/env/dev.env.example` y `deploy/env/prod.env.example`.
 
 Cada stack lleva su propio Postgres, un servicio `migrate` de un solo uso (la
-imagen tools) y `gateway`. Komodo hace pull de GHCR con un token que tiene el
+imagen tools) y `gateway`. El gateway y el backup son imágenes propias
+(`app-gateway` y `app-backup`, versionadas igual que `app`): el compose no monta
+ficheros del repo. Komodo hace pull de GHCR con un token que tiene el
 permiso `read:packages`.
 
 ## Workflows de deploy
 
 | Workflow | Disparo | Versión | Imágenes | Tag git |
 |---|---|---|---|---|
-| `deploy-dev` | push a `develop` | `X.Y.Z-dev.<run_number>` | `app` y `app-tools` con `X.Y.Z-dev.N` y `dev` | `vX.Y.Z-dev.N` |
-| `deploy-prod` | push a `main` | `X.Y.Z` | `app:vX.Y.Z` y `latest`, `app-tools:vX.Y.Z` y `latest` | `vX.Y.Z` |
+| `deploy-dev` | push a `develop` | `X.Y.Z-dev.<run_number>` | `app`, `app-tools`, `app-gateway` y `app-backup` con `X.Y.Z-dev.N` y `dev` | `vX.Y.Z-dev.N` |
+| `deploy-prod` | push a `main` | `X.Y.Z` | `app`, `app-tools`, `app-gateway` y `app-backup` con `vX.Y.Z` y `latest` | `vX.Y.Z` |
 
 `dev` es una etiqueta móvil: `deploy-dev` la mueve a la imagen de cada merge y
 el stack de dev (`APP_VERSION=dev`, `pull_policy: always`) la descarga al
@@ -110,11 +112,12 @@ el workflow no falla: el alta de los stacks en Komodo es del usuario.
 ## Backups (solo prod)
 
 El compose de prod vive en `deploy/docker-compose.prod.yml` (gateway, app,
-postgres, migrate y backup). Komodo lo lee del repo, o se pega en el stack: en
-ese caso las rutas relativas (`../gateway`, `./backup`) no existen y hay que
-sustituirlas. Dar de alta el stack es del usuario.
+postgres, migrate y backup). No tiene rutas relativas al repo, así que Komodo lo
+lee del repo o se pega en la UI sin más (sin repo ni Git Account, y sin montar
+`/etc/komodo` en Periphery). Dar de alta el stack es del usuario.
 
-El servicio `backup` (`deploy/backup/backup.sh`, sobre `postgres:16-alpine`)
+El servicio `backup` (imagen `app-backup`, de `deploy/backup/Dockerfile`: `backup.sh`
+sobre `postgres:16-alpine`)
 pertenece al perfil de compose `backup`. Prod lo activa con
 `COMPOSE_PROFILES=backup` (`deploy/env/prod.env.example`); dev no lo activa, así
 que no hay copias de preproducción ni se monta el NAS. Sin el perfil, el

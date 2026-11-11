@@ -17,7 +17,7 @@ Datos del stack de dev:
 | Compose | `deploy/docker-compose.prod.yml` |
 | Variables | `deploy/env/dev.env.example` |
 | Dominio | `pisos.home.com` (Nginx Proxy Manager, 10.192.168.107) |
-| Imágenes | `ghcr.io/hugovelez16/portal-pisos/app` y `app-tools`, tags `dev` (móvil) y `X.Y.Z-dev.N` |
+| Imágenes | `ghcr.io/hugovelez16/portal-pisos/app`, `app-tools`, `app-gateway` y `app-backup`, tags `dev` (móvil) y `X.Y.Z-dev.N` |
 
 ## Antes de empezar
 
@@ -41,7 +41,23 @@ Datos del stack de dev:
 
 ## 2. Crear el stack
 
-Opción recomendada, desde el repo:
+El compose no monta ningún fichero del repo: `gateway` y `backup` son
+imágenes propias (`app-gateway` y `app-backup`), así que el stack no necesita
+clonar el repo en el host ni montar `/etc/komodo` en Periphery. Hay dos formas
+de darle el compose a Komodo.
+
+Opción A, pegar el compose (Source: UI Defined). No hace falta repo ni Git
+Account:
+
+1. Komodo > Stacks > New Stack, nombre `portal-pisos-dev`, y el servidor del
+   host.
+2. En Config > Source elige UI Defined y pega el contenido de
+   `deploy/docker-compose.prod.yml`.
+3. En Config > Registry Account elige `ghcr.io` con la cuenta del paso 1.
+
+Si el compose cambia en el repo, hay que volver a pegarlo.
+
+Opción B, leerlo del repo:
 
 1. Komodo > Stacks > New Stack, nombre `portal-pisos-dev`, y el servidor del
    host.
@@ -51,11 +67,6 @@ Opción recomendada, desde el repo:
 4. En Config > Registry Account elige `ghcr.io` con la cuenta del paso 1.
 5. Si el repo es privado, añade también la cuenta de GitHub en Providers para
    que Komodo pueda clonarlo.
-
-Alternativa, pegando el compose (Source: UI Defined): las rutas relativas
-(`../gateway/...`, `./backup/backup.sh`) no existen en ese caso. Sustitúyelas
-por rutas absolutas del host donde hayas copiado `gateway/` y
-`deploy/backup/`. Es más frágil: usa el repo.
 
 ## 3. Variables de entorno
 
@@ -72,8 +83,9 @@ openssl rand -hex 24      # POSTGRES_PASSWORD
 
 Pon también:
 
-- `APP_VERSION=dev`: la etiqueta móvil. Para volver atrás, pon un tag fijo
-  sin la `v` (ver "Antes de empezar").
+- `APP_VERSION=dev`: la etiqueta móvil, común a las cuatro
+  imágenes. Para volver atrás, pon un tag fijo sin la `v` (ver "Antes de
+  empezar").
 - `BETTER_AUTH_URL=https://pisos.home.com`, sin barra final.
 - `ADMIN_EMAILS`: tu email (R-USR-35). Sin él nadie es admin.
 - `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`: solo si activas Google. Las
@@ -103,7 +115,8 @@ el motor es podman (añade `10.89.0.0/16`) o NPM cambia de IP.
    (`KOMODO_WEBHOOK_SECRET`) o en el campo de secreto del propio webhook del
    stack. Genera uno con `openssl rand -hex 32`.
 3. Komodo debe filtrar por la rama del stack (`develop`): el
-   workflow envía `{"ref":"refs/heads/develop"}`.
+   workflow envía `{"ref":"refs/heads/develop"}`. Con el compose pegado en la
+   UI el webhook solo redespliega: tira de las imágenes nuevas.
 
 ## 6. Secretos de GitHub
 

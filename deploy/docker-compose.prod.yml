@@ -1,5 +1,6 @@
 # Stack de produccion (portal-pisos-prod en Komodo). Ver docs/arquitectura/infra.md.
-# Las rutas relativas (../gateway, ./backup) salen del repo: Komodo lo clona en el host.
+# Sin rutas relativas al repo: gateway y backup son imagenes propias, asi que este fichero
+# se puede pegar tal cual en la UI de Komodo (sin repo ni Git Account) o leer del repo.
 # El servicio backup esta en el perfil "backup": solo arranca con COMPOSE_PROFILES=backup
 # (prod). Dev no lo activa: sin backups ni montaje del NAS.
 name: ${COMPOSE_PROJECT_NAME:-portal-pisos-prod}
@@ -49,7 +50,8 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
 
   gateway:
-    image: nginx:1.27-alpine
+    image: ghcr.io/hugovelez16/portal-pisos/app-gateway:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
     restart: unless-stopped
     depends_on:
       - app
@@ -57,19 +59,15 @@ services:
       GATEWAY_TRUSTED_PROXIES: ${GATEWAY_TRUSTED_PROXIES:-10.192.168.107/32 127.0.0.0/8 172.16.0.0/12}
     ports:
       - "${APP_PORT:-3000}:8080"
-    volumes:
-      - ../gateway/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
-      - ../gateway/proxy-app.conf:/etc/nginx/proxy-app.conf:ro
-      - ../gateway/30-trusted-proxies.sh:/docker-entrypoint.d/30-trusted-proxies.sh:ro
 
   backup:
-    image: postgres:16-alpine
+    image: ghcr.io/hugovelez16/portal-pisos/app-backup:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
     profiles: [backup]
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
-    entrypoint: ["sh", "/backup.sh"]
     environment:
       PGHOST: postgres
       POSTGRES_USER: ${POSTGRES_USER:-app}
@@ -80,7 +78,6 @@ services:
       BACKUP_KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-4}
       BACKUP_MOUNT_FSTYPES: ${BACKUP_MOUNT_FSTYPES:-nfs nfs4 cifs smb3}
     volumes:
-      - ./backup/backup.sh:/backup.sh:ro
       # Carpeta del NAS montada en el host. create_host_path: false evita que, sin el
       # NAS montado, el motor cree la carpeta en el disco del host.
       - type: bind
