@@ -1,14 +1,66 @@
+import Link from "next/link";
+import { monthName, summarize, summarizeByProperty } from "@/domain/summary";
+import { PropertyTable } from "@/features/summary/components/property-table";
+import { summaryHref } from "@/features/summary/components/period-nav";
+import { TotalsCards } from "@/features/summary/components/totals-cards";
+import { listSummaryProperties, listSummaryTransactions } from "@/features/summary/queries";
+import { todayInSpain } from "@/features/transactions/options";
 import { requireUser } from "@/server/auth/authorization";
 
 export const dynamic = "force-dynamic";
 
 export default async function PanelPage() {
   const current = await requireUser();
+  const today = todayInSpain();
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const [transactions, properties] = await Promise.all([listSummaryTransactions(year), listSummaryProperties()]);
+  const active = properties.filter((p) => p.archivedAt === null).length;
+  const archived = properties.length - active;
+
+  if (properties.length === 0) {
+    return (
+      <main className="flex flex-col gap-3">
+        <h1 className="font-display text-2xl font-semibold">Hola, {current.name}</h1>
+        <p className="text-sm text-muted-foreground">Empieza por tu primer piso.</p>
+        <p>
+          <Link className="text-primary underline" href="/inmuebles/nuevo">Añadir inmueble</Link>
+        </p>
+      </main>
+    );
+  }
+
+  const monthPeriod = { kind: "month", year, month } as const;
+  const yearPeriod = { kind: "year", year } as const;
+  const { rows, total } = summarizeByProperty(transactions, properties, yearPeriod);
 
   return (
-    <main className="flex flex-col gap-2">
-      <h1 className="text-xl font-semibold">Hola, {current.name}</h1>
-      <p className="text-sm text-muted-foreground">Aquí irán tus pisos.</p>
+    <main className="flex flex-col gap-6">
+      <div>
+        <h1 className="font-display text-2xl font-semibold">Hola, {current.name}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {active} {active === 1 ? "inmueble activo" : "inmuebles activos"}
+          {archived > 0 ? `, ${archived} ${archived === 1 ? "archivado" : "archivados"}` : ""}.
+        </p>
+      </div>
+
+      <section className="grid gap-3" aria-label={`${monthName(month)} ${year}`}>
+        <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{monthName(month)} {year}</h2>
+        <TotalsCards totals={summarize(transactions, monthPeriod)} title={`Totales de ${monthName(month)}`} />
+      </section>
+
+      <section className="grid gap-3" aria-label={`Año ${year}`}>
+        <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Año {year}</h2>
+        <TotalsCards totals={summarize(transactions, yearPeriod)} title={`Totales de ${year}`} />
+      </section>
+
+      <section className="grid gap-3" aria-label="Comparativa">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Comparativa del año</h2>
+          <Link href={summaryHref(yearPeriod)} className="text-sm text-primary underline-offset-4 hover:underline">Ver resumen</Link>
+        </div>
+        <PropertyTable rows={rows} total={total} hrefFor={(id) => summaryHref(yearPeriod, id)} />
+      </section>
     </main>
   );
 }

@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Resumen por inmueble (año con desglose mensual, mes con sus movimientos y gastos por categoría), comparativa entre inmuebles y panel con los totales del mes y del año en curso; los archivados siguen contando (#88)
 - Guía `docs/flujo/despliegue-komodo.md` para desplegar el stack de dev en Komodo y plantillas `deploy/env/dev.env.example` y `prod.env.example` (#94)
 - Movimientos y categorías: alta, edición, duplicado, borrado y lista con filtros, alta rápida, pestaña Movimientos de la ficha, categorías propias en `/ajustes/categorias` y lista base sembrada en la migración (#87)
 - Páginas públicas `/legal/aviso-legal`, `/legal/privacidad` y `/legal/cookies` con los datos de Vesotel en `src/lib/legal.ts`, enlazadas desde la portada y las pantallas de acceso (#16)
