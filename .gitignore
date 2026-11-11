@@ -5,3 +5,9 @@ node_modules/
 .superpowers/
 *.log
 .DS_Store
+.next/
+test-results/
+playwright-report/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
