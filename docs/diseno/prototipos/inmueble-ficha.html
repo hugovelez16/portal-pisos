@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ficha de inmueble - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Ficha de inmueble con pestañas: datos, contratos de servicio, contactos,
+    alquiler y movimientos. Las pestañas distintas de "Datos" son esquemáticas;
+    su contenido se detalla en las partes 3 y 4 de #9 (#62 y #63).
+    Reglas: R-INM-05, R-INM-11, R-INM-12, R-INM-13, R-INM-14, R-INM-15,
+    R-INM-16, R-INM-22, R-INM-23, R-INM-24, R-INM-25, R-INM-26.
+    - Un id de otro usuario se trata como inexistente: misma página de
+      "no existe" (R-INM-05).
+    - Archivar pone archivedAt a ahora (R-INM-12) y no borra ni cambia nada
+      asociado (R-INM-13). Se rechaza con alquiler vigente o futuro (R-INM-24).
+    - Archivado: solo lectura salvo desarchivar (R-INM-22, R-INM-23); sin
+      avisos (R-INM-25).
+    - Borrar: se rechaza con contratos o movimientos asociados (R-INM-14) y el
+      mensaje propone archivar (R-INM-16). Sin ellos se borra aunque tenga
+      contactos (R-INM-15); los contactos siguen en la agenda (R-INM-26).
+  -->
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Ficha de inmueble</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Cabecera con acciones y pestañas. Datos completos; el resto de pestañas, en esquema.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-INM-05, R-INM-11 a R-INM-16, R-INM-22 a R-INM-26</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Pestaña Datos</h2>
+      <section class="mt-3 overflow-hidden rounded-xl border border-border bg-background md:flex">
+        <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 md:flex">
+          <span class="px-2 pb-4 font-display text-xl italic text-primary">portal-pisos</span>
+          <a href="panel.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="layout-dashboard" class="size-4"></i> Panel</a>
+          <a href="inmuebles.html" aria-current="page" class="flex items-center gap-2 rounded-md bg-accent px-2 py-2 text-sm font-medium text-accent-foreground"><i data-lucide="house" class="size-4"></i> Inmuebles</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="contact" class="size-4"></i> Contactos</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="receipt" class="size-4"></i> Movimientos</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="settings" class="size-4"></i> Ajustes</a>
+        </aside>
+        <div class="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
+          <span class="font-display text-xl italic text-primary">portal-pisos</span>
+          <button type="button" aria-label="Menú" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="menu" class="size-5"></i></button>
+        </div>
+
+        <main class="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
+          <a href="inmuebles.html" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><i data-lucide="arrow-left" class="size-4"></i> Inmuebles</a>
+          <div class="mt-2 flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-display text-3xl font-semibold">Piso Centro</h3>
+                <span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Alquilado</span>
+              </div>
+              <p class="mt-1 text-sm text-muted-foreground">Calle Mayor 12, 2.º A · 28013 Madrid, Madrid</p>
+            </div>
+            <div class="flex gap-2">
+              <a href="inmueble-form.html" class="inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="pencil" class="size-4"></i> Editar</a>
+              <button type="button" aria-label="Más acciones: archivar o borrar" aria-haspopup="menu" class="inline-flex size-9 items-center justify-center rounded-md border border-input bg-background hover:bg-accent"><i data-lucide="ellipsis" class="size-4"></i></button>
+            </div>
+          </div>
+
+          <div role="tablist" class="mt-6 flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground sm:inline-flex">
+            <button role="tab" aria-selected="true" class="inline-flex h-7 items-center whitespace-nowrap rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Datos</button>
+            <button role="tab" aria-selected="false" class="inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium">Servicios</button>
+            <button role="tab" aria-selected="false" class="inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium">Contactos</button>
+            <button role="tab" aria-selected="false" class="inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium">Alquiler</button>
+            <button role="tab" aria-selected="false" class="inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium">Movimientos</button>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div class="rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+              <h4 class="flex items-center gap-2 font-semibold"><i data-lucide="map-pin" class="size-4 text-primary"></i> Dirección</h4>
+              <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                <div class="col-span-2"><dt class="text-muted-foreground">Vía</dt><dd class="font-medium">Calle Mayor, 12</dd></div>
+                <div><dt class="text-muted-foreground">Portal</dt><dd class="text-muted-foreground">-</dd></div>
+                <div><dt class="text-muted-foreground">Escalera</dt><dd class="text-muted-foreground">-</dd></div>
+                <div><dt class="text-muted-foreground">Piso</dt><dd class="font-medium">2.º</dd></div>
+                <div><dt class="text-muted-foreground">Puerta</dt><dd class="font-medium">A</dd></div>
+                <div><dt class="text-muted-foreground">Código postal</dt><dd class="font-medium">28013</dd></div>
+                <div><dt class="text-muted-foreground">Municipio</dt><dd class="font-medium">Madrid</dd></div>
+                <div><dt class="text-muted-foreground">Provincia</dt><dd class="font-medium">Madrid</dd></div>
+                <div class="col-span-2"><dt class="text-muted-foreground">Dirección extra</dt><dd class="text-muted-foreground">-</dd></div>
+              </dl>
+            </div>
+            <div class="grid gap-4">
+              <div class="rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+                <h4 class="flex items-center gap-2 font-semibold"><i data-lucide="landmark" class="size-4 text-primary"></i> Datos registrales</h4>
+                <dl class="mt-4 grid gap-3 text-sm">
+                  <div><dt class="text-muted-foreground">Referencia catastral</dt><dd class="font-medium break-all">9872023VH5797S0001WX</dd></div>
+                  <div><dt class="text-muted-foreground">Registro de la propiedad</dt><dd>Registro n.º 27 de Madrid, finca 12345</dd></div>
+                  <div><dt class="text-muted-foreground">Escritura</dt><dd><a href="#" class="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">Abrir enlace <i data-lucide="external-link" class="size-3.5"></i></a></dd></div>
+                </dl>
+              </div>
+              <div class="rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+                <h4 class="flex items-center gap-2 font-semibold"><i data-lucide="notebook-pen" class="size-4 text-primary"></i> Notas</h4>
+                <p class="mt-3 text-sm">La llave de repuesto la tiene la vecina del 2.º B. Caldera revisada en marzo.</p>
+              </div>
+            </div>
+          </div>
+        </main>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Resto de pestañas (esquema; detalle en #62 y #63)</h2>
+      <section class="mt-3 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+          <p class="flex items-center gap-2 font-semibold"><i data-lucide="file-pen-line" class="size-4 text-primary"></i> Servicios</p>
+          <p class="mt-1 text-sm text-muted-foreground">Contratos de luz, agua, gas, seguro, internet... con su compañía, fechas y avisos.</p>
+          <div class="mt-3 space-y-2" aria-hidden="true">
+            <div class="h-9 rounded-md bg-muted"></div>
+            <div class="h-9 rounded-md bg-muted"></div>
+          </div>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+          <p class="flex items-center gap-2 font-semibold"><i data-lucide="contact" class="size-4 text-primary"></i> Contactos</p>
+          <p class="mt-1 text-sm text-muted-foreground">Contactos de la agenda vinculados al piso, con su rol (fontanero, administrador...).</p>
+          <div class="mt-3 space-y-2" aria-hidden="true">
+            <div class="h-9 rounded-md bg-muted"></div>
+            <div class="h-9 rounded-md bg-muted"></div>
+          </div>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+          <p class="flex items-center gap-2 font-semibold"><i data-lucide="key-round" class="size-4 text-primary"></i> Alquiler</p>
+          <p class="mt-1 text-sm text-muted-foreground">Contrato vigente, inquilinos e histórico de contratos.</p>
+          <div class="mt-3 space-y-2" aria-hidden="true">
+            <div class="h-16 rounded-md bg-muted"></div>
+          </div>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+          <p class="flex items-center gap-2 font-semibold"><i data-lucide="receipt" class="size-4 text-primary"></i> Movimientos</p>
+          <p class="mt-1 text-sm text-muted-foreground">Gastos e ingresos del piso, con filtros y cobros de alquiler.</p>
+          <div class="mt-3 space-y-2" aria-hidden="true">
+            <div class="h-9 rounded-md bg-muted"></div>
+            <div class="h-9 rounded-md bg-muted"></div>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Archivar (R-INM-12, R-INM-13)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="dialog" aria-labelledby="arch-t" aria-describedby="arch-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="arch-t" class="font-display text-xl font-semibold">¿Archivar Estudio Ronda?</h3>
+            <p id="arch-d" class="text-sm text-muted-foreground">Pasa a Archivados y queda en solo lectura. No se borra nada: contratos, movimientos y contactos se quedan como están. Puedes desarchivarlo cuando quieras.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="archive" class="size-4"></i> Archivar</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Archivar rechazado: alquiler vigente o futuro (R-INM-24)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="alertdialog" aria-labelledby="arch-no-t" aria-describedby="arch-no-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="flex items-start gap-3">
+            <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-warning/10 text-warning"><i data-lucide="key-round" class="size-5"></i></span>
+            <div class="grid gap-1.5">
+              <h3 id="arch-no-t" class="font-display text-xl font-semibold">Aún no se puede archivar</h3>
+              <p id="arch-no-d" class="text-sm text-muted-foreground">Piso Centro tiene un contrato de alquiler vigente hasta el 31/12/2026. Podrás archivarlo cuando termine.</p>
+            </div>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Entendido</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Ver el contrato</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="archivado" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Inmueble archivado: solo lectura (R-INM-11, R-INM-22, R-INM-23, R-INM-25)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-background p-4 sm:p-6">
+        <div role="status" class="flex flex-col gap-3 rounded-lg border border-border bg-muted p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-2">
+            <i data-lucide="archive" class="mt-0.5 size-4 shrink-0 text-muted-foreground"></i>
+            <p>Archivado el 02/06/2026. Está en solo lectura y no genera avisos. Para cambiar algo, desarchívalo.</p>
+          </div>
+          <button type="button" class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="archive-restore" class="size-4"></i> Desarchivar</button>
+        </div>
+        <div class="mt-4 flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-display text-3xl font-semibold text-muted-foreground">Bajo Norte</h3>
+              <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Archivado</span>
+            </div>
+            <p class="mt-1 text-sm text-muted-foreground">Avenida de Galicia 40, bajo · 33005 Oviedo, Asturias</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" disabled class="inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium opacity-50"><i data-lucide="pencil" class="size-4"></i> Editar</button>
+            <button type="button" aria-label="Más acciones: borrar" aria-haspopup="menu" class="inline-flex size-9 items-center justify-center rounded-md border border-input bg-background hover:bg-accent"><i data-lucide="ellipsis" class="size-4"></i></button>
+          </div>
+        </div>
+        <p class="mt-4 text-sm text-muted-foreground">Las pestañas se ven igual, sin botones de añadir ni editar.</p>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Borrar sin datos asociados (R-INM-15, R-INM-26)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="alertdialog" aria-labelledby="del-t" aria-describedby="del-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="del-t" class="font-display text-xl font-semibold">¿Borrar Trastero Sur?</h3>
+            <p id="del-d" class="text-sm text-muted-foreground">Se borra el inmueble y no se puede deshacer. No tiene contratos ni movimientos. Sus 2 contactos vinculados siguen en tu agenda.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"><i data-lucide="trash-2" class="size-4"></i> Borrar</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Borrar rechazado: tiene datos asociados (R-INM-14, R-INM-16)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="alertdialog" aria-labelledby="del-no-t" aria-describedby="del-no-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="flex items-start gap-3">
+            <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"><i data-lucide="circle-alert" class="size-5"></i></span>
+            <div class="grid gap-1.5">
+              <h3 id="del-no-t" class="font-display text-xl font-semibold">No se puede borrar</h3>
+              <p id="del-no-d" class="text-sm text-muted-foreground">Piso Centro tiene datos asociados: 3 contratos de servicio, 1 contrato de alquiler y 42 movimientos. Si ya no lo usas, puedes archivarlo: deja de salir en las listas y conservas el histórico.</p>
+            </div>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="archive" class="size-4"></i> Archivar</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">No existe o no es tuyo (R-INM-05)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card p-6 text-card-foreground">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="house" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">Este inmueble no existe</p>
+          <p class="mt-1 text-sm text-muted-foreground">Puede que el enlace esté mal o que se haya borrado.</p>
+          <a href="inmuebles.html" class="mt-4 inline-flex h-9 items-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Ver mis inmuebles</a>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>

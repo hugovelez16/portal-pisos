@@ -19,11 +19,13 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - `/issue-work` sincroniza el PR con `develop` mediante merge antes de fusionar, con reglas de resolución por fichero (#48)
 - `/issue-start` lanza los agentes con Sonnet por defecto (Opus con la label `modelo/opus`) y limita a 2 las issues en curso (#52)
 - Fichero de Figma con tokens (colecciones Light, Dark y Base) y componentes base alineados con shadcn/ui, documentados en `docs/diseno/README.md` (#8)
+- Dirección visual Cuaderno (teja, Fraunces e Inter, Lucide) con tokens AA en claro y oscuro, tres propuestas en `docs/diseno/prototipos/propuestas/` y pantallas de acceso como prototipos HTML (#68)
 - `/issue-work` hace checkpoints `wip` por fase, reanuda tras un corte, comprueba los efectos externos antes de crearlos y admite "pausa" (#55)
 - ADR-0002 documenta la autorización sin RBAC en v1 y la capa de políticas única (#56)
 - Pantallas de acceso en Figma (registro, login, verificación de email y recuperación de contraseña), en móvil y escritorio, enlazadas en `docs/diseno/README.md` (#60)
 - Prototipos HTML de diseño (`docs/diseno/prototipos/`): tokens en `base.css`, tema claro y oscuro, índice y componentes base (#67)
 - Base de código importada de `microapp-template`: Next.js, Drizzle, Better Auth con registro abierto, Google, verificación de email, contraseña de 10 caracteres y roles `user`/`admin` por `ADMIN_EMAILS`, módulo único de autorización, shadcn/ui con tema claro y oscuro, y tests unitarios y e2e (#10)
+- Prototipos HTML de panel, lista, alta y edición y ficha de inmueble, en móvil y escritorio y en tema claro y oscuro (#61)
 
 ### Cambiado
 

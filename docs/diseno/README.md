@@ -9,41 +9,73 @@ Desde 2026-11-10 el diseño se hace con prototipos HTML estáticos en
 Tailwind 4 por CDN con versión fijada.
 
 - Abrir: `xdg-open docs/diseno/prototipos/index.html` o abrir el fichero en el
-  navegador. Hace falta red para el CDN de Tailwind y la fuente Inter.
+  navegador. Hace falta red para el CDN de Tailwind, Lucide y las fuentes.
 - `base.css`: tokens como variables CSS, claro en `:root` y oscuro con la clase
   `dark` en `<html>`.
 - `tema.js`: botón `#tema-toggle` para cambiar de tema. Guarda la elección y,
   sin ella, sigue a `prefers-color-scheme`.
 - `index.html`: lista de prototipos.
 - `componentes.html`: los componentes base de la tabla "Componentes".
-- Cada pantalla nueva es un `.html` que copia la cabecera de
-  `componentes.html` (enlaces a `base.css`, `tema.js`, Tailwind y el bloque
-  `@theme`), usa solo tokens (`bg-primary`, `text-muted-foreground`...) y se
+- `propuestas/`: las tres direcciones visuales de la #68 (A. Cuaderno,
+  B. Llave y C. Plano). Solo A se aplica; B y C quedan como referencia.
+- Cada pantalla nueva es un `.html` que copia la cabecera de `login.html`
+  (fuentes, `base.css`, `tema.js`, Tailwind, el bloque `@theme` y Lucide), usa solo tokens (`bg-primary`, `text-muted-foreground`...) y se
   añade como una línea en `index.html` y en "Pantallas previstas".
 - Cada pantalla clave se revisa en móvil (320 a 400 px) y en escritorio.
+
+## Dirección visual: Cuaderno
+
+Elegida el 2026-11-11 entre tres propuestas (#68). El producto sustituye al
+cuaderno del propietario, y el diseño lo recuerda.
+
+- **Color de marca:** teja (`--primary`, `#b0431b` en claro y `#f08a5d` en
+  oscuro) sobre fondos de papel crema (`#faf7f2`) y neutros cálidos.
+- **Tipografía:** Fraunces (serifa) para titulares, cifras grandes y el
+  logotipo en cursiva, con la clase `font-display`. Inter para el resto.
+- **Radios:** medios, con `--radius` de 8 px.
+- **Iconografía:** [Lucide](https://lucide.dev), trazo 1,5, a 16 px en texto y
+  20 px en listas. Es el set de shadcn/ui (`lucide-react` en F3).
+- **Motivo:** papel pautado (clase `.pautado` de `base.css`), solo en paneles
+  de marca como el de las pantallas de acceso.
+- **Tono:** cercano, con tuteo y frases cortas ("Hola de nuevo", "¿La
+  olvidaste?"). Los errores dicen qué pasa y qué hacer, sin culpar.
 
 ## Figma (referencia histórica)
 
 - Fichero: [portal-pisos](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG).
   No se amplía: el cupo del MCP en plan Starter se agotó.
-- Contiene los tokens, los componentes base y las pantallas de acceso (#60).
+- Contiene los tokens, los componentes base y las pantallas de acceso (#60)
+  con la dirección anterior (`neutral` de shadcn/ui), ya sustituida.
 
 ## Pantallas previstas
 
 Se revisarán cuando F1 cierre el dominio.
 
-- Registro, login, verificación de email y recuperación de contraseña, en la
-  página `Acceso` (#60). Cada sección tiene las vistas móvil y escritorio, los
-  estados de error y una nota con los IDs de las reglas (`R-USR-NN`):
-  - [Registro](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG?node-id=10-10): con Google o con nombre, email y contraseña.
-  - [Login](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG?node-id=10-128): con Google o con email y contraseña; error único
-    (R-USR-08) y cuenta sin verificar (R-USR-05).
-  - [Verificación de email](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG?node-id=10-273): email enviado y email verificado.
-  - [Recuperación de contraseña](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG?node-id=10-319): solicitud, respuesta única
-    (R-USR-07) y nueva contraseña.
-- Panel: resumen global y avisos de vencimiento.
-- Lista de inmuebles y ficha de inmueble, con pestañas: datos, contratos de
-  servicio, contactos, alquiler y movimientos.
+- Pantallas de acceso (#68), cada una con sus estados y los IDs de las reglas
+  (`R-USR-NN`):
+  - [Registro](prototipos/registro.html): con Google o con nombre, email y
+    contraseña; email ya registrado (R-USR-02) y contraseña corta (R-USR-38).
+  - [Login](prototipos/login.html): con Google o con email y contraseña; error
+    único (R-USR-08), cuenta sin verificar (R-USR-05) y demasiados intentos
+    (R-USR-09).
+  - [Verificación de email](prototipos/verificacion.html): email enviado y
+    email verificado.
+  - [Recuperación de contraseña](prototipos/recuperacion.html): solicitud,
+    respuesta única (R-USR-07) y nueva contraseña.
+- Pantallas de inmuebles (#61), cada una con sus estados y los IDs de las
+  reglas en un comentario HTML:
+  - [Panel](prototipos/panel.html): resumen del año por inmueble, archivados
+    incluidos (R-INM-25), y avisos de vencimiento solo en la app (R-USR-32,
+    R-USR-47, R-SRV-34, R-ALQ-36).
+  - [Lista de inmuebles](prototipos/inmuebles.html): activos y archivados
+    (R-INM-11), con desarchivar (R-INM-22).
+  - [Alta y edición de inmueble](prototipos/inmueble-form.html): obligatorios
+    (R-INM-06), código postal (R-INM-17), catastro (R-INM-19 y R-INM-20) y
+    enlace a la escritura (R-INM-09).
+  - [Ficha de inmueble](prototipos/inmueble-ficha.html): pestañas datos,
+    servicios, contactos, alquiler y movimientos (estas cuatro en esquema);
+    archivar (R-INM-24), solo lectura (R-INM-23) y borrar (R-INM-14 a
+    R-INM-16).
 - Alta y edición de contrato de servicio, con su histórico.
 - Agenda de contactos.
 - Inquilinos y contratos de alquiler.
@@ -76,41 +108,46 @@ una colección `Base`.
 
 ### Color (colecciones `Light` y `Dark`)
 
-Base: tema `neutral` de shadcn/ui, convertido de oklch a hex. Se añaden
+Dirección Cuaderno (#68), sobre los nombres de shadcn/ui. Se añaden
 `success` y `warning` para ingresos y avisos de vencimiento, y
-`destructive-foreground` para el texto sobre `destructive`.
+`destructive-foreground` para el texto sobre `destructive`. Todo par de texto
+y fondo (`X-foreground` sobre `X`, `muted-foreground` sobre `background`,
+`card` y `muted`, y `primary`, `destructive`, `success` y `warning` como texto
+sobre `background` y `card`) cumple AA: contraste de 4,5:1 o más en los dos
+temas. Los valores de Figma eran los de `neutral` y ya no coinciden.
 
 | Variable | Light | Dark | CSS |
 |---|---|---|---|
-| `color/background` | `#ffffff` | `#0a0a0a` | `--background` |
-| `color/foreground` | `#0a0a0a` | `#fafafa` | `--foreground` |
-| `color/card` | `#ffffff` | `#171717` | `--card` |
-| `color/card-foreground` | `#0a0a0a` | `#fafafa` | `--card-foreground` |
-| `color/popover` | `#ffffff` | `#171717` | `--popover` |
-| `color/popover-foreground` | `#0a0a0a` | `#fafafa` | `--popover-foreground` |
-| `color/primary` | `#171717` | `#e5e5e5` | `--primary` |
-| `color/primary-foreground` | `#fafafa` | `#171717` | `--primary-foreground` |
-| `color/secondary` | `#f5f5f5` | `#262626` | `--secondary` |
-| `color/secondary-foreground` | `#171717` | `#fafafa` | `--secondary-foreground` |
-| `color/muted` | `#f5f5f5` | `#262626` | `--muted` |
-| `color/muted-foreground` | `#737373` | `#a1a1a1` | `--muted-foreground` |
-| `color/accent` | `#f5f5f5` | `#262626` | `--accent` |
-| `color/accent-foreground` | `#171717` | `#fafafa` | `--accent-foreground` |
-| `color/destructive` | `#e7000b` | `#ff6467` | `--destructive` |
+| `color/background` | `#faf7f2` | `#171310` | `--background` |
+| `color/foreground` | `#1c1917` | `#f3ede4` | `--foreground` |
+| `color/card` | `#ffffff` | `#211b17` | `--card` |
+| `color/card-foreground` | `#1c1917` | `#f3ede4` | `--card-foreground` |
+| `color/popover` | `#ffffff` | `#211b17` | `--popover` |
+| `color/popover-foreground` | `#1c1917` | `#f3ede4` | `--popover-foreground` |
+| `color/primary` | `#b0431b` | `#f08a5d` | `--primary` |
+| `color/primary-foreground` | `#fffaf5` | `#2a1206` | `--primary-foreground` |
+| `color/secondary` | `#f0e9df` | `#2e2621` | `--secondary` |
+| `color/secondary-foreground` | `#292524` | `#f3ede4` | `--secondary-foreground` |
+| `color/muted` | `#f0e9df` | `#2e2621` | `--muted` |
+| `color/muted-foreground` | `#675d54` | `#b3a89c` | `--muted-foreground` |
+| `color/accent` | `#fbe8dc` | `#3a2219` | `--accent` |
+| `color/accent-foreground` | `#7a2e12` | `#ffcfb8` | `--accent-foreground` |
+| `color/destructive` | `#b91c1c` | `#f87171` | `--destructive` |
 | `color/destructive-foreground` | `#ffffff` | `#450a0a` | `--destructive-foreground` |
-| `color/success` | `#15803d` | `#22c55e` | `--success` |
-| `color/success-foreground` | `#ffffff` | `#052e16` | `--success-foreground` |
-| `color/warning` | `#b45309` | `#f59e0b` | `--warning` |
-| `color/warning-foreground` | `#ffffff` | `#451a03` | `--warning-foreground` |
-| `color/border` | `#e5e5e5` | `#ffffff1a` | `--border` |
-| `color/input` | `#e5e5e5` | `#ffffff26` | `--input` |
-| `color/ring` | `#a1a1a1` | `#737373` | `--ring` |
+| `color/success` | `#2f6b3a` | `#6cc07a` | `--success` |
+| `color/success-foreground` | `#ffffff` | `#0b2410` | `--success-foreground` |
+| `color/warning` | `#995200` | `#f5b041` | `--warning` |
+| `color/warning-foreground` | `#ffffff` | `#3b2300` | `--warning-foreground` |
+| `color/border` | `#e5ddd1` | `#3a312a` | `--border` |
+| `color/input` | `#d6cbbc` | `#4a3f36` | `--input` |
+| `color/ring` | `#b0431b` | `#f08a5d` | `--ring` |
 
 ### Tipografía (colección `Base`)
 
 | Variable | Valor | CSS |
 |---|---|---|
 | `font/family/sans` | Inter | `--font-sans` |
+| `font/family/heading` | Fraunces (500 y 600) | `--font-heading` |
 | `font/weight/normal` | Regular (400) | `--font-weight-normal` |
 | `font/weight/medium` | Medium (500) | `--font-weight-medium` |
 | `font/weight/semibold` | Semi Bold (600) | `--font-weight-semibold` |
@@ -145,8 +182,8 @@ Escala de Tailwind, con `--spacing` de 4 px.
 
 ### Radios (colección `Base`)
 
-`radius/sm` = 6, `radius/md` = 8, `radius/lg` = 10 (`--radius` de shadcn),
-`radius/xl` = 14 y `radius/full` = 9999, en px. CSS: `--radius-<nombre>`.
+`radius/sm` = 4, `radius/md` = 6, `radius/lg` = 8 (`--radius` de shadcn),
+`radius/xl` = 12 y `radius/full` = 9999, en px. CSS: `--radius-<nombre>`.
 
 ## Componentes
 

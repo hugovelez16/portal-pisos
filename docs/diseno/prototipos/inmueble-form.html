@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alta y edición de inmueble - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Alta y edición de inmueble.
+    Reglas: R-INM-02, R-INM-06, R-INM-07, R-INM-08, R-INM-09, R-INM-10,
+    R-INM-17, R-INM-18, R-INM-19, R-INM-20, R-INM-21, R-INM-23.
+    - Obligatorios: alias, streetType, streetName, streetNumber, postalCode,
+      municipality y province; vacíos o solo espacios se rechazan (R-INM-06).
+    - El resto es opcional; vacío o solo espacios se guarda sin valor
+      (R-INM-08). Se quitan los espacios de los extremos (R-INM-07).
+    - El formulario no tiene campo de dueño: es siempre el de la sesión
+      (R-INM-02).
+    - streetNumber admite "12", "12 bis" o "s/n" (R-INM-18).
+    - postalCode: exactamente 5 dígitos (R-INM-17).
+    - cadastralReference: se pasa a mayúsculas y sin espacios; después, 20
+      caracteres A-Z y 0-9 (R-INM-19); única entre los inmuebles del usuario,
+      archivados incluidos (R-INM-20).
+    - deedUrl: URL absoluta http o https (R-INM-09); no se comprueba el
+      contenido (R-INM-10).
+    - La dirección puede repetirse entre inmuebles (R-INM-21): no hay error.
+    - Un archivado no se edita (R-INM-23): ver la ficha.
+  -->
+  <body>
+    <div class="mx-auto max-w-5xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Alta y edición de inmueble</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Un solo formulario para crear y editar. Lo obligatorio va primero; lo opcional se marca como tal.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-INM-02, R-INM-06 a R-INM-10, R-INM-17 a R-INM-21, R-INM-23</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Alta</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground">
+        <div class="border-b border-border p-4 sm:p-6">
+          <a href="inmuebles.html" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><i data-lucide="arrow-left" class="size-4"></i> Inmuebles</a>
+          <h3 class="mt-2 font-display text-2xl font-semibold">Nuevo inmueble</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Con el alias y la dirección basta. Lo demás lo puedes apuntar luego.</p>
+        </div>
+        <form class="space-y-8 p-4 sm:p-6" onsubmit="return false">
+          <fieldset class="grid gap-4">
+            <legend class="font-display text-lg font-semibold">Cómo lo llamas</legend>
+            <div class="grid gap-1.5 md:max-w-sm">
+              <label for="a-alias" class="text-sm font-medium">Alias</label>
+              <input id="a-alias" type="text" placeholder="Piso Centro" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p class="text-xs text-muted-foreground">Un nombre corto para las listas.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="grid gap-4 sm:grid-cols-6">
+            <legend class="font-display text-lg font-semibold">Dirección</legend>
+            <div class="grid gap-1.5 sm:col-span-2">
+              <label for="a-tipo" class="text-sm font-medium">Tipo de vía</label>
+              <input id="a-tipo" type="text" list="tipos-via" placeholder="Calle" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <datalist id="tipos-via"><option value="Calle"></option><option value="Avenida"></option><option value="Plaza"></option><option value="Paseo"></option><option value="Camino"></option></datalist>
+            </div>
+            <div class="grid gap-1.5 sm:col-span-3">
+              <label for="a-via" class="text-sm font-medium">Nombre de la vía</label>
+              <input id="a-via" type="text" placeholder="Mayor" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div class="grid gap-1.5 sm:col-span-1">
+              <label for="a-num" class="text-sm font-medium">Número</label>
+              <input id="a-num" type="text" placeholder="12" aria-describedby="a-num-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="a-num-h" class="text-xs text-muted-foreground">12, 12 bis o s/n</p>
+            </div>
+            <div class="grid grid-cols-2 gap-4 sm:col-span-6 sm:grid-cols-4">
+              <div class="grid gap-1.5">
+                <label for="a-portal" class="text-sm font-medium">Portal <span class="font-normal text-muted-foreground">(opcional)</span></label>
+                <input id="a-portal" type="text" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+              </div>
+              <div class="grid gap-1.5">
+                <label for="a-esc" class="text-sm font-medium">Escalera <span class="font-normal text-muted-foreground">(opcional)</span></label>
+                <input id="a-esc" type="text" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+              </div>
+              <div class="grid gap-1.5">
+                <label for="a-piso" class="text-sm font-medium">Piso <span class="font-normal text-muted-foreground">(opcional)</span></label>
+                <input id="a-piso" type="text" placeholder="2.º" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              </div>
+              <div class="grid gap-1.5">
+                <label for="a-puerta" class="text-sm font-medium">Puerta <span class="font-normal text-muted-foreground">(opcional)</span></label>
+                <input id="a-puerta" type="text" placeholder="A" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              </div>
+            </div>
+            <div class="grid gap-1.5 sm:col-span-2">
+              <label for="a-cp" class="text-sm font-medium">Código postal</label>
+              <input id="a-cp" type="text" inputmode="numeric" maxlength="5" placeholder="28013" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div class="grid gap-1.5 sm:col-span-2">
+              <label for="a-mun" class="text-sm font-medium">Municipio</label>
+              <input id="a-mun" type="text" placeholder="Madrid" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div class="grid gap-1.5 sm:col-span-2">
+              <label for="a-prov" class="text-sm font-medium">Provincia</label>
+              <input id="a-prov" type="text" placeholder="Madrid" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div class="grid gap-1.5 sm:col-span-6">
+              <label for="a-extra" class="text-sm font-medium">Dirección extra <span class="font-normal text-muted-foreground">(opcional)</span></label>
+              <input id="a-extra" type="text" placeholder="Entrada por la calle de atrás" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+          </fieldset>
+
+          <fieldset class="grid gap-4 sm:grid-cols-2">
+            <legend class="font-display text-lg font-semibold">Datos registrales <span class="font-sans text-sm font-normal text-muted-foreground">(opcional)</span></legend>
+            <div class="grid gap-1.5">
+              <label for="a-cat" class="text-sm font-medium">Referencia catastral</label>
+              <input id="a-cat" type="text" placeholder="9872023VH5797S0001WX" aria-describedby="a-cat-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="a-cat-h" class="text-xs text-muted-foreground">20 letras o números. Puedes pegarla con espacios: la guardamos en mayúsculas y junta.</p>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-deed" class="text-sm font-medium">Enlace a la escritura</label>
+              <input id="a-deed" type="url" placeholder="https://drive.google.com/..." aria-describedby="a-deed-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="a-deed-h" class="text-xs text-muted-foreground">Un enlace a tu nube. No lo abrimos ni comprobamos.</p>
+            </div>
+            <div class="grid gap-1.5 sm:col-span-2">
+              <label for="a-reg" class="text-sm font-medium">Registro de la propiedad</label>
+              <textarea id="a-reg" rows="2" placeholder="Registro n.º 27 de Madrid, finca 12345" class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground"></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset class="grid gap-1.5">
+            <legend class="font-display text-lg font-semibold">Notas <span class="font-sans text-sm font-normal text-muted-foreground">(opcional)</span></legend>
+            <label for="a-notas" class="sr-only">Notas</label>
+            <textarea id="a-notas" rows="3" placeholder="Lo que quieras recordar de este piso" class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground"></textarea>
+          </fieldset>
+
+          <div class="flex flex-col-reverse gap-2 border-t border-border pt-6 sm:flex-row sm:justify-end">
+            <a href="inmuebles.html" class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-6 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</a>
+            <button type="submit" class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90">Guardar inmueble</button>
+          </div>
+        </form>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Errores de validación (R-INM-06, R-INM-09, R-INM-17, R-INM-19)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+        <div role="alert" class="flex items-start gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+          <i data-lucide="circle-alert" class="mt-0.5 size-4 shrink-0"></i>
+          <div>Revisa los 4 campos marcados para guardar.</div>
+        </div>
+        <form class="mt-6 grid gap-4 sm:grid-cols-6" onsubmit="return false">
+          <div class="grid gap-1.5 sm:col-span-6 md:col-span-3">
+            <label for="e-alias" class="text-sm font-medium">Alias</label>
+            <input id="e-alias" type="text" value="   " aria-invalid="true" aria-describedby="e-alias-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-alias-m" class="text-sm text-destructive">Ponle un alias para reconocerlo en las listas.</p>
+          </div>
+          <div class="grid gap-1.5 sm:col-span-6 md:col-span-3">
+            <label for="e-cp" class="text-sm font-medium">Código postal</label>
+            <input id="e-cp" type="text" value="2801" aria-invalid="true" aria-describedby="e-cp-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-cp-m" class="text-sm text-destructive">El código postal tiene 5 cifras, por ejemplo 28013.</p>
+          </div>
+          <div class="grid gap-1.5 sm:col-span-6 md:col-span-3">
+            <label for="e-cat" class="text-sm font-medium">Referencia catastral <span class="font-normal text-muted-foreground">(opcional)</span></label>
+            <input id="e-cat" type="text" value="9872023-VH5797S0001W" aria-invalid="true" aria-describedby="e-cat-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-cat-m" class="text-sm text-destructive">Solo letras y números, 20 en total. Quita el guion.</p>
+          </div>
+          <div class="grid gap-1.5 sm:col-span-6 md:col-span-3">
+            <label for="e-deed" class="text-sm font-medium">Enlace a la escritura <span class="font-normal text-muted-foreground">(opcional)</span></label>
+            <input id="e-deed" type="text" value="drive.google.com/x" aria-invalid="true" aria-describedby="e-deed-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-deed-m" class="text-sm text-destructive">El enlace tiene que empezar por https:// o http://.</p>
+          </div>
+        </form>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Referencia catastral repetida (R-INM-20)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+        <div class="grid gap-1.5 md:max-w-md">
+          <label for="d-cat" class="text-sm font-medium">Referencia catastral <span class="font-normal text-muted-foreground">(opcional)</span></label>
+          <input id="d-cat" type="text" value="9872023VH5797S0001WX" aria-invalid="true" aria-describedby="d-cat-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+          <p id="d-cat-m" class="text-sm text-destructive">Ya la tiene otro de tus inmuebles: <a href="inmueble-ficha.html#archivado" class="font-medium underline underline-offset-4">Bajo Norte</a> (archivado).</p>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Edición</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground">
+        <div class="border-b border-border p-4 sm:p-6">
+          <a href="inmueble-ficha.html" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><i data-lucide="arrow-left" class="size-4"></i> Piso Centro</a>
+          <h3 class="mt-2 font-display text-2xl font-semibold">Editar Piso Centro</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Mismos campos que el alta, con los valores guardados.</p>
+        </div>
+        <form class="grid gap-4 p-4 sm:grid-cols-6 sm:p-6" onsubmit="return false">
+          <div class="grid gap-1.5 sm:col-span-6 md:col-span-3">
+            <label for="m-alias" class="text-sm font-medium">Alias</label>
+            <input id="m-alias" type="text" value="Piso Centro" class="h-9 w-full rounded-md border border-ring bg-transparent px-3 text-sm ring-2 ring-ring/50" />
+          </div>
+          <div class="grid gap-1.5 sm:col-span-2">
+            <label for="m-tipo" class="text-sm font-medium">Tipo de vía</label>
+            <input id="m-tipo" type="text" value="Calle" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+          </div>
+          <div class="grid gap-1.5 sm:col-span-3">
+            <label for="m-via" class="text-sm font-medium">Nombre de la vía</label>
+            <input id="m-via" type="text" value="Mayor" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+          </div>
+          <div class="grid gap-1.5 sm:col-span-1">
+            <label for="m-num" class="text-sm font-medium">Número</label>
+            <input id="m-num" type="text" value="12" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+          </div>
+          <p class="text-sm text-muted-foreground sm:col-span-6">(El resto de campos, como en el alta.)</p>
+          <div class="flex flex-col-reverse gap-2 border-t border-border pt-6 sm:col-span-6 sm:flex-row sm:justify-end">
+            <a href="inmueble-ficha.html" class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-6 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</a>
+            <button type="submit" class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90">Guardar cambios</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>
