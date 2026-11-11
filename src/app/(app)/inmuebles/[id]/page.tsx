@@ -4,10 +4,13 @@ import { isArchived } from "@/domain/property";
 import { PropertyActions } from "@/features/properties/components/property-actions";
 import { getProperty } from "@/features/properties/queries";
 import { Button } from "@/components/ui/button";
+import { TransactionList } from "@/features/transactions/components/transaction-list";
+import { listTransactions } from "@/features/transactions/queries";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const OTHER_TABS = ["Servicios", "Contactos", "Alquiler", "Movimientos"];
+const OTHER_TABS = ["Servicios", "Contactos", "Alquiler"];
 
 function Item({ label, value, wide }: { label: string; value: string | null; wide?: boolean }) {
   return (
@@ -18,10 +21,19 @@ function Item({ label, value, wide }: { label: string; value: string | null; wid
   );
 }
 
-export default async function PropertyPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PropertyPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ pestana?: string }>;
+}) {
   const { id } = await params;
+  const { pestana } = await searchParams;
   const p = await getProperty(id);
   const archived = isArchived(p);
+  const showTransactions = pestana === "movimientos";
+  const rows = showTransactions ? await listTransactions({ inmueble: p.id }) : [];
 
   return (
     <main className="flex flex-col gap-4">
@@ -53,18 +65,48 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
       </div>
 
       <div role="tablist" className="flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground sm:self-start">
-        <span role="tab" aria-selected="true" className="inline-flex h-7 items-center rounded-md bg-background px-3 text-sm font-medium whitespace-nowrap text-foreground shadow-sm">
+        <Link
+          role="tab"
+          href={`/inmuebles/${p.id}`}
+          aria-selected={!showTransactions}
+          className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", !showTransactions && "bg-background text-foreground shadow-sm")}
+        >
           Datos
-        </span>
+        </Link>
         {OTHER_TABS.map((tab) => (
           <span key={tab} role="tab" aria-selected="false" aria-disabled="true" title="Próximamente" className="inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap opacity-60">
             {tab}
           </span>
         ))}
+        <Link
+          role="tab"
+          href={`/inmuebles/${p.id}?pestana=movimientos`}
+          aria-selected={showTransactions}
+          className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", showTransactions && "bg-background text-foreground shadow-sm")}
+        >
+          Movimientos
+        </Link>
       </div>
-      <p className="text-xs text-muted-foreground">Servicios, contactos, alquiler y movimientos: próximamente.</p>
+      <p className="text-xs text-muted-foreground">Servicios, contactos y alquiler: próximamente.</p>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {showTransactions ? (
+        <section className="grid gap-3">
+          {archived ? (
+            <p className="text-sm text-muted-foreground">El inmueble está archivado: sus movimientos son de solo lectura.</p>
+          ) : (
+            <Button asChild size="sm" className="justify-self-start">
+              <Link href={`/movimientos/nuevo?inmueble=${p.id}`}>Añadir movimiento</Link>
+            </Button>
+          )}
+          {rows.length === 0 ? (
+            <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Este inmueble aún no tiene movimientos.</p>
+          ) : (
+            <TransactionList rows={rows} showProperty={false} />
+          )}
+        </section>
+      ) : null}
+
+      <div className={cn("grid grid-cols-1 gap-4 lg:grid-cols-2", showTransactions && "hidden")}>
         <section className="rounded-xl border bg-card p-4 text-card-foreground sm:p-6">
           <h2 className="font-semibold">Dirección</h2>
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">

@@ -5,3 +5,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "Administrador",
   user: "Usuario",
 };
+
+export const KIND_LABELS = {
+  expense: "Gasto",
+  income: "Ingreso",
+} as const;

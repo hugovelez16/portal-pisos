@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { PropertyAssociations } from "@/domain/property";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { property } from "@/server/db/schema";
+import { property, transaction } from "@/server/db/schema";
 
 export type Property = typeof property.$inferSelect;
 export type PropertyStatus = "active" | "archived";
@@ -54,12 +54,16 @@ export async function getProperty(id: string): Promise<Property> {
 
 /**
  * Datos asociados que bloquean archivar (R-INM-24) o borrar (R-INM-14).
- * Los contratos de servicio, los alquileres y los movimientos aun no tienen tabla (issues
- * posteriores): hasta entonces no hay nada asociado. Al llegar cada entidad se cuenta aqui.
+ * Los contratos de servicio y los alquileres aun no tienen tabla (issues posteriores): hasta
+ * entonces no cuentan. Los movimientos si (R-INM-15).
  */
 export async function getPropertyAssociations(
   propertyId: string,
 ): Promise<PropertyAssociations & { hasCurrentOrFutureLease: boolean }> {
-  void propertyId;
-  return { serviceContracts: 0, leases: 0, transactions: 0, hasCurrentOrFutureLease: false };
+  const actor = await requireUser();
+  const [row] = await getDb()
+    .select({ total: count() })
+    .from(transaction)
+    .where(and(eq(transaction.propertyId, propertyId), eq(transaction.ownerId, actor.id)));
+  return { serviceContracts: 0, leases: 0, transactions: row?.total ?? 0, hasCurrentOrFutureLease: false };
 }
