@@ -1,0 +1,16 @@
+import type { Role } from "./roles";
+
+export type Actor = { id: string; role: Role };
+
+/**
+ * R-USR-13, R-USR-14, R-USR-15: el contenido de un usuario solo lo ve su dueño.
+ * El rol `admin` no da acceso al contenido de otros (ADR-0002).
+ */
+export function canAccessOwned(actor: Actor, ownerId: string): boolean {
+  return actor.id === ownerId;
+}
+
+/** R-USR-16: solo `admin` accede a `/admin`. */
+export function canAccessAdminPanel(actor: Actor): boolean {
+  return actor.role === "admin";
+}
