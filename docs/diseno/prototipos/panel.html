@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Panel - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Panel: resumen global y avisos de vencimiento.
+    Reglas: R-USR-32, R-USR-33, R-USR-34, R-USR-46, R-USR-47, R-SRV-34,
+    R-ALQ-36, R-INM-25.
+    - Los avisos solo se ven en la app, no por email (R-USR-32).
+    - Solo avisos de contratos propios (R-USR-33).
+    - Un inmueble archivado no genera avisos (R-USR-34, R-INM-25), pero sus
+      datos cuentan en el resumen del año (R-INM-25).
+    - Fecha de aviso: fin efectivo del alquiler (R-ALQ-36); en servicios,
+      renewalDate y, si no hay, endDate (R-SRV-34).
+    - Hay aviso si la fecha de aviso está entre hoy y hoy + expiryNoticeDays,
+      ambos incluidos; 60 días por defecto, de 7 a 180 (R-USR-46, R-USR-47).
+    Fecha de referencia del prototipo: 11/11/2026.
+  -->
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Panel</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Resumen del año con comparativa entre pisos y avisos de vencimiento de contratos. Los avisos solo se ven aquí, nunca por email.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-USR-32, R-USR-33, R-USR-34, R-USR-46, R-USR-47, R-SRV-34, R-ALQ-36, R-INM-25</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Con avisos</h2>
+      <section class="mt-3 overflow-hidden rounded-xl border border-border bg-background md:flex">
+        <!-- Navegación: barra lateral en escritorio, barra superior en móvil -->
+        <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 md:flex">
+          <span class="px-2 pb-4 font-display text-xl italic text-primary">portal-pisos</span>
+          <a href="panel.html" aria-current="page" class="flex items-center gap-2 rounded-md bg-accent px-2 py-2 text-sm font-medium text-accent-foreground"><i data-lucide="layout-dashboard" class="size-4"></i> Panel</a>
+          <a href="inmuebles.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="house" class="size-4"></i> Inmuebles</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="contact" class="size-4"></i> Contactos</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="receipt" class="size-4"></i> Movimientos</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="settings" class="size-4"></i> Ajustes</a>
+        </aside>
+        <div class="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
+          <span class="font-display text-xl italic text-primary">portal-pisos</span>
+          <button type="button" aria-label="Menú" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="menu" class="size-5"></i></button>
+        </div>
+
+        <main class="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
+          <h3 class="font-display text-2xl font-semibold">Hola, Ana</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Así van tus pisos en 2026.</p>
+
+          <!-- Resumen global del año. Incluye archivados (R-INM-25). -->
+          <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+              <p class="text-sm text-muted-foreground">Inmuebles activos</p>
+              <p class="mt-1 font-display text-3xl font-semibold">3</p>
+              <p class="mt-1 text-xs text-muted-foreground">1 archivado</p>
+            </div>
+            <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+              <p class="text-sm text-muted-foreground">Ingresos</p>
+              <p class="mt-1 font-display text-2xl font-semibold whitespace-nowrap sm:text-3xl text-success">18.400 €</p>
+              <p class="mt-1 text-xs text-muted-foreground">Del 1/1 a hoy</p>
+            </div>
+            <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+              <p class="text-sm text-muted-foreground">Gastos</p>
+              <p class="mt-1 font-display text-2xl font-semibold whitespace-nowrap sm:text-3xl">6.215 €</p>
+              <p class="mt-1 text-xs text-muted-foreground">Del 1/1 a hoy</p>
+            </div>
+            <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+              <p class="text-sm text-muted-foreground">Balance</p>
+              <p class="mt-1 font-display text-2xl font-semibold whitespace-nowrap sm:text-3xl text-success">+12.185 €</p>
+              <p class="mt-1 text-xs text-muted-foreground">Ingresos menos gastos</p>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
+            <!-- Avisos de vencimiento (R-USR-47) -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground lg:col-span-2">
+              <div class="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+                <h4 class="flex items-center gap-2 font-semibold"><i data-lucide="bell" class="size-4 text-warning"></i> Avisos</h4>
+                <span class="inline-flex items-center rounded-full bg-warning px-2.5 py-0.5 text-xs font-semibold text-warning-foreground">3</span>
+              </div>
+              <ul class="divide-y divide-border">
+                <li class="flex items-start gap-3 px-4 py-3">
+                  <i data-lucide="file-pen-line" class="mt-0.5 size-5 shrink-0 text-muted-foreground"></i>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium">Seguro de hogar</p>
+                    <p class="text-sm text-muted-foreground">Ático Playa · se renueva el 15/12/2026</p>
+                  </div>
+                  <span class="shrink-0 rounded-full border border-warning/50 px-2 py-0.5 text-xs font-medium text-warning">34 días</span>
+                </li>
+                <li class="flex items-start gap-3 px-4 py-3">
+                  <i data-lucide="key-round" class="mt-0.5 size-5 shrink-0 text-muted-foreground"></i>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium">Contrato de alquiler</p>
+                    <p class="text-sm text-muted-foreground">Piso Centro · termina el 31/12/2026</p>
+                  </div>
+                  <span class="shrink-0 rounded-full border border-warning/50 px-2 py-0.5 text-xs font-medium text-warning">50 días</span>
+                </li>
+                <li class="flex items-start gap-3 px-4 py-3">
+                  <i data-lucide="file-pen-line" class="mt-0.5 size-5 shrink-0 text-muted-foreground"></i>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium">Fibra y móvil</p>
+                    <p class="text-sm text-muted-foreground">Piso Centro · termina el 10/01/2027</p>
+                  </div>
+                  <span class="shrink-0 rounded-full border border-warning/50 px-2 py-0.5 text-xs font-medium text-warning">60 días</span>
+                </li>
+              </ul>
+              <p class="border-t border-border px-4 py-3 text-xs text-muted-foreground">Avisamos con 60 días de antelación. Puedes cambiarlo entre 7 y 180 en <a href="#" class="text-primary underline-offset-4 hover:underline">Ajustes</a>.</p>
+            </div>
+
+            <!-- Comparativa entre pisos (vision.md: resumen global) -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground lg:col-span-3">
+              <div class="border-b border-border px-4 py-3">
+                <h4 class="font-semibold">Por inmueble</h4>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="border-b border-border text-left text-muted-foreground">
+                      <th class="h-10 px-4 font-medium">Inmueble</th>
+                      <th class="hidden h-10 px-4 text-right font-medium sm:table-cell">Ingresos</th>
+                      <th class="hidden h-10 px-4 text-right font-medium sm:table-cell">Gastos</th>
+                      <th class="h-10 px-4 text-right font-medium">Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="border-b border-border hover:bg-muted/50">
+                      <td class="px-4 py-3 font-medium whitespace-nowrap"><a href="inmueble-ficha.html" class="hover:underline">Piso Centro</a></td>
+                      <td class="hidden px-4 py-3 text-right whitespace-nowrap sm:table-cell">8.250 €</td>
+                      <td class="hidden px-4 py-3 text-right whitespace-nowrap sm:table-cell">2.140 €</td>
+                      <td class="px-4 py-3 text-right whitespace-nowrap text-success">+6.110 €</td>
+                    </tr>
+                    <tr class="border-b border-border hover:bg-muted/50">
+                      <td class="px-4 py-3 font-medium whitespace-nowrap"><a href="inmueble-ficha.html" class="hover:underline">Ático Playa</a></td>
+                      <td class="hidden px-4 py-3 text-right whitespace-nowrap sm:table-cell">9.000 €</td>
+                      <td class="hidden px-4 py-3 text-right whitespace-nowrap sm:table-cell">2.870 €</td>
+                      <td class="px-4 py-3 text-right whitespace-nowrap text-success">+6.130 €</td>
+                    </tr>
+                    <tr class="border-b border-border hover:bg-muted/50">
+                      <td class="px-4 py-3 font-medium whitespace-nowrap"><a href="inmueble-ficha.html" class="hover:underline">Estudio Ronda</a></td>
+                      <td class="hidden px-4 py-3 text-right whitespace-nowrap sm:table-cell">0 €</td>
+                      <td class="hidden px-4 py-3 text-right whitespace-nowrap sm:table-cell">645 €</td>
+                      <td class="px-4 py-3 text-right whitespace-nowrap text-destructive">-645 €</td>
+                    </tr>
+                    <tr class="hover:bg-muted/50">
+                      <td class="px-4 py-3 whitespace-nowrap text-muted-foreground">Bajo Norte <span class="ml-1 inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">Archivado</span></td>
+                      <td class="hidden px-4 py-3 text-right whitespace-nowrap text-muted-foreground sm:table-cell">1.150 €</td>
+                      <td class="hidden px-4 py-3 text-right whitespace-nowrap text-muted-foreground sm:table-cell">560 €</td>
+                      <td class="px-4 py-3 text-right whitespace-nowrap text-muted-foreground">+590 €</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="border-t border-border px-4 py-3 text-xs text-muted-foreground">Los archivados cuentan en el resumen, pero no generan avisos.</p>
+            </div>
+          </div>
+        </main>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Sin avisos</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card p-6 text-card-foreground">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-success/10 text-success"><i data-lucide="bell-off" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">Todo en orden</p>
+          <p class="mt-1 text-sm text-muted-foreground">Ningún contrato vence en los próximos 60 días.</p>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Sin inmuebles (cuenta nueva)</h2>
+      <section class="pautado mt-3 rounded-xl border border-border bg-accent p-6 text-accent-foreground sm:p-10">
+        <div class="max-w-md">
+          <p class="font-display text-3xl leading-tight">Empieza por tu primer piso.</p>
+          <p class="mt-3 text-sm">Con el alias y la dirección basta. Lo demás lo puedes apuntar luego.</p>
+          <a href="inmueble-form.html" class="mt-6 inline-flex h-10 items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="plus" class="size-4"></i> Añadir inmueble</a>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>
