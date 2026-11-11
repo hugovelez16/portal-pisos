@@ -83,8 +83,9 @@ openssl rand -hex 24      # POSTGRES_PASSWORD
 
 Pon también:
 
-- `APP_VERSION=dev`: la etiqueta móvil, común a las cuatro imágenes. Para volver atrás, pon un tag fijo
-  sin la `v` (ver "Antes de empezar").
+- `APP_VERSION=dev`: la etiqueta móvil, común a las cuatro
+  imágenes. Para volver atrás, pon un tag fijo sin la `v` (ver "Antes de
+  empezar").
 - `BETTER_AUTH_URL=https://pisos.home.com`, sin barra final.
 - `ADMIN_EMAILS`: tu email (R-USR-35). Sin él nadie es admin.
 - `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`: solo si activas Google. Las
