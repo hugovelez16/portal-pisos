@@ -68,6 +68,10 @@ Otras reglas del gateway:
 | `portal-pisos-dev` | `develop` | `ghcr.io/hugovelez16/portal-pisos/app:X.Y.Z-dev.N` | Webhook HMAC desde `deploy-dev` |
 | `portal-pisos-prod` | `main` | `ghcr.io/hugovelez16/portal-pisos/app:vX.Y.Z` y `latest` | Webhook HMAC desde `deploy-prod` |
 
+Guía paso a paso para dar de alta el stack de dev (y diferencias para prod):
+[../flujo/despliegue-komodo.md](../flujo/despliegue-komodo.md). Las variables de
+cada stack están en `deploy/env/dev.env.example` y `deploy/env/prod.env.example`.
+
 Cada stack lleva su propio Postgres, un servicio `migrate` de un solo uso (la
 imagen tools) y `gateway`. Komodo hace pull de GHCR con un token que tiene el
 permiso `read:packages`.
@@ -123,12 +127,15 @@ El servicio `backup` (`deploy/backup/backup.sh`, sobre `postgres:16-alpine`):
   revisa los logs del contenedor.
 - Backup manual: `docker compose -f deploy/docker-compose.prod.yml run --rm backup once`.
 
-### Variables del stack de prod
+### Variables de los stacks
 
-Los valores no se versionan.
+Valen para dev y prod (plantillas en `deploy/env/*.env.example`, sin secretos).
+`COMPOSE_PROJECT_NAME` (por defecto `portal-pisos-prod`) separa los recursos de
+cada stack. Los valores no se versionan.
 
 | Variable | Uso |
 |---|---|
+| `COMPOSE_PROJECT_NAME` | Nombre del proyecto compose (`portal-pisos-dev` o `portal-pisos-prod`) |
 | `APP_VERSION` | Versión de las imágenes `app` y `app-tools` (obligatoria) |
 | `POSTGRES_PASSWORD` | Contraseña de Postgres (obligatoria) |
 | `POSTGRES_USER`, `POSTGRES_DB` | Usuario y base (por defecto `app`) |

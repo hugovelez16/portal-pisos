@@ -13,6 +13,7 @@ Las reglas generales están en [../AGENTS.md](../AGENTS.md).
 | [arquitectura/infra.md](arquitectura/infra.md) | Red, stacks de Komodo y backups | Tareas de infra o despliegue |
 | [flujo/git.md](flujo/git.md) | Ramas, commits, PR, merge, versionado y protección local | Antes de tu primer commit o PR |
 | [flujo/issues.md](flujo/issues.md) | Plantillas, labels, Project y criterio de "listo" | Al crear o refinar issues |
+| [flujo/despliegue-komodo.md](flujo/despliegue-komodo.md) | Alta del stack de dev en Komodo, NPM y secretos de GitHub, con las diferencias para prod | Al desplegar o al configurar un stack |
 | [flujo/orca.md](flujo/orca.md) | Ciclo con Orca y sin Orca, con los comandos | Al lanzar o limpiar un worktree |
 | [diseno/README.md](diseno/README.md) | Enlace a Figma, tokens y pantallas | Tareas de diseño o de frontend |
 | [specs/](specs/) | Specs aprobados de cada fase | Al planificar una fase |
