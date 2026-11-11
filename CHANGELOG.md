@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Páginas públicas `/legal/aviso-legal`, `/legal/privacidad` y `/legal/cookies` con los datos de Vesotel en `src/lib/legal.ts`, enlazadas desde la portada y las pantallas de acceso (#16)
 - `deploy/docker-compose.prod.yml` con gateway, app, postgres, migrate y backup, y backups diarios de Postgres al NAS (7 diarias y 4 semanales) con restauración documentada y probada (#17)
 - Inmuebles: alta, edición, lista (activos y archivados), ficha con la pestaña Datos, archivado, desarchivado y borrado, con aislamiento por dueño y enlace en el menú (#86)
 - Decisión: Vesotel es el responsable del tratamiento (RGPD); se cierra `P-RGPD-1` (#18)
