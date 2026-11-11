@@ -63,6 +63,28 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Build y push de la imagen del gateway
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: gateway
+          push: true
+          tags: |
+            ${{ env.IMAGE }}-gateway:v${{ steps.version.outputs.version }}
+            ${{ env.IMAGE }}-gateway:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build y push de la imagen del backup
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: deploy/backup
+          push: true
+          tags: |
+            ${{ env.IMAGE }}-backup:v${{ steps.version.outputs.version }}
+            ${{ env.IMAGE }}-backup:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Crear tag git
         env:
           VERSION: ${{ steps.version.outputs.version }}

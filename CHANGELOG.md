@@ -8,6 +8,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 ### Añadido
 
 - Inquilinos y contratos de alquiler: alta, edición y archivado de inquilinos en `/inquilinos` (DNI/NIE con letra de control), pestaña Alquiler de la ficha de inmueble con alta y edición de contratos (rescisión, fianza, suministros repercutidos, solapes permitidos), y el archivado de un inmueble se rechaza con un contrato vigente o futuro (#101)
+- Imágenes propias `app-gateway` y `app-backup` (`gateway/Dockerfile`, `deploy/backup/Dockerfile`), publicadas por `deploy-dev` y `deploy-prod` con las mismas etiquetas que `app` y construidas en el job `docker` del CI; `deploy/docker-compose.prod.yml` ya no monta ficheros del repo y se puede pegar en la UI de Komodo (#100)
 - `deploy-dev` publica también la etiqueta móvil `dev` (`app` y `app-tools`), y el stack de dev usa `APP_VERSION=dev` con `pull_policy: always` para desplegar la última imagen sin tocar la versión; el servicio `backup` pasa al perfil de compose `backup`, activo solo en prod (`COMPOSE_PROFILES=backup`), y dev queda sin backups ni NAS (#96)
 - Resumen por inmueble (año con desglose mensual, mes con sus movimientos y gastos por categoría), comparativa entre inmuebles y panel con los totales del mes y del año en curso; los archivados siguen contando (#88)
 - Guía `docs/flujo/despliegue-komodo.md` para desplegar el stack de dev en Komodo y plantillas `deploy/env/dev.env.example` y `prod.env.example` (#94)
