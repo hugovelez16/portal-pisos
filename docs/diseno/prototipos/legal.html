@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Páginas legales - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Páginas legales: aviso legal, política de privacidad y cookies.
+    Solo estructura: los textos los redacta la #16 y el responsable del
+    tratamiento depende de P-RGPD-1 (docs/preguntas-abiertas.md).
+    Reglas que los textos deben reflejar: R-USR-15, R-USR-24, R-USR-29,
+    R-USR-44.
+    - Públicas: se leen sin sesión, con enlaces desde el pie de las
+      pantallas de acceso y desde Ajustes.
+    - Privacidad: el admin solo ve metadatos y no accede al contenido
+      (R-USR-15, ADR-0002); exportar los datos (R-USR-29) y borrar la cuenta
+      (R-USR-24) se hacen desde Ajustes; los backups conservan lo borrado
+      hasta que rotan (R-USR-44).
+    - Cookies: solo técnicas (sesión y tema). Sin analítica, así que no hay
+      banner (fuera de alcance en la #16).
+  -->
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Páginas legales</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Estructura del aviso legal, la política de privacidad y la de cookies. Los textos llegan con la #16.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-USR-15, R-USR-24, R-USR-29, R-USR-44</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Página pública</h2>
+      <section class="mt-3 overflow-hidden rounded-xl border border-border bg-background">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6">
+          <a href="login.html" class="font-display text-xl italic text-primary">portal-pisos</a>
+          <a href="login.html" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Entrar</a>
+        </div>
+
+        <div class="mx-auto max-w-3xl p-4 sm:p-6 md:p-10">
+          <nav aria-label="Páginas legales" class="inline-flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground">
+            <a href="#aviso" class="inline-flex h-7 shrink-0 items-center justify-center rounded-md px-3 text-sm font-medium hover:text-foreground">Aviso legal</a>
+            <a href="#privacidad" aria-current="page" class="inline-flex h-7 shrink-0 items-center justify-center rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Privacidad</a>
+            <a href="#cookies" class="inline-flex h-7 shrink-0 items-center justify-center rounded-md px-3 text-sm font-medium hover:text-foreground">Cookies</a>
+          </nav>
+
+          <article id="privacidad" class="mt-8">
+            <h3 class="font-display text-3xl font-semibold">Política de privacidad</h3>
+            <p class="mt-1 text-sm text-muted-foreground">Última actualización: <span class="rounded-sm bg-muted px-1">[fecha]</span></p>
+
+            <div class="mt-6 rounded-lg border border-border bg-card px-4 py-3 text-sm text-card-foreground">
+              <p class="font-medium">En resumen</p>
+              <ul class="mt-2 grid gap-1.5 text-muted-foreground">
+                <li class="flex gap-2"><i data-lucide="eye-off" class="mt-0.5 size-4 shrink-0 text-primary"></i> Nadie del equipo ve tus pisos, inquilinos ni importes.</li>
+                <li class="flex gap-2"><i data-lucide="download" class="mt-0.5 size-4 shrink-0 text-primary"></i> Descargas tus datos cuando quieras desde Ajustes.</li>
+                <li class="flex gap-2"><i data-lucide="trash-2" class="mt-0.5 size-4 shrink-0 text-primary"></i> Borras tu cuenta desde Ajustes, con 30 días para arrepentirte.</li>
+              </ul>
+            </div>
+
+            <nav aria-label="Índice" class="mt-6 text-sm">
+              <p class="font-medium">Índice</p>
+              <ol class="mt-2 grid list-decimal gap-1 pl-5 text-muted-foreground">
+                <li><a href="#p-responsable" class="hover:text-foreground">Responsable del tratamiento</a></li>
+                <li><a href="#p-datos" class="hover:text-foreground">Qué datos tratamos</a></li>
+                <li><a href="#p-finalidad" class="hover:text-foreground">Para qué y con qué base</a></li>
+                <li><a href="#p-acceso" class="hover:text-foreground">Quién accede a tus datos</a></li>
+                <li><a href="#p-conservacion" class="hover:text-foreground">Cuánto tiempo los guardamos</a></li>
+                <li><a href="#p-derechos" class="hover:text-foreground">Tus derechos</a></li>
+              </ol>
+            </nav>
+
+            <div class="mt-8 space-y-8 text-sm leading-relaxed">
+              <section id="p-responsable">
+                <h4 class="font-display text-xl font-semibold">1. Responsable del tratamiento</h4>
+                <div class="mt-2 flex items-start gap-2 rounded-lg border border-warning/50 bg-card px-4 py-3 text-warning">
+                  <i data-lucide="triangle-alert" class="mt-0.5 size-4 shrink-0"></i>
+                  <p>Pendiente de P-RGPD-1: quién figura como responsable.</p>
+                </div>
+              </section>
+              <section id="p-datos">
+                <h4 class="font-display text-xl font-semibold">2. Qué datos tratamos</h4>
+                <p class="mt-2 text-muted-foreground"><span class="rounded-sm bg-muted px-1">[Texto de la #16: datos de cuenta y datos que guardas de terceros, como tus inquilinos.]</span></p>
+              </section>
+              <section id="p-finalidad">
+                <h4 class="font-display text-xl font-semibold">3. Para qué y con qué base</h4>
+                <p class="mt-2 text-muted-foreground"><span class="rounded-sm bg-muted px-1">[Texto de la #16.]</span></p>
+              </section>
+              <section id="p-acceso">
+                <h4 class="font-display text-xl font-semibold">4. Quién accede a tus datos</h4>
+                <p class="mt-2 text-muted-foreground"><span class="rounded-sm bg-muted px-1">[Texto de la #16: el administrador solo ve datos de cuenta (email, fecha de alta, verificación, último acceso y número de pisos y movimientos) y nunca el contenido.]</span></p>
+              </section>
+              <section id="p-conservacion">
+                <h4 class="font-display text-xl font-semibold">5. Cuánto tiempo los guardamos</h4>
+                <p class="mt-2 text-muted-foreground"><span class="rounded-sm bg-muted px-1">[Texto de la #16: plazo de 30 días al borrar la cuenta y rotación de las copias de seguridad.]</span></p>
+              </section>
+              <section id="p-derechos">
+                <h4 class="font-display text-xl font-semibold">6. Tus derechos</h4>
+                <p class="mt-2 text-muted-foreground"><span class="rounded-sm bg-muted px-1">[Texto de la #16.]</span></p>
+                <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <a href="ajustes.html#exportar" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="download" class="size-4"></i> Exportar mis datos</a>
+                  <a href="ajustes.html#borrar" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="user-x" class="size-4"></i> Borrar mi cuenta</a>
+                </div>
+              </section>
+            </div>
+          </article>
+        </div>
+
+        <footer class="border-t border-border bg-card px-4 py-4 text-xs text-muted-foreground sm:px-6">
+          <div class="flex flex-wrap gap-x-4 gap-y-1">
+            <a href="#aviso" class="hover:text-foreground">Aviso legal</a>
+            <a href="#privacidad" class="hover:text-foreground">Privacidad</a>
+            <a href="#cookies" class="hover:text-foreground">Cookies</a>
+          </div>
+        </footer>
+      </section>
+
+      <h2 id="aviso" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Aviso legal</h2>
+      <section class="mt-3 rounded-xl border border-border bg-background p-4 sm:p-6 md:p-10">
+        <article class="mx-auto max-w-3xl">
+          <h3 class="font-display text-3xl font-semibold">Aviso legal</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Última actualización: <span class="rounded-sm bg-muted px-1">[fecha]</span></p>
+          <div class="mt-8 space-y-8 text-sm leading-relaxed">
+            <section>
+              <h4 class="font-display text-xl font-semibold">1. Titular del sitio</h4>
+              <dl class="mt-2 grid gap-x-6 gap-y-1 text-muted-foreground sm:grid-cols-4">
+                <dt class="font-medium text-foreground">Titular</dt><dd class="sm:col-span-3"><span class="rounded-sm bg-muted px-1">[P-RGPD-1]</span></dd>
+                <dt class="font-medium text-foreground">NIF</dt><dd class="sm:col-span-3"><span class="rounded-sm bg-muted px-1">[NIF]</span></dd>
+                <dt class="font-medium text-foreground">Domicilio</dt><dd class="sm:col-span-3"><span class="rounded-sm bg-muted px-1">[Dirección]</span></dd>
+                <dt class="font-medium text-foreground">Contacto</dt><dd class="sm:col-span-3"><span class="rounded-sm bg-muted px-1">[Email]</span></dd>
+              </dl>
+            </section>
+            <section>
+              <h4 class="font-display text-xl font-semibold">2. Condiciones de uso</h4>
+              <p class="mt-2 text-muted-foreground"><span class="rounded-sm bg-muted px-1">[Texto de la #16.]</span></p>
+            </section>
+            <section>
+              <h4 class="font-display text-xl font-semibold">3. Responsabilidad</h4>
+              <p class="mt-2 text-muted-foreground"><span class="rounded-sm bg-muted px-1">[Texto de la #16: los documentos son enlaces que guarda el usuario; la app no los aloja.]</span></p>
+            </section>
+            <section>
+              <h4 class="font-display text-xl font-semibold">4. Legislación aplicable</h4>
+              <p class="mt-2 text-muted-foreground"><span class="rounded-sm bg-muted px-1">[Texto de la #16.]</span></p>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <h2 id="cookies" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Cookies</h2>
+      <section class="mt-3 rounded-xl border border-border bg-background p-4 sm:p-6 md:p-10">
+        <article class="mx-auto max-w-3xl">
+          <h3 class="font-display text-3xl font-semibold">Política de cookies</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Última actualización: <span class="rounded-sm bg-muted px-1">[fecha]</span></p>
+          <p class="mt-6 text-sm leading-relaxed text-muted-foreground">Solo usamos lo imprescindible para que la app funcione. No hay publicidad ni analítica, por eso no te pedimos consentimiento.</p>
+
+          <div class="mt-6 hidden overflow-hidden rounded-xl border border-border bg-card text-card-foreground sm:block">
+            <table class="w-full text-sm">
+              <thead class="border-b border-border bg-muted text-left text-muted-foreground">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-medium">Nombre</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Para qué</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Tipo</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Duración</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr>
+                  <td class="px-4 py-3 font-mono text-xs"><span class="rounded-sm bg-muted px-1">[cookie de sesión]</span></td>
+                  <td class="px-4 py-3">Mantener tu sesión abierta</td>
+                  <td class="px-4 py-3">Técnica, propia</td>
+                  <td class="px-4 py-3"><span class="rounded-sm bg-muted px-1">[plazo]</span></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-mono text-xs"><span class="rounded-sm bg-muted px-1">[preferencia de tema]</span></td>
+                  <td class="px-4 py-3">Recordar el tema claro u oscuro</td>
+                  <td class="px-4 py-3">Técnica, almacenamiento local</td>
+                  <td class="px-4 py-3">Hasta que la borres</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="mt-6 divide-y divide-border rounded-xl border border-border bg-card text-sm text-card-foreground sm:hidden">
+            <li class="p-4">
+              <p class="font-medium">Mantener tu sesión abierta</p>
+              <p class="mt-1 text-xs text-muted-foreground"><span class="rounded-sm bg-muted px-1 font-mono">[cookie de sesión]</span> · Técnica, propia · <span class="rounded-sm bg-muted px-1">[plazo]</span></p>
+            </li>
+            <li class="p-4">
+              <p class="font-medium">Recordar el tema claro u oscuro</p>
+              <p class="mt-1 text-xs text-muted-foreground"><span class="rounded-sm bg-muted px-1 font-mono">[preferencia de tema]</span> · Técnica, almacenamiento local · Hasta que la borres</p>
+            </li>
+          </ul>
+          <p class="mt-6 text-sm leading-relaxed text-muted-foreground"><span class="rounded-sm bg-muted px-1">[Texto de la #16: cómo borrarlas desde el navegador.]</span></p>
+        </article>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>
