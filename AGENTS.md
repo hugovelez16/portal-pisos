@@ -12,8 +12,9 @@ y los gastos e ingresos. Detalle en
 
 ## Estado
 
-- Fase **F0 terminada**. Siguiente: **F1, reglas de dominio**, con una issue
-  por agregado.
+- Fase **F3 en curso**: la base de código de `microapp-template` ya está
+  importada (#10). Siguen el gateway (#11), el CI de código (#12), los
+  workflows de deploy (#13) y `orca.yaml` (#14).
 - Hoja de ruta:
   - F0: base del proyecto.
   - F1: dominio.
@@ -21,8 +22,9 @@ y los gastos e ingresos. Detalle en
   - F3: bootstrap de código desde `microapp-template`.
   - F4: funcionalidades.
   - F5: release v1.
-- Todavía no hay código de aplicación. No crees `package.json`, compose ni
-  `src/` antes de F3.
+- Stack y capas en `docs/arquitectura/capas.md`. La autorización (dueño o
+  admin) pasa solo por `src/server/auth/authorization.ts` y
+  `src/domain/policies.ts`.
 
 ## Qué leer según la tarea
 
@@ -46,8 +48,13 @@ No leas todo `docs/`. Lee la issue, este fichero y lo que la issue cite en
 | Lint de Markdown | `npx --yes markdownlint-cli2@0.18.1` |
 | Mover una issue en el Project | `scripts/project-estado.sh <n> "<Estado>"` |
 | Activar el hook git (una vez por clon) | `git config core.hooksPath .githooks` |
-
-Desde F3 se añaden lint, typecheck, test, e2e y dev de la app.
+| Lint de la app | `npm run lint` |
+| Typecheck | `npm run typecheck` |
+| Tests unitarios | `npm test` |
+| Build | `npm run build` |
+| E2E (necesita Postgres, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` y `npx playwright install chromium`) | `npm run test:e2e` |
+| Dev con Docker | `./bin/dev` y, en una base nueva, `./bin/migrate` |
+| Migración tras cambiar `src/server/db/schema.ts` | `npm run db:generate` |
 
 ## Reglas
 
