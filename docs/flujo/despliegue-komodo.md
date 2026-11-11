@@ -34,9 +34,11 @@ Datos del stack de dev:
 
 1. En GitHub: Settings > Developer settings > Personal access tokens >
    Tokens (classic) > Generate new token.
-2. Marca solo el permiso `read:packages`. Pon una caducidad y anótala.
+2. Tiene que ser un token **classic** con `read:packages`: los tokens de
+   grano fino no sirven para GHCR. Marca solo ese permiso. Pon una caducidad
+   y anótala.
 3. En Komodo: Settings > Providers > Docker Registry > Add account.
-   Dominio `ghcr.io`, usuario `hugovelez16` y el token.
+   Dominio `ghcr.io` (no `github.com`), usuario `hugovelez16` y el token.
 4. Guarda. El token se escribe solo en Komodo.
 
 ## 2. Crear el stack
@@ -80,6 +82,11 @@ el chat ni los guardes en el repo:
 openssl rand -base64 48   # BETTER_AUTH_SECRET
 openssl rand -hex 24      # POSTGRES_PASSWORD
 ```
+
+En el TOML del stack (Config, vista de texto), comprueba que
+`registry_provider = "ghcr.io"` y que `registry_account` es la cuenta del
+paso 1. Es la Registry Account con dominio `ghcr.io`. Estos campos no se
+heredan del repo y la UI no siempre los muestra.
 
 Pon también:
 
@@ -162,7 +169,8 @@ el webhook con un `[WARNING]`.
 ## 8. Primer despliegue y verificación
 
 1. En Komodo, stack `portal-pisos-dev` > Deploy. Si falla el pull, revisa el
-   token (paso 1) y que `APP_VERSION` existe en GHCR. Los servicios `migrate` y
+   token (paso 1) y que `APP_VERSION` existe en GHCR (ver "Problemas
+   conocidos"). Los servicios `migrate` y
    `app` llevan `pull_policy: always`: cada despliegue descarga la imagen.
 2. Mira los logs: `migrate` termina con éxito, y `app` y `gateway` quedan
    arriba. En dev no hay `backup`: pertenece al perfil `backup`, que dev no
@@ -184,6 +192,65 @@ el webhook con un `[WARNING]`.
    tocar nada: `deploy-dev` mueve la etiqueta `dev` a la imagen nueva y el
    despliegue la descarga. Si fijaste un tag para volver atrás, el stack
    no avanza hasta que vuelvas a poner `dev`.
+
+## Problemas conocidos
+
+Salieron al montar el stack de dev el 2026-11-11. Ninguno necesita pegar un
+secreto en el chat ni en el repo.
+
+### 1. `Failed to login to image registry ... Domain: 'github.com'`
+
+- Causa: la cuenta de registro del stack tiene dominio `github.com`. Ese
+  dominio es solo para la Git Account, que clona el repo. El registro de
+  imágenes es `ghcr.io`.
+- Solución: usa una cuenta con dominio `ghcr.io`. Los campos del stack son
+  `registry_provider` y `registry_account`. No se heredan del repo y la UI no
+  siempre los muestra: se ven y se editan en el TOML del stack. La cuenta se
+  crea en Settings > Providers, o con `[[image_registry]]` en
+  `core.config.toml` o en `periphery.config.toml`.
+
+### 2. `unauthorized` al hacer pull de GHCR
+
+- Causa: las imágenes son privadas y el token no vale. Los tokens de grano
+  fino no sirven para GHCR.
+- Solución: un token **classic** con `read:packages` (paso 1). Otra opción es
+  hacer públicas las imágenes, pero no se puede deshacer y expone el build
+  compilado y el esquema.
+
+### 3. `'git' is not installed or available on $PATH` al refrescar el stack cache
+
+- Causa: no falta git. `komodo-core` agotó su límite de PIDs (4596 hilos
+  acumulados tras 7 semanas encendido) y la causa real aparece como
+  `sh: Cannot fork`.
+- Diagnóstico: `docker stats --no-stream komodo-core` y mira la columna PIDS.
+- Solución: `docker restart komodo-core`. A largo plazo, actualiza Core.
+
+### 4. El pull falla porque `APP_VERSION` no existe
+
+- Causa: `APP_VERSION` conserva el valor de ejemplo y apunta a una versión
+  que no está publicada.
+- Solución: en dev, `APP_VERSION=dev` (#96). En prod, un `vX.Y.Z` publicado.
+
+### 5. Backups en dev o NAS sin montar en prod
+
+- Causa: `COMPOSE_PROFILES` y `BACKUP_*` solo se definen en prod.
+- Solución: en dev no se definen. En prod, `COMPOSE_PROFILES=backup` y el
+  NAS montado en `/mnt/nas_backups/portal_pisos` (ver "Backup en el NAS").
+
+### 6. Gateway sin configuración y 502 en NPM (nota histórica)
+
+Solo aplica si el compose vuelve a montar ficheros del repo (#100 los quitó).
+
+- Síntoma: 502 en NPM. nginx arranca con su `default.conf` (puerto 80 en vez
+  de 8080).
+- Causa: Periphery corre en un contenedor sin `/etc/komodo` del host. Clona el
+  repo dentro de su contenedor, el Docker del host resuelve los bind mounts
+  (`../gateway/*`) en el disco del host y crea directorios vacíos.
+- Diagnóstico: `docker inspect <gateway> --format '{{range .Mounts}}{{.Source}}{{println}}{{end}}'`
+  y `ls -la` de esas rutas en el host. Si son carpetas, es esto.
+- Solución: monta `/etc/komodo:/etc/komodo` (misma ruta a los dos lados) en el
+  compose de Periphery, borra `/etc/komodo/repos/<stack>` en el host y vuelve
+  a desplegar.
 
 ## Diferencias para prod
 
