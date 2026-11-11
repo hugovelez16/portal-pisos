@@ -17,14 +17,16 @@ Datos del stack de dev:
 | Compose | `deploy/docker-compose.prod.yml` |
 | Variables | `deploy/env/dev.env.example` |
 | Dominio | `pisos.home.com` (Nginx Proxy Manager, 10.192.168.107) |
-| Imágenes | `ghcr.io/hugovelez16/portal-pisos/app` y `app-tools`, tag `X.Y.Z-dev.N` |
+| Imágenes | `ghcr.io/hugovelez16/portal-pisos/app` y `app-tools`, tags `dev` (móvil) y `X.Y.Z-dev.N` |
 
 ## Antes de empezar
 
 - El workflow `deploy-dev` ya publicó al menos una imagen. Mira el último
   tag en <https://github.com/hugovelez16/portal-pisos/pkgs/container/portal-pisos%2Fapp>
-  o con `git tag --list 'v*-dev.*' --sort=-creatordate | head -1`. Ese tag,
-  sin la `v`, es `APP_VERSION` (por ejemplo `0.1.0-dev.12`).
+  o con `git tag --list 'v*-dev.*' --sort=-creatordate | head -1`. Debe existir
+  también la etiqueta móvil `dev`, que `deploy-dev` actualiza en cada merge a
+  `develop`. Para volver atrás, un tag fijo sin la `v` (por ejemplo
+  `0.1.0-dev.12`) sirve como `APP_VERSION`.
 - Los paquetes de GHCR son privados por defecto. Por eso hace falta el token
   del paso 1.
 - El NAS está montado en el host en `/mnt/nas_backups/portal_pisos` (paso 9).
@@ -71,7 +73,8 @@ openssl rand -hex 24      # POSTGRES_PASSWORD
 
 Pon también:
 
-- `APP_VERSION`: el tag de dev sin la `v` (ver "Antes de empezar").
+- `APP_VERSION=dev`: la etiqueta móvil. Para volver atrás, pon un tag fijo
+  sin la `v` (ver "Antes de empezar").
 - `BETTER_AUTH_URL=https://pisos.home.com`, sin barra final.
 - `ADMIN_EMAILS`: tu email (R-USR-35). Sin él nadie es admin.
 - `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`: solo si activas Google. Las
@@ -147,7 +150,8 @@ el webhook con un `[WARNING]`.
 ## 8. Primer despliegue y verificación
 
 1. En Komodo, stack `portal-pisos-dev` > Deploy. Si falla el pull, revisa el
-   token (paso 1) y que `APP_VERSION` existe en GHCR.
+   token (paso 1) y que `APP_VERSION` existe en GHCR. Los servicios `migrate` y
+   `app` llevan `pull_policy: always`: cada despliegue descarga la imagen.
 2. Mira los logs: `migrate` termina con éxito, y `app`, `gateway` y `backup`
    quedan arriba.
 3. Comprueba los endpoints:
@@ -163,10 +167,10 @@ el webhook con un `[WARNING]`.
 4. En el navegador, abre `https://pisos.home.com`, regístrate con un email y
    entra (login). Si tu email está en `ADMIN_EMAILS`, tendrás rol admin.
 5. Prueba el despliegue automático: un merge a `develop` dispara `deploy-dev`.
-   Al terminar, Komodo redespliega solo. Fíjate en que `APP_VERSION` es una
-   variable fija del stack: el webhook vuelve a desplegar con la que
-   tengas puesta. Súbela a mano a cada versión nueva, o el stack no
-   cambiará de imagen.
+   Al terminar, Komodo redespliega solo. Con `APP_VERSION=dev` no hay que
+   tocar nada: `deploy-dev` mueve la etiqueta `dev` a la imagen nueva y el
+   despliegue la descarga. Si fijaste un tag para volver atrás, el stack
+   no avanza hasta que vuelvas a poner `dev`.
 
 ## 9. Backup en el NAS
 
@@ -204,7 +208,7 @@ Mismo compose y mismos pasos, con estos cambios (`deploy/env/prod.env.example`):
 | Stack | `portal-pisos-dev` | `portal-pisos-prod` |
 | Rama | `develop` | `main` |
 | `COMPOSE_PROJECT_NAME` | `portal-pisos-dev` | `portal-pisos-prod` |
-| `APP_VERSION` | `X.Y.Z-dev.N` | `vX.Y.Z` (con la `v`) |
+| `APP_VERSION` | `dev` (móvil; o `X.Y.Z-dev.N` para volver atrás) | `vX.Y.Z` (con la `v`, fija) |
 | `BETTER_AUTH_URL` | `https://pisos.home.com` | dominio de prod (marcador, #28) |
 | `APP_PORT` | `3010` | otro puerto libre, por ejemplo `3000` |
 | Secreto de GitHub de la URL | `KOMODO_WEBHOOK_URL_DEV` | `KOMODO_WEBHOOK_URL_PROD` |

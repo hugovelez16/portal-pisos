@@ -46,7 +46,9 @@ jobs:
           target: runner
           push: true
           build-args: APP_VERSION=${{ steps.version.outputs.version }}
-          tags: ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+            ${{ env.IMAGE }}:dev
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -56,7 +58,9 @@ jobs:
           context: .
           target: tools
           push: true
-          tags: ${{ env.IMAGE }}-tools:${{ steps.version.outputs.version }}
+          tags: |
+            ${{ env.IMAGE }}-tools:${{ steps.version.outputs.version }}
+            ${{ env.IMAGE }}-tools:dev
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

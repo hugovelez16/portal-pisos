@@ -65,7 +65,7 @@ Otras reglas del gateway:
 
 | Stack | Rama | Imagen | Despliegue |
 |---|---|---|---|
-| `portal-pisos-dev` | `develop` | `ghcr.io/hugovelez16/portal-pisos/app:X.Y.Z-dev.N` | Webhook HMAC desde `deploy-dev` |
+| `portal-pisos-dev` | `develop` | `ghcr.io/hugovelez16/portal-pisos/app:dev` (móvil) o `app:X.Y.Z-dev.N` (fija) | Webhook HMAC desde `deploy-dev` |
 | `portal-pisos-prod` | `main` | `ghcr.io/hugovelez16/portal-pisos/app:vX.Y.Z` y `latest` | Webhook HMAC desde `deploy-prod` |
 
 Guía paso a paso para dar de alta el stack de dev (y diferencias para prod):
@@ -80,8 +80,12 @@ permiso `read:packages`.
 
 | Workflow | Disparo | Versión | Imágenes | Tag git |
 |---|---|---|---|---|
-| `deploy-dev` | push a `develop` | `X.Y.Z-dev.<run_number>` | `app:X.Y.Z-dev.N` y `app-tools:X.Y.Z-dev.N` | `vX.Y.Z-dev.N` |
+| `deploy-dev` | push a `develop` | `X.Y.Z-dev.<run_number>` | `app` y `app-tools` con `X.Y.Z-dev.N` y `dev` | `vX.Y.Z-dev.N` |
 | `deploy-prod` | push a `main` | `X.Y.Z` | `app:vX.Y.Z` y `latest`, `app-tools:vX.Y.Z` y `latest` | `vX.Y.Z` |
+
+`dev` es una etiqueta móvil: `deploy-dev` la mueve a la imagen de cada merge y
+el stack de dev (`APP_VERSION=dev`, `pull_policy: always`) la descarga al
+desplegar. Prod no la usa: versión fija `vX.Y.Z`, para poder volver atrás.
 
 `X.Y.Z` sale de `package.json` (ADR-0007) y los workflows no lo modifican. Las
 imágenes viven bajo `ghcr.io/hugovelez16/portal-pisos/`. Cada workflow, tras

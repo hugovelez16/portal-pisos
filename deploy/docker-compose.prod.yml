@@ -20,6 +20,7 @@ services:
 
   migrate:
     image: ghcr.io/hugovelez16/portal-pisos/app-tools:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
     restart: "no"
     depends_on:
       postgres:
@@ -31,6 +32,7 @@ services:
 
   app:
     image: ghcr.io/hugovelez16/portal-pisos/app:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
     restart: unless-stopped
     depends_on:
       migrate:
