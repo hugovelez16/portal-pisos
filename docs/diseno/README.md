@@ -62,9 +62,20 @@ Se revisarán cuando F1 cierre el dominio.
     email verificado.
   - [Recuperación de contraseña](prototipos/recuperacion.html): solicitud,
     respuesta única (R-USR-07) y nueva contraseña.
-- Panel: resumen global y avisos de vencimiento.
-- Lista de inmuebles y ficha de inmueble, con pestañas: datos, contratos de
-  servicio, contactos, alquiler y movimientos.
+- Pantallas de inmuebles (#61), cada una con sus estados y los IDs de las
+  reglas en un comentario HTML:
+  - [Panel](prototipos/panel.html): resumen del año por inmueble, archivados
+    incluidos (R-INM-25), y avisos de vencimiento solo en la app (R-USR-32,
+    R-USR-47, R-SRV-34, R-ALQ-36).
+  - [Lista de inmuebles](prototipos/inmuebles.html): activos y archivados
+    (R-INM-11), con desarchivar (R-INM-22).
+  - [Alta y edición de inmueble](prototipos/inmueble-form.html): obligatorios
+    (R-INM-06), código postal (R-INM-17), catastro (R-INM-19 y R-INM-20) y
+    enlace a la escritura (R-INM-09).
+  - [Ficha de inmueble](prototipos/inmueble-ficha.html): pestañas datos,
+    servicios, contactos, alquiler y movimientos (estas cuatro en esquema);
+    archivar (R-INM-24), solo lectura (R-INM-23) y borrar (R-INM-14 a
+    R-INM-16).
 - Alta y edición de contrato de servicio, con su histórico.
 - Agenda de contactos.
 - Inquilinos y contratos de alquiler.
