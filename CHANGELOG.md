@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Movimientos y categorías: alta, edición, duplicado, borrado y lista con filtros, alta rápida, pestaña Movimientos de la ficha, categorías propias en `/ajustes/categorias` y lista base sembrada en la migración (#87)
 - Inmuebles: alta, edición, lista (activos y archivados), ficha con la pestaña Datos, archivado, desarchivado y borrado, con aislamiento por dueño y enlace en el menú (#86)
 - Decisión: Vesotel es el responsable del tratamiento (RGPD); se cierra `P-RGPD-1` (#18)
 - Skills `workspace-dev` y `workspace-clean` para levantar y cerrar el entorno de un worktree (#15)
