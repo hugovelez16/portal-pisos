@@ -1,4 +1,5 @@
 import { hashPassword } from "better-auth/crypto";
+import type { Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 
@@ -16,4 +17,11 @@ export async function createVerifiedUser(email: string, name: string): Promise<v
   } finally {
     await sql.end();
   }
+}
+
+/** Va a una entrada del menu principal; en movil abre antes el menu plegable. */
+export async function goToNav(page: Page, name: string): Promise<void> {
+  const abrir = page.getByRole("button", { name: "Abrir menú" });
+  if (await abrir.isVisible()) await abrir.click();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name, exact: true }).click();
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, createVerifiedUser } from "./helpers";
+import { PASSWORD, createVerifiedUser, goToNav } from "./helpers";
 
 async function login(page: Page, email: string) {
   await page.goto("/login", { waitUntil: "networkidle" });
@@ -28,7 +28,7 @@ async function fillRequired(page: Page, alias: string) {
 // R-INM-02, R-INM-06 a R-INM-12, R-INM-19, R-INM-22, R-INM-23
 test("alta, edicion, archivado y desarchivado de un inmueble", async ({ page }) => {
   await newUser(page, "propietaria");
-  await page.getByRole("link", { name: "Inmuebles" }).click();
+  await goToNav(page, "Inmuebles");
   await expect(page).toHaveURL(/\/inmuebles$/);
 
   await page.getByRole("link", { name: "Añadir" }).click();
@@ -60,7 +60,7 @@ test("alta, edicion, archivado y desarchivado de un inmueble", async ({ page }) 
   await expect(page.getByText("Archivado", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Editar" })).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Inmuebles", exact: true }).first().click();
+  await goToNav(page, "Inmuebles");
   await expect(page.getByText("Aún no tienes inmuebles")).toBeVisible();
   await page.getByRole("link", { name: /Archivados \(1\)/ }).click();
   await page.getByRole("link", { name: /Piso Centro Reformado/ }).click();
