@@ -35,7 +35,7 @@ CREATE UNIQUE INDEX "category_code_uidx" ON "category" USING btree ("code");--> 
 CREATE UNIQUE INDEX "category_owner_name_uidx" ON "category" USING btree ("owner_id",lower("name"));--> statement-breakpoint
 CREATE INDEX "transaction_owner_date_idx" ON "transaction" USING btree ("owner_id","date");--> statement-breakpoint
 CREATE INDEX "transaction_property_id_idx" ON "transaction" USING btree ("property_id");--> statement-breakpoint
-CREATE INDEX "transaction_category_id_idx" ON "transaction" USING btree ("category_id");
+CREATE INDEX "transaction_category_id_idx" ON "transaction" USING btree ("category_id");--> statement-breakpoint
 -- R-MOV-22: lista base de categorias. Idempotente: el indice unico por codigo evita duplicados.
 INSERT INTO "category" ("code", "name", "kind") VALUES
 	('electricity', 'Luz', 'expense'),
