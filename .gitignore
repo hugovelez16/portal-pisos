@@ -11,3 +11,6 @@ playwright-report/
 coverage/
 next-env.d.ts
 *.tsbuildinfo
+
+# Variables de despliegue con valores reales (los .example si se versionan)
+deploy/env/*.env
