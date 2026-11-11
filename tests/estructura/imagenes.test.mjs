@@ -40,26 +40,26 @@ test('el compose de prod usa las imagenes propias y no tiene rutas relativas', (
   assert.match(servicio(compose, 'backup'), /BACKUP_HOST_DIR/);
 });
 
-test('deploy-dev y deploy-prod publican gateway y backup con las mismas etiquetas', () => {
+test('deploy-dev y deploy-prod publican las cuatro imagenes con las mismas etiquetas', () => {
   const dev = leer('.github/workflows/deploy-dev.yml');
   const prod = leer('.github/workflows/deploy-prod.yml');
   for (const [wf, tags] of [
-    [dev, ['${{ steps.version.outputs.version }}', 'dev']],
-    [prod, ['v${{ steps.version.outputs.version }}', 'latest']],
+    [dev, ['${{ needs.version.outputs.version }}', 'dev']],
+    [prod, ['v${{ needs.version.outputs.version }}', 'latest']],
   ]) {
-    for (const [img, ctx] of [['gateway', 'gateway'], ['backup', 'deploy/backup']]) {
-      assert.match(wf, new RegExp(`context: ${ctx}\\n`));
-      for (const t of tags) {
-        assert.ok(wf.includes(`\${{ env.IMAGE }}-${img}:${t}`), `falta ${img}:${t}`);
-      }
+    for (const [img, ctx] of [['app', '.'], ['app-tools', '.'], ['app-gateway', 'gateway'], ['app-backup', 'deploy/backup']]) {
+      assert.match(wf, new RegExp(`imagen: ${img}\\n\\s+sufijo: .*\\n\\s+context: ${ctx.replace('.', '\\.')}\\n`), `falta ${img}`);
+    }
+    for (const t of tags) {
+      assert.ok(wf.includes(`\${{ env.IMAGE }}\${{ matrix.sufijo }}:${t}`), `falta la etiqueta ${t}`);
     }
   }
 });
 
-test('el job docker del CI construye gateway y backup sin publicar', () => {
+test('el job docker del CI construye app, gateway y backup sin publicar', () => {
   const ci = leer('.github/workflows/ci.yml');
   const docker = ci.split(/^ {2}docker:\s*$/m)[1] ?? '';
-  assert.match(docker, /context: gateway\n/);
-  assert.match(docker, /context: deploy\/backup\n/);
+  assert.match(docker, /imagen: app-gateway\n\s+context: gateway\n/);
+  assert.match(docker, /imagen: app-backup\n\s+context: deploy\/backup\n/);
   assert.doesNotMatch(docker, /push: true/);
 });
