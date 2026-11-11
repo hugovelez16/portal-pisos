@@ -1,3 +1,4 @@
+import { canAccessAdminPanel } from "@/domain/policies";
 import { AppShell } from "@/components/app-shell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
@@ -11,6 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <AppShell
       userName={current.name}
       roleLabel={ROLE_LABELS[current.role]}
+      isAdmin={canAccessAdminPanel(current)}
       actions={
         <>
           <ThemeToggle />

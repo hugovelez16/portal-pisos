@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartColumn, House, LayoutDashboard, Menu, Receipt, Tags, Users, X } from "lucide-react";
+import { ChartColumn, House, LayoutDashboard, Menu, Receipt, Shield, Tags, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -17,10 +17,14 @@ const NAV_ITEMS = [
   { href: "/ajustes/categorias", label: "Categorías", icon: Tags },
 ] as const;
 
-function NavLinks({ pathname }: { pathname: string }) {
+// R-USR-16: la entrada solo se muestra al rol `admin`; la ruta se protege igualmente en el servidor.
+const ADMIN_ITEM = { href: "/admin", label: "Administración", icon: Shield } as const;
+
+function NavLinks({ pathname, isAdmin }: { pathname: string; isAdmin: boolean }) {
+  const items = isAdmin ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS;
   return (
     <ul className="flex flex-col gap-1">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      {items.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <li key={href}>
@@ -51,11 +55,13 @@ function Brand() {
 export function AppShell({
   userName,
   roleLabel,
+  isAdmin,
   actions,
   children,
 }: {
   userName: string;
   roleLabel: string;
+  isAdmin: boolean;
   actions: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -78,7 +84,7 @@ export function AppShell({
           <Brand />
         </Link>
         <nav aria-label="Principal" className="flex-1">
-          <NavLinks pathname={pathname} />
+          <NavLinks pathname={pathname} isAdmin={isAdmin} />
         </nav>
         <div className="flex flex-col gap-3 border-t border-border pt-4">
           {user}
@@ -105,7 +111,7 @@ export function AppShell({
         {open ? (
           <div id="menu-movil" className="flex flex-col gap-4 border-b border-border bg-card px-4 py-3">
             <nav aria-label="Principal">
-              <NavLinks pathname={pathname} />
+              <NavLinks pathname={pathname} isAdmin={isAdmin} />
             </nav>
             <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
               {user}
