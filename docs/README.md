@@ -7,7 +7,7 @@ Las reglas generales están en [../AGENTS.md](../AGENTS.md).
 |---|---|---|
 | [producto/vision.md](producto/vision.md) | Qué es, qué entra en v1 y qué no | Para entender el producto o decidir el alcance |
 | [producto/glosario.md](producto/glosario.md) | Término de negocio y su nombre en código | Siempre que nombres algo en código o en docs |
-| [dominio/](dominio/) | Entidades, reglas con ID y casos límite | Tareas de dominio, diseño o código de una entidad. Solo el fichero de esa entidad |
+| [dominio/](dominio/) | Entidades, reglas con ID y casos límite | Tareas de dominio, diseño o código de una entidad. Solo el fichero de esa entidad. Registro, login y verificación del email: [dominio/acceso.md](dominio/acceso.md) |
 | [decisiones/](decisiones/) | ADRs: el porqué de cada decisión | Si dudas de una decisión o vas a cambiarla |
 | [arquitectura/capas.md](arquitectura/capas.md) | Capas del código y reglas de dependencia | Tareas de código (desde F3) |
 | [arquitectura/infra.md](arquitectura/infra.md) | Red, stacks de Komodo y backups | Tareas de infra o despliegue |

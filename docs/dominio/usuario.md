@@ -34,27 +34,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 
 ### Registro y acceso
 
-- **R-USR-01.** El registro es abierto: cualquier persona puede crear una
-  cuenta con email y contraseña o con Google (ADR-0002, ADR-0003).
-- **R-USR-02.** El `email` es único entre todas las cuentas, sin distinguir
-  mayúsculas de minúsculas; un alta con email y contraseña con un email ya
-  registrado se rechaza.
-- **R-USR-03.** El `email` se guarda en minúsculas y sin espacios al principio
-  ni al final.
-- **R-USR-04.** Una cuenta creada con email y contraseña nace con
-  `emailVerified` en no y recibe un email de verificación (ADR-0003, ADR-0004).
-- **R-USR-05.** Una cuenta con `emailVerified` en no no puede iniciar sesión
-  ni acceder a sus datos hasta verificar el email.
-- **R-USR-06.** Una cuenta creada con Google nace con `emailVerified` en sí.
-- **R-USR-07.** El usuario puede pedir la recuperación de contraseña con su
-  email; la respuesta es la misma exista o no la cuenta.
-- **R-USR-08.** El login se rechaza con el mismo mensaje si el email no existe
-  o si la contraseña no coincide.
-- **R-USR-09.** El login tiene rate limit en el gateway (ADR-0003, ADR-0008).
-- **R-USR-37.** Un login con Google cuyo email verificado coincide con el de
-  una cuenta existente se vincula a esa cuenta: entra en ella, con sus datos.
-- **R-USR-38.** La contraseña tiene 10 caracteres como mínimo, sin reglas de
-  composición.
+Las reglas R-USR-01 a R-USR-09, R-USR-37, R-USR-38 y R-USR-48 a R-USR-53
+(registro, login y verificación del email) están en
+[acceso.md](acceso.md).
 
 ### Roles
 
@@ -155,15 +137,11 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 
 ## Casos límite
 
+Los de registro y acceso están en [acceso.md](acceso.md).
+
 | Caso | Resultado | Regla |
 |---|---|---|
-| Alta con `Ana@Mail.com` si existe `ana@mail.com` | Se rechaza | R-USR-02 |
-| Alta con `"  ana@mail.com "` | Se guarda `"ana@mail.com"` | R-USR-03 |
-| Login antes de verificar el email | Se rechaza | R-USR-05 |
 | Alta que trae `role` = `admin` y email fuera de `ADMIN_EMAILS` | Se crea con `user` | R-USR-10, R-USR-35 |
-| Login con email inexistente o contraseña mala | Mismo mensaje en ambos | R-USR-08 |
-| Contraseña de 9 caracteres | Se rechaza | R-USR-38 |
-| Login con Google con el email verificado de una cuenta con contraseña | Entra en esa cuenta | R-USR-37 |
 | Usuario `user` abre `/admin` | Acceso denegado | R-USR-16 |
 | Admin pide los inmuebles de otro usuario | Falla como "no existe" | R-USR-14, R-USR-15 |
 | Admin bloquea una cuenta con sesión abierta | Se cierra la sesión | R-USR-20 |
@@ -196,5 +174,6 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 ## Referencias
 
 - Glosario: `docs/producto/glosario.md`.
+- Registro, login y verificación del email: `docs/dominio/acceso.md`.
 - Decisiones: ADR-0002 (roles: sección "Autorización"), 0003, 0004, 0008, 0009, D12.
 - Efecto sobre inmuebles: R-INM-25 y R-INM-27 en `docs/dominio/inmueble.md`.
