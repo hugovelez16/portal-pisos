@@ -1,4 +1,4 @@
-import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 // Tablas requeridas por Better Auth.
 export const user = pgTable("user", {
@@ -56,3 +56,40 @@ export const verification = pgTable("verification", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+/** Inmueble (R-INM-*, docs/dominio/inmueble.md). Borrar la cuenta borra sus inmuebles (R-INM-27). */
+export const property = pgTable(
+  "property",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // R-INM-01, R-INM-03: un solo dueño, que no cambia.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    alias: text("alias").notNull(),
+    streetType: text("street_type").notNull(),
+    streetName: text("street_name").notNull(),
+    streetNumber: text("street_number").notNull(),
+    block: text("block"),
+    staircase: text("staircase"),
+    floor: text("floor"),
+    door: text("door"),
+    postalCode: text("postal_code").notNull(),
+    municipality: text("municipality").notNull(),
+    province: text("province").notNull(),
+    addressExtra: text("address_extra"),
+    landRegistry: text("land_registry"),
+    deedUrl: text("deed_url"),
+    cadastralReference: text("cadastral_reference"),
+    notes: text("notes"),
+    // R-INM-11: archivado si y solo si tiene valor.
+    archivedAt: timestamp("archived_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("property_owner_id_idx").on(table.ownerId),
+    // R-INM-20: catastro unico por usuario (archivados incluidos); los NULL no chocan entre si.
+    uniqueIndex("property_owner_cadastral_reference_uidx").on(table.ownerId, table.cadastralReference),
+  ],
+);

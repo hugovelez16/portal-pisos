@@ -1,0 +1,65 @@
+import { and, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import type { PropertyAssociations } from "@/domain/property";
+import { requireUser } from "@/server/auth/authorization";
+import { getDb } from "@/server/db/client";
+import { property } from "@/server/db/schema";
+
+export type Property = typeof property.$inferSelect;
+export type PropertyStatus = "active" | "archived";
+
+/** R-INM-04: toda lectura filtra por el `owner_id` de la sesion; nunca llega del cliente. */
+export async function listProperties(status: PropertyStatus): Promise<Property[]> {
+  const actor = await requireUser();
+  return getDb()
+    .select()
+    .from(property)
+    .where(and(eq(property.ownerId, actor.id), status === "active" ? isNull(property.archivedAt) : isNotNull(property.archivedAt)))
+    .orderBy(desc(property.createdAt));
+}
+
+/** R-INM-04, R-INM-11: numero de inmuebles activos y archivados del usuario. */
+export async function countProperties(): Promise<Record<PropertyStatus, number>> {
+  const actor = await requireUser();
+  const rows = await getDb()
+    .select({ archived: isNotNull(property.archivedAt), total: count() })
+    .from(property)
+    .where(eq(property.ownerId, actor.id))
+    .groupBy(isNotNull(property.archivedAt));
+  return {
+    active: rows.find((row) => !row.archived)?.total ?? 0,
+    archived: rows.find((row) => row.archived)?.total ?? 0,
+  };
+}
+
+/** R-INM-04, R-INM-05: el inmueble de otro usuario o inexistente es `null`. */
+export async function findProperty(id: string): Promise<Property | null> {
+  const actor = await requireUser();
+  if (!z.uuid().safeParse(id).success) return null;
+  const [row] = await getDb()
+    .select()
+    .from(property)
+    .where(and(eq(property.id, id), eq(property.ownerId, actor.id)))
+    .limit(1);
+  return row ?? null;
+}
+
+/** R-INM-05: igual que un `id` que no existe, responde 404. */
+export async function getProperty(id: string): Promise<Property> {
+  const found = await findProperty(id);
+  if (!found) notFound();
+  return found;
+}
+
+/**
+ * Datos asociados que bloquean archivar (R-INM-24) o borrar (R-INM-14).
+ * Los contratos de servicio, los alquileres y los movimientos aun no tienen tabla (issues
+ * posteriores): hasta entonces no hay nada asociado. Al llegar cada entidad se cuenta aqui.
+ */
+export async function getPropertyAssociations(
+  propertyId: string,
+): Promise<PropertyAssociations & { hasCurrentOrFutureLease: boolean }> {
+  void propertyId;
+  return { serviceContracts: 0, leases: 0, transactions: 0, hasCurrentOrFutureLease: false };
+}
