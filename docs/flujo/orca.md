@@ -50,9 +50,17 @@ Comprueba los flags con `$ORCA repo add --help` y
      --agent claude \
      --model <sonnet|opus> \
      --effort medium \
+     --setup run \
      --prompt "/issue-work <n>" \
      --json
    ```
+
+   `--setup run` ejecuta `bin/orca-setup` (declarado en `orca.yaml`). Copia el
+   fichero de entorno del checkout principal sin mostrarlo, o lo crea desde
+   `.env.example` con un secreto nuevo, y fija `APP_PORT`, `BETTER_AUTH_URL`
+   y `COMPOSE_PROJECT_NAME` propios del worktree. El puerto sale de la ruta
+   del worktree (3001 a 3499) y salta los ocupados, así que dos worktrees
+   levantan su compose a la vez sin choque.
 
    Comprueba que el agente recibió el prompt. `handed-to-terminal` no lo
    garantiza, y el handle del JSON puede ser de una terminal ya terminada:
@@ -75,8 +83,6 @@ Comprueba los flags con `$ORCA repo add --help` y
    scripts/project-estado.sh <n> "En curso"
    ```
 
-   - En F0, F1 y F2 no se pasa `--setup run`, porque todavía no hay
-     `orca.yaml`. Se añade en F3.
    - Modelo: `sonnet` con esfuerzo `medium` por defecto. `opus` (también con
      `medium`) solo si la issue tiene la label `modelo/opus`.
    - Como máximo 2 issues en "En curso" a la vez. `/issue-start` para si ya
@@ -110,8 +116,8 @@ Comprueba los flags con `$ORCA repo add --help` y
    el squash merge absorbe el resto. No reanudes en otro worktree: los `wip`
    solo existen en el local.
 
-5. **Limpiar:** archiva el worktree desde Orca. Desde F3, `bin/orca-archive`
-   baja el compose del worktree con `down -v`.
+5. **Limpiar:** archiva el worktree desde Orca. `bin/orca-archive` (declarado en
+   `orca.yaml`) baja el compose del worktree con `down -v`.
 
 6. **Actualizar** el checkout principal: `/daily-sync`.
 

@@ -59,10 +59,10 @@ $ORCA worktree create \
   --name <n>-<descripcion> --no-parent \
   --base-branch origin/develop --branch <tipo>/<n>-<descripcion> \
   --issue <n> --agent claude --model <sonnet|opus> --effort medium \
-  --prompt "/issue-work <n>" --json
+  --setup run --prompt "/issue-work <n>" --json
 ```
 
-- Desde F3, cuando exista `orca.yaml`, añade `--setup run`.
+- `--setup run` ejecuta `bin/orca-setup` (ver `docs/flujo/orca.md`).
 - Si el comando falla, lee `$ORCA worktree create --help` y corrige los flags.
   No reintentes a ciegas. Si habla de `--retry-launch`, sigue sus instrucciones.
 
