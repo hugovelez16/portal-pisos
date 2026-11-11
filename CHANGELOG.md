@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Workflows de CI y deploy rehechos: `deploy-dev` y `deploy-prod` con jobs `version`, `build` en matriz (una imagen por job, caché de buildx por `scope`), `tag` y un `deploy` final que solo avisa a Komodo, verifica en `/api/health` que se sirve la versión nueva y se puede repetir solo; el CI junta lint, typecheck y unit, cachea Next y Chromium de Playwright y reutiliza la caché de buildx de los deploy. Cierra #108 (#109)
 - Dirección visual Cuaderno en la app: tokens claro y oscuro de `base.css` en `globals.css`, Fraunces e Inter con `next/font`, y menú lateral en escritorio y plegable en móvil en el layout de `(app)`, sin cambios de funcionalidad (#106)
 - Inquilinos y contratos de alquiler: alta, edición y archivado de inquilinos en `/inquilinos` (DNI/NIE con letra de control), pestaña Alquiler de la ficha de inmueble con alta y edición de contratos (rescisión, fianza, suministros repercutidos, solapes permitidos), y el archivado de un inmueble se rechaza con un contrato vigente o futuro (#101)
 - Sección "Problemas conocidos" en `docs/flujo/despliegue-komodo.md` (login y pull de GHCR, límite de PIDs de Core, `APP_VERSION`, backups y bind mounts de Periphery) y aclaración de token classic y dominio `ghcr.io` en los pasos 1 y 3 (#99)
