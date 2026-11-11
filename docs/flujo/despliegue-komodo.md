@@ -29,7 +29,6 @@ Datos del stack de dev:
   `0.1.0-dev.12`) sirve como `APP_VERSION`.
 - Los paquetes de GHCR son privados por defecto. Por eso hace falta el token
   del paso 1.
-- El NAS está montado en el host en `/mnt/nas_backups/portal_pisos` (paso 9).
 
 ## 1. Token de GHCR en Komodo
 
@@ -152,8 +151,9 @@ el webhook con un `[WARNING]`.
 1. En Komodo, stack `portal-pisos-dev` > Deploy. Si falla el pull, revisa el
    token (paso 1) y que `APP_VERSION` existe en GHCR. Los servicios `migrate` y
    `app` llevan `pull_policy: always`: cada despliegue descarga la imagen.
-2. Mira los logs: `migrate` termina con éxito, y `app`, `gateway` y `backup`
-   quedan arriba.
+2. Mira los logs: `migrate` termina con éxito, y `app` y `gateway` quedan
+   arriba. En dev no hay `backup`: pertenece al perfil `backup`, que dev no
+   activa.
 3. Comprueba los endpoints:
 
    ```bash
@@ -172,33 +172,6 @@ el webhook con un `[WARNING]`.
    despliegue la descarga. Si fijaste un tag para volver atrás, el stack
    no avanza hasta que vuelvas a poner `dev`.
 
-## 9. Backup en el NAS
-
-1. En el host, comprueba que el NAS está montado:
-
-   ```bash
-   findmnt /mnt/nas_backups/portal_pisos
-   ```
-
-   Debe mostrar un montaje `nfs`, `nfs4`, `cifs` o `smb3`. Con
-   `create_host_path: false`, si falta, el servicio `backup` no arranca.
-2. Lanza un backup manual desde el stack (o en el host, con el compose del
-   repo y las mismas variables):
-
-   ```bash
-   docker compose -f deploy/docker-compose.prod.yml run --rm backup once
-   ```
-
-3. Comprueba que hay un fichero:
-
-   ```bash
-   ls -l /mnt/nas_backups/portal_pisos/daily/
-   ```
-
-   Nombre esperado: `portal_pisos-AAAAMMDD-HHMMSS.dump`.
-4. Si el log dice `[ERROR] ... no es un punto de montaje`, el NAS no está
-   montado en el host. Móntalo y reinicia el servicio `backup`.
-
 ## Diferencias para prod
 
 Mismo compose y mismos pasos, con estos cambios (`deploy/env/prod.env.example`):
@@ -213,13 +186,41 @@ Mismo compose y mismos pasos, con estos cambios (`deploy/env/prod.env.example`):
 | `APP_PORT` | `3010` | otro puerto libre, por ejemplo `3000` |
 | Secreto de GitHub de la URL | `KOMODO_WEBHOOK_URL_DEV` | `KOMODO_WEBHOOK_URL_PROD` |
 | Workflow | `deploy-dev` | `deploy-prod` |
+| `COMPOSE_PROFILES` | sin definir (sin backups) | `backup` |
 | Host de NPM | `pisos.home.com` | dominio de prod, también en el Nginx del VPS (infra.md, "Cadena de red") |
+
+## Backup en el NAS (solo prod)
+
+Dev no hace backups ni monta el NAS. En prod, `COMPOSE_PROFILES=backup`
+activa el servicio `backup`. Tras el primer despliegue de prod:
+
+1. En el host, comprueba que el NAS está montado:
+
+   ```bash
+   findmnt /mnt/nas_backups/portal_pisos
+   ```
+
+   Debe mostrar un montaje `nfs`, `nfs4`, `cifs` o `smb3`. Con
+   `create_host_path: false`, si falta, el servicio `backup` no arranca.
+2. Lanza un backup manual desde el stack (o en el host, con el compose del
+   repo y las mismas variables):
+
+   ```bash
+   docker compose -f deploy/docker-compose.prod.yml --profile backup run --rm backup once
+   ```
+
+3. Comprueba que hay un fichero:
+
+   ```bash
+   ls -l /mnt/nas_backups/portal_pisos/daily/
+   ```
+
+   Nombre esperado: `portal_pisos-AAAAMMDD-HHMMSS.dump`.
+4. Si el log dice `[ERROR] ... no es un punto de montaje`, el NAS no está
+   montado en el host. Móntalo y reinicia el servicio `backup`.
 
 Además:
 
 - Usa un `BETTER_AUTH_SECRET` y un `POSTGRES_PASSWORD` distintos de los de dev.
 - `KOMODO_WEBHOOK_SECRET` puede ser el mismo en los dos webhooks.
-- Dev y prod escriben en `BACKUP_HOST_DIR` con los mismos nombres de fichero y
-  cuentan la retención juntos. Cuando existan los dos, da a cada uno su
-  carpeta (por ejemplo `/mnt/nas_backups/portal_pisos_dev`, creada antes).
 - El dominio de prod se decide en #28. Hasta entonces no se despliega prod.

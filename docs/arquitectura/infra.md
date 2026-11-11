@@ -114,7 +114,11 @@ postgres, migrate y backup). Komodo lo lee del repo, o se pega en el stack: en
 ese caso las rutas relativas (`../gateway`, `./backup`) no existen y hay que
 sustituirlas. Dar de alta el stack es del usuario.
 
-El servicio `backup` (`deploy/backup/backup.sh`, sobre `postgres:16-alpine`):
+El servicio `backup` (`deploy/backup/backup.sh`, sobre `postgres:16-alpine`)
+pertenece al perfil de compose `backup`. Prod lo activa con
+`COMPOSE_PROFILES=backup` (`deploy/env/prod.env.example`); dev no lo activa, así
+que no hay copias de preproducción ni se monta el NAS. Sin el perfil, el
+comando manual lleva `--profile backup`.
 
 - Hace `pg_dump` en formato custom cada día a `BACKUP_TIME` y comprueba el dump
   con `pg_restore --list`.
@@ -129,7 +133,7 @@ El servicio `backup` (`deploy/backup/backup.sh`, sobre `postgres:16-alpine`):
   escribe: un directorio del disco del host no pasa la comprobación. En el
   bucle diario, un fallo registra `[WARNING]` y reintenta al día siguiente;
   revisa los logs del contenedor.
-- Backup manual: `docker compose -f deploy/docker-compose.prod.yml run --rm backup once`.
+- Backup manual: `docker compose -f deploy/docker-compose.prod.yml --profile backup run --rm backup once`.
 
 ### Variables de los stacks
 
@@ -146,7 +150,8 @@ cada stack. Los valores no se versionan.
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Autenticación (obligatorias) |
 | `ADMIN_EMAILS`, `AUTH_RATE_LIMIT`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Como en `.env.example` |
 | `APP_PORT`, `GATEWAY_TRUSTED_PROXIES` | Puerto y proxies del gateway |
-| `BACKUP_HOST_DIR` | Carpeta del NAS en el host (por defecto `/mnt/nas_backups/portal_pisos`) |
+| `COMPOSE_PROFILES` | `backup` en prod para activar el servicio `backup`; sin definir en dev |
+| `BACKUP_HOST_DIR` | Solo prod. Carpeta del NAS en el host (por defecto `/mnt/nas_backups/portal_pisos`) |
 | `BACKUP_TIME` | Hora del backup diario, `HH:MM` (por defecto `03:00`) |
 | `BACKUP_KEEP_DAILY`, `BACKUP_KEEP_WEEKLY` | Copias a conservar (7 y 4) |
 | `BACKUP_MOUNT_FSTYPES` | Tipos de montaje aceptados (por defecto `nfs nfs4 cifs smb3`) |
