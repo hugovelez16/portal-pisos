@@ -30,6 +30,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - Prototipos HTML de movimientos con filtros, alta rápida, duplicado y exportación a CSV, cobro de alquiler con sus líneas y resumen por piso con comparativa, en móvil y escritorio y en tema claro y oscuro (#63)
 - CI de código: lint, typecheck, tests unitarios, e2e con Postgres de servicio y build Docker, con caché de npm y buildx (#12)
 - Reglas de reenvío y caducidad (24 h) del email de verificación (R-USR-48 a R-USR-53) en el nuevo `docs/dominio/acceso.md`, que recoge el registro y acceso de `usuario.md`, y estados de reenvío en los prototipos de verificación y login (#65)
+- Gateway nginx como única entrada del stack: publica solo `APP_PORT`, añade cabeceras de seguridad y rate limit en `/api/auth` por IP real, y los proxies de confianza se ajustan con `GATEWAY_TRUSTED_PROXIES` (#11)
 - Prototipos HTML de ajustes de cuenta (avisos, categorías propias, exportar y borrar con 30 días de gracia), panel de admin con usuarios y métricas, y estructura de las páginas legales, en móvil y escritorio y en tema claro y oscuro (#64)
 
 ### Cambiado

@@ -1,0 +1,44 @@
+# Gateway del stack (ADR-0008). La imagen nginx procesa este fichero con envsubst
+# al arrancar (solo sustituye las variables de entorno definidas; $remote_addr y
+# el resto de variables de nginx no se tocan).
+
+# Rate limit de /api/auth por IP real del cliente (tras real_ip).
+limit_req_zone $binary_remote_addr zone=auth:10m rate=30r/m;
+
+# WebSockets: respeta Upgrade y Connection de la peticion original.
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 8080;
+    server_name _;
+
+    server_tokens off;
+    client_max_body_size 10m;
+
+    # IP real del cliente: solo se confia en X-Forwarded-For si la conexion llega
+    # de un proxy de confianza (VPS por tunel, NPM, red Docker). La lista la
+    # genera 30-trusted-proxies.sh desde GATEWAY_TRUSTED_PROXIES.
+    include /etc/nginx/trusted-proxies.conf;
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
+    # Cabeceras de seguridad. HSTS solo tiene efecto sobre HTTPS (lo termina NPM).
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Content-Security-Policy "frame-ancestors 'none'" always;
+
+    location /api/auth {
+        limit_req zone=auth burst=10 nodelay;
+        limit_req_status 429;
+        include /etc/nginx/proxy-app.conf;
+    }
+
+    location / {
+        include /etc/nginx/proxy-app.conf;
+    }
+}
