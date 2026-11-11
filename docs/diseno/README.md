@@ -94,10 +94,18 @@ Se revisarán cuando F1 cierre el dominio.
   - [Alta y edición de contrato de alquiler](prototipos/alquiler-form.html):
     fechas y renta (R-ALQ-11, R-ALQ-12), suministros repercutidos (R-ALQ-19,
     R-ALQ-20) y prórroga (R-ALQ-30).
-- Movimientos: lista con filtros, alta rápida (móvil), duplicar y exportar a
-  CSV.
-- Cobro de alquiler con sus líneas.
-- Resumen por piso.
+- Pantallas de movimientos (#63), cada una con sus estados y los IDs de las
+  reglas en un comentario HTML:
+  - [Movimientos](prototipos/movimientos.html): lista con filtros, alta rápida
+    en móvil, alta y edición (R-MOV-05, R-MOV-07, R-MOV-09, R-MOV-12,
+    R-MOV-37), duplicar (R-MOV-26 a R-MOV-28), exportar a CSV (R-MOV-32),
+    borrar un gasto enlazado (R-MOV-34) y solo lectura (R-MOV-14).
+  - [Cobro de alquiler](prototipos/cobro-form.html): renta base y suministros
+    repercutidos (R-MOV-15 a R-MOV-17, R-MOV-35), total calculado (R-MOV-18)
+    y factura de origen con su diferencia (R-MOV-19, R-MOV-20, R-MOV-33).
+  - [Resumen por piso](prototipos/resumen.html): ingresos, gastos y neto por
+    mes o año (R-MOV-29, R-MOV-30) y comparativa entre pisos con archivados
+    (R-MOV-31).
 - Ajustes de cuenta: categorías propias, exportar datos y borrar cuenta.
 - Admin: usuarios y métricas.
 - Páginas legales.
