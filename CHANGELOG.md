@@ -28,6 +28,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - Prototipos HTML de panel, lista, alta y edición y ficha de inmueble, en móvil y escritorio y en tema claro y oscuro (#61)
 - Prototipos HTML de contratos de servicio con su histórico, agenda de contactos con vínculos, inquilinos y contratos de alquiler con rescisión y suministros repercutidos (#62)
 - Prototipos HTML de movimientos con filtros, alta rápida, duplicado y exportación a CSV, cobro de alquiler con sus líneas y resumen por piso con comparativa, en móvil y escritorio y en tema claro y oscuro (#63)
+- CI de código: lint, typecheck, tests unitarios, e2e con Postgres de servicio y build Docker, con caché de npm y buildx (#12)
 
 ### Cambiado
 
