@@ -65,7 +65,7 @@ Otras reglas del gateway:
 
 | Stack | Rama | Imagen | Despliegue |
 |---|---|---|---|
-| `portal-pisos-dev` | `develop` | `ghcr.io/hugovelez16/portal-pisos/app:X.Y.Z-dev.N` | Webhook HMAC desde `deploy-dev` |
+| `portal-pisos-dev` | `develop` | `ghcr.io/hugovelez16/portal-pisos/app:dev` (móvil) o `app:X.Y.Z-dev.N` (fija) | Webhook HMAC desde `deploy-dev` |
 | `portal-pisos-prod` | `main` | `ghcr.io/hugovelez16/portal-pisos/app:vX.Y.Z` y `latest` | Webhook HMAC desde `deploy-prod` |
 
 Guía paso a paso para dar de alta el stack de dev (y diferencias para prod):
@@ -80,8 +80,12 @@ permiso `read:packages`.
 
 | Workflow | Disparo | Versión | Imágenes | Tag git |
 |---|---|---|---|---|
-| `deploy-dev` | push a `develop` | `X.Y.Z-dev.<run_number>` | `app:X.Y.Z-dev.N` y `app-tools:X.Y.Z-dev.N` | `vX.Y.Z-dev.N` |
+| `deploy-dev` | push a `develop` | `X.Y.Z-dev.<run_number>` | `app` y `app-tools` con `X.Y.Z-dev.N` y `dev` | `vX.Y.Z-dev.N` |
 | `deploy-prod` | push a `main` | `X.Y.Z` | `app:vX.Y.Z` y `latest`, `app-tools:vX.Y.Z` y `latest` | `vX.Y.Z` |
+
+`dev` es una etiqueta móvil: `deploy-dev` la mueve a la imagen de cada merge y
+el stack de dev (`APP_VERSION=dev`, `pull_policy: always`) la descarga al
+desplegar. Prod no la usa: versión fija `vX.Y.Z`, para poder volver atrás.
 
 `X.Y.Z` sale de `package.json` (ADR-0007) y los workflows no lo modifican. Las
 imágenes viven bajo `ghcr.io/hugovelez16/portal-pisos/`. Cada workflow, tras
@@ -110,7 +114,11 @@ postgres, migrate y backup). Komodo lo lee del repo, o se pega en el stack: en
 ese caso las rutas relativas (`../gateway`, `./backup`) no existen y hay que
 sustituirlas. Dar de alta el stack es del usuario.
 
-El servicio `backup` (`deploy/backup/backup.sh`, sobre `postgres:16-alpine`):
+El servicio `backup` (`deploy/backup/backup.sh`, sobre `postgres:16-alpine`)
+pertenece al perfil de compose `backup`. Prod lo activa con
+`COMPOSE_PROFILES=backup` (`deploy/env/prod.env.example`); dev no lo activa, así
+que no hay copias de preproducción ni se monta el NAS. Sin el perfil, el
+comando manual lleva `--profile backup`.
 
 - Hace `pg_dump` en formato custom cada día a `BACKUP_TIME` y comprueba el dump
   con `pg_restore --list`.
@@ -125,7 +133,7 @@ El servicio `backup` (`deploy/backup/backup.sh`, sobre `postgres:16-alpine`):
   escribe: un directorio del disco del host no pasa la comprobación. En el
   bucle diario, un fallo registra `[WARNING]` y reintenta al día siguiente;
   revisa los logs del contenedor.
-- Backup manual: `docker compose -f deploy/docker-compose.prod.yml run --rm backup once`.
+- Backup manual: `docker compose -f deploy/docker-compose.prod.yml --profile backup run --rm backup once`.
 
 ### Variables de los stacks
 
@@ -142,7 +150,8 @@ cada stack. Los valores no se versionan.
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Autenticación (obligatorias) |
 | `ADMIN_EMAILS`, `AUTH_RATE_LIMIT`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Como en `.env.example` |
 | `APP_PORT`, `GATEWAY_TRUSTED_PROXIES` | Puerto y proxies del gateway |
-| `BACKUP_HOST_DIR` | Carpeta del NAS en el host (por defecto `/mnt/nas_backups/portal_pisos`) |
+| `COMPOSE_PROFILES` | `backup` en prod para activar el servicio `backup`; sin definir en dev |
+| `BACKUP_HOST_DIR` | Solo prod. Carpeta del NAS en el host (por defecto `/mnt/nas_backups/portal_pisos`) |
 | `BACKUP_TIME` | Hora del backup diario, `HH:MM` (por defecto `03:00`) |
 | `BACKUP_KEEP_DAILY`, `BACKUP_KEEP_WEEKLY` | Copias a conservar (7 y 4) |
 | `BACKUP_MOUNT_FSTYPES` | Tipos de montaje aceptados (por defecto `nfs nfs4 cifs smb3`) |

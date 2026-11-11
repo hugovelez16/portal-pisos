@@ -1,5 +1,7 @@
 # Stack de produccion (portal-pisos-prod en Komodo). Ver docs/arquitectura/infra.md.
 # Las rutas relativas (../gateway, ./backup) salen del repo: Komodo lo clona en el host.
+# El servicio backup esta en el perfil "backup": solo arranca con COMPOSE_PROFILES=backup
+# (prod). Dev no lo activa: sin backups ni montaje del NAS.
 name: ${COMPOSE_PROJECT_NAME:-portal-pisos-prod}
 
 services:
@@ -20,6 +22,7 @@ services:
 
   migrate:
     image: ghcr.io/hugovelez16/portal-pisos/app-tools:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
     restart: "no"
     depends_on:
       postgres:
@@ -31,6 +34,7 @@ services:
 
   app:
     image: ghcr.io/hugovelez16/portal-pisos/app:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
     restart: unless-stopped
     depends_on:
       migrate:
@@ -60,6 +64,7 @@ services:
 
   backup:
     image: postgres:16-alpine
+    profiles: [backup]
     restart: unless-stopped
     depends_on:
       postgres:
