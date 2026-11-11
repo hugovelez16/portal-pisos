@@ -2,12 +2,31 @@
 
 Se rellena en F2 (ADR-0010).
 
-## Figma
+## Prototipos HTML
+
+Desde 2026-11-10 el diseño se hace con prototipos HTML estáticos en
+`docs/diseno/prototipos/` (ADR-0010). Sin `package.json` ni dependencias:
+Tailwind 4 por CDN con versión fijada.
+
+- Abrir: `xdg-open docs/diseno/prototipos/index.html` o abrir el fichero en el
+  navegador. Hace falta red para el CDN de Tailwind y la fuente Inter.
+- `base.css`: tokens como variables CSS, claro en `:root` y oscuro con la clase
+  `dark` en `<html>`.
+- `tema.js`: botón `#tema-toggle` para cambiar de tema. Guarda la elección y,
+  sin ella, sigue a `prefers-color-scheme`.
+- `index.html`: lista de prototipos.
+- `componentes.html`: los componentes base de la tabla "Componentes".
+- Cada pantalla nueva es un `.html` que copia la cabecera de
+  `componentes.html` (enlaces a `base.css`, `tema.js`, Tailwind y el bloque
+  `@theme`), usa solo tokens (`bg-primary`, `text-muted-foreground`...) y se
+  añade como una línea en `index.html` y en "Pantallas previstas".
+- Cada pantalla clave se revisa en móvil (320 a 400 px) y en escritorio.
+
+## Figma (referencia histórica)
 
 - Fichero: [portal-pisos](https://www.figma.com/design/jBq8OQKyCNfcVFNiKiD7AG).
-- Página `Componentes`: componentes base alineados con shadcn/ui.
-- Tema: claro y oscuro, con los mismos tokens (ver "Tokens").
-- Cada pantalla clave tiene una vista móvil y una de escritorio.
+  No se amplía: el cupo del MCP en plan Starter se agotó.
+- Contiene los tokens, los componentes base y las pantallas de acceso (#60).
 
 ## Pantallas previstas
 
@@ -38,9 +57,10 @@ Se revisarán cuando F1 cierre el dominio.
 
 ## Tokens
 
-Viven como variables de Figma y se trasladan a variables CSS de Tailwind 4 y
-shadcn en F3. Cada variable lleva su sintaxis de código WEB, que es el nombre
-de la variable CSS.
+La fuente de verdad es `docs/diseno/prototipos/base.css`. Estas tablas
+describen los mismos valores, que nacieron como variables de Figma, y se
+trasladan a variables CSS de Tailwind 4 y shadcn en F3. La columna CSS es el
+nombre de la variable.
 
 ### Modo claro y oscuro
 
@@ -130,8 +150,8 @@ Escala de Tailwind, con `--spacing` de 4 px.
 
 ## Componentes
 
-Están en la página `Componentes`, enlazados a las variables de `Light` y
-`Base`.
+Están en `docs/diseno/prototipos/componentes.html`, hechos solo con tokens.
+La primera columna conserva el nombre de Figma.
 
 | Componente Figma | Variantes o propiedades | shadcn/ui |
 |---|---|---|
