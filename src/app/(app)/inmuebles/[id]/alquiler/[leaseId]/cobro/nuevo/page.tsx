@@ -1,0 +1,88 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { duplicateLines, validateLeaseProperty, type CollectionLine } from "@/domain/rent-collection";
+import { canModifyTransactions, centsToInput, formatCents } from "@/domain/transaction";
+import { listLeases } from "@/features/leases/queries";
+import { getProperty } from "@/features/properties/queries";
+import { createCollectionAction } from "@/features/rent-collections/actions";
+import { CollectionForm, type CollectionFormValues } from "@/features/rent-collections/components/collection-form";
+import { findCollection, listSourceExpenses } from "@/features/rent-collections/queries";
+import { todayInSpain } from "@/features/transactions/options";
+import type { ServiceType } from "@/domain/lease";
+
+export const dynamic = "force-dynamic";
+
+export default async function NewCollectionPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string; leaseId: string }>;
+  searchParams: Promise<{ duplicar?: string }>;
+}) {
+  const { id, leaseId } = await params;
+  const { duplicar } = await searchParams;
+  const p = await getProperty(id);
+  const back = `/inmuebles/${id}?pestana=alquiler`;
+  // R-MOV-14: un inmueble archivado no admite cobros nuevos.
+  if (!canModifyTransactions(p)) redirect(back);
+  // R-MOV-10, R-MOV-03: contrato propio y del mismo inmueble; si no, 404.
+  const lease = (await listLeases(id)).find((row) => row.id === leaseId);
+  if (!lease || validateLeaseProperty(lease, p.id) !== null) notFound();
+
+  let initial: CollectionFormValues = {
+    date: todayInSpain(),
+    // R-ALQ-12: la renta base se propone con la del contrato.
+    baseAmount: centsToInput(lease.baseRentCents),
+    receiptUrl: "",
+    notes: "",
+    lines: [],
+  };
+  // R-MOV-26, R-MOV-28: duplicar copia las lineas sin factura de origen.
+  const source = duplicar ? await findCollection(duplicar) : null;
+  if (source && source.transaction.leaseId === leaseId) {
+    const copied = duplicateLines(
+      source.lines.map((line): CollectionLine => ({
+        lineType: line.lineType as CollectionLine["lineType"],
+        amountCents: line.amountCents,
+        serviceType: (line.serviceType as ServiceType | null) ?? null,
+        sourceExpenseId: line.sourceExpenseId,
+      })),
+    );
+    const base = copied.find((line) => line.lineType === "baseRent");
+    initial = {
+      date: source.transaction.date,
+      baseAmount: centsToInput(base?.amountCents ?? lease.baseRentCents),
+      receiptUrl: source.transaction.receiptUrl ?? "",
+      notes: source.transaction.notes ?? "",
+      lines: copied
+        .filter((line) => line.lineType === "passThrough")
+        .map((line) => ({ serviceType: line.serviceType ?? "", sourceExpenseId: "", amount: centsToInput(line.amountCents) })),
+    };
+  }
+  const expenses = await listSourceExpenses(id);
+
+  return (
+    <main className="flex flex-col gap-4">
+      <Link href={back} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> {p.alias}
+      </Link>
+      <div>
+        <h1 className="font-display text-3xl font-semibold">{source ? "Duplicar cobro" : "Nuevo cobro"}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Contrato de {lease.tenantName}. Categoría: Alquiler. Lo que paga el inquilino: la renta base y los suministros que le repercutes.
+        </p>
+      </div>
+      <CollectionForm
+        action={createCollectionAction.bind(null, id, leaseId)}
+        initial={initial}
+        serviceTypes={lease.passThroughServiceTypes}
+        expenses={expenses}
+        baseRentHint={`Del contrato: ${formatCents(lease.baseRentCents)} al mes. Siempre hay una y solo una.`}
+        submitLabel="Guardar cobro"
+        cancelHref={back}
+        contractHref={`/inmuebles/${id}/alquiler/${leaseId}/editar`}
+      />
+    </main>
+  );
+}

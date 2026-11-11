@@ -5,14 +5,14 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { deleteTransactionAction, type TransactionFormState } from "../actions";
 
-export function DeleteTransactionButton({ id }: { id: string }) {
+export function DeleteTransactionButton({ id, warning = null }: { id: string; warning?: string | null }) {
   const [state, remove, pending] = useActionState<TransactionFormState>(deleteTransactionAction.bind(null, id), null);
   return (
     <div className="grid gap-2">
       <form
         action={remove}
         onSubmit={(event) => {
-          if (!window.confirm("¿Borrar este movimiento? No se puede deshacer.")) event.preventDefault();
+          if (!window.confirm(`¿Borrar este movimiento? No se puede deshacer.${warning ? `\n\n${warning}` : ""}`)) event.preventDefault();
         }}
       >
         <Button type="submit" variant="outline" size="sm" disabled={pending}>
