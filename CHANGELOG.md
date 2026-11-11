@@ -28,6 +28,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - Prototipos HTML de panel, lista, alta y edición y ficha de inmueble, en móvil y escritorio y en tema claro y oscuro (#61)
 - Prototipos HTML de contratos de servicio con su histórico, agenda de contactos con vínculos, inquilinos y contratos de alquiler con rescisión y suministros repercutidos (#62)
 - CI de código: lint, typecheck, tests unitarios, e2e con Postgres de servicio y build Docker, con caché de npm y buildx (#12)
+- Reglas de reenvío y caducidad (24 h) del email de verificación (R-USR-48 a R-USR-53) en el nuevo `docs/dominio/acceso.md`, que recoge el registro y acceso de `usuario.md`, y estados de reenvío en los prototipos de verificación y login (#65)
 
 ### Cambiado
 
