@@ -76,9 +76,24 @@ Se revisarán cuando F1 cierre el dominio.
     servicios, contactos, alquiler y movimientos (estas cuatro en esquema);
     archivar (R-INM-24), solo lectura (R-INM-23) y borrar (R-INM-14 a
     R-INM-16).
-- Alta y edición de contrato de servicio, con su histórico.
-- Agenda de contactos.
-- Inquilinos y contratos de alquiler.
+- Pantallas de contratos, contactos e inquilinos (#62), cada una con sus
+  estados y los IDs de las reglas en un comentario HTML:
+  - [Servicios del inmueble](prototipos/servicios.html): vigentes e histórico
+    (R-SRV-16, R-SRV-19), varios del mismo tipo (R-SRV-28), dar de baja y
+    cambio de compañía (R-SRV-17, R-SRV-18) y borrar (R-SRV-32, R-SRV-33).
+  - [Alta y edición de contrato de servicio](prototipos/servicio-form.html):
+    titular (R-SRV-25, R-SRV-26), importe (R-SRV-11), fechas (R-SRV-15) y
+    corrección frente a cambio real (R-SRV-30, R-SRV-18).
+  - [Agenda de contactos](prototipos/contactos.html): teléfono o email
+    (R-CON-21, R-CON-22), roles propios (R-CON-26, R-CON-27), vínculos con
+    inmuebles (R-CON-12 a R-CON-17) y borrar (R-CON-18).
+  - [Inquilinos](prototipos/inquilinos.html): documento (R-ALQ-24, R-ALQ-25),
+    archivar y borrar (R-ALQ-28, R-ALQ-29).
+  - [Alquiler del inmueble](prototipos/alquiler.html): vigente, próximo y
+    terminados (R-ALQ-13, R-ALQ-14), rescindir (R-ALQ-31) y borrar (R-ALQ-35).
+  - [Alta y edición de contrato de alquiler](prototipos/alquiler-form.html):
+    fechas y renta (R-ALQ-11, R-ALQ-12), suministros repercutidos (R-ALQ-19,
+    R-ALQ-20) y prórroga (R-ALQ-30).
 - Movimientos: lista con filtros, alta rápida (móvil), duplicar y exportar a
   CSV.
 - Cobro de alquiler con sus líneas.
