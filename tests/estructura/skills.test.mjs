@@ -15,6 +15,8 @@ const CON_INVOCACION_DESACTIVADA = [
   'smart-pr',
   'daily-sync',
   'release',
+  'workspace-dev',
+  'workspace-clean',
 ];
 const ESPERADAS = ['issue-create', ...CON_INVOCACION_DESACTIVADA].sort();
 
