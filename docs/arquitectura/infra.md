@@ -101,7 +101,61 @@ el workflow no falla: el alta de los stacks en Komodo es del usuario.
 
 ## Backups (solo prod)
 
-- Un contenedor hace `pg_dump` cada día.
-- Retención: 7 copias diarias y 4 semanales.
-- Destino: carpeta del NAS montada por NFS en el host.
-- La restauración se documenta y se prueba antes de la release v1.
+El compose de prod vive en `deploy/docker-compose.prod.yml` (gateway, app,
+postgres, migrate y backup). Komodo lo lee del repo, o se pega en el stack: en
+ese caso las rutas relativas (`../gateway`, `./backup`) no existen y hay que
+sustituirlas. Dar de alta el stack es del usuario.
+
+El servicio `backup` (`deploy/backup/backup.sh`, sobre `postgres:16-alpine`):
+
+- Hace `pg_dump` en formato custom cada día a `BACKUP_TIME` y comprueba el dump
+  con `pg_restore --list`.
+- Guarda en `daily/` y, los domingos, copia a `weekly/`. Nombre:
+  `portal_pisos-AAAAMMDD-HHMMSS.dump`.
+- Retención: 7 diarias y 4 semanales.
+- Destino: `/mnt/nas_backups/portal_pisos` en el host (NAS por NFS), como bind
+  mount en `/backups`. Con `create_host_path: false` el motor no crea la carpeta
+  si falta.
+- Si el destino no es un montaje de red (`nfs`, `nfs4`, `cifs` o `smb3` en
+  `/proc/self/mountinfo`) o no se puede escribir, sale con `[ERROR]` y no
+  escribe: un directorio del disco del host no pasa la comprobación. En el
+  bucle diario, un fallo registra `[WARNING]` y reintenta al día siguiente;
+  revisa los logs del contenedor.
+- Backup manual: `docker compose -f deploy/docker-compose.prod.yml run --rm backup once`.
+
+### Variables del stack de prod
+
+Los valores no se versionan.
+
+| Variable | Uso |
+|---|---|
+| `APP_VERSION` | Versión de las imágenes `app` y `app-tools` (obligatoria) |
+| `POSTGRES_PASSWORD` | Contraseña de Postgres (obligatoria) |
+| `POSTGRES_USER`, `POSTGRES_DB` | Usuario y base (por defecto `app`) |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Autenticación (obligatorias) |
+| `ADMIN_EMAILS`, `AUTH_RATE_LIMIT`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Como en `.env.example` |
+| `APP_PORT`, `GATEWAY_TRUSTED_PROXIES` | Puerto y proxies del gateway |
+| `BACKUP_HOST_DIR` | Carpeta del NAS en el host (por defecto `/mnt/nas_backups/portal_pisos`) |
+| `BACKUP_TIME` | Hora del backup diario, `HH:MM` (por defecto `03:00`) |
+| `BACKUP_KEEP_DAILY`, `BACKUP_KEEP_WEEKLY` | Copias a conservar (7 y 4) |
+| `BACKUP_MOUNT_FSTYPES` | Tipos de montaje aceptados (por defecto `nfs nfs4 cifs smb3`) |
+
+### Restauración
+
+1. Elige el dump en `/mnt/nas_backups/portal_pisos/daily` o `weekly`.
+2. Para la app: `docker compose -f deploy/docker-compose.prod.yml stop app gateway`.
+3. Restaura sobre una base vacía (créala de nuevo si hace falta):
+
+   ```bash
+   docker compose -f deploy/docker-compose.prod.yml exec -T postgres \
+     pg_restore -U app -d app --no-owner --clean --if-exists \
+     < /mnt/nas_backups/portal_pisos/daily/<fichero>.dump
+   ```
+
+4. Comprueba los datos (por ejemplo, `select count(*)` de una tabla) y arranca:
+   `docker compose -f deploy/docker-compose.prod.yml up -d`.
+
+Probado en local (2026-11-11) con Postgres 16: dump con `backup.sh once` de una
+tabla de 250 filas, `pg_restore` en un Postgres limpio y recuento de 250 filas
+en ambos. Con un destino que no es montaje de red el script sale con `[ERROR]`
+y no escribe.
