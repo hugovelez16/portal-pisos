@@ -106,9 +106,19 @@ Se revisarán cuando F1 cierre el dominio.
   - [Resumen por piso](prototipos/resumen.html): ingresos, gastos y neto por
     mes o año (R-MOV-29, R-MOV-30) y comparativa entre pisos con archivados
     (R-MOV-31).
-- Ajustes de cuenta: categorías propias, exportar datos y borrar cuenta.
-- Admin: usuarios y métricas.
-- Páginas legales.
+- Pantallas de ajustes, admin y legales (#64), cada una con sus estados y los
+  IDs de las reglas en un comentario HTML:
+  - [Ajustes de cuenta](prototipos/ajustes.html): nombre, antelación de
+    avisos (R-USR-46, R-USR-47), categorías propias (R-MOV-22 a R-MOV-24,
+    R-MOV-36, R-MOV-39 a R-MOV-41), exportar en ZIP (R-USR-29, R-USR-30,
+    R-USR-45) y borrar la cuenta con 30 días de gracia (R-USR-40, R-USR-41).
+  - [Admin](prototipos/admin.html): usuarios con solo metadatos (R-USR-17),
+    bloquear con motivo y desbloquear (R-USR-20 a R-USR-23, R-USR-39), cerrar
+    sesiones, eliminar al momento (R-USR-43), nunca a un admin (R-USR-36),
+    métricas (R-USR-18) y acceso denegado (R-USR-16).
+  - [Páginas legales](prototipos/legal.html): estructura de aviso legal,
+    privacidad y cookies técnicas; los textos son de la #16 y el responsable
+    depende de P-RGPD-1.
 
 ## Tokens
 
