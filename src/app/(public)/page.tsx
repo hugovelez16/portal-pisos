@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
+import { LegalLinks } from "@/features/legal/components/legal-links";
 
 export default function HomePage() {
   return (
@@ -16,6 +17,7 @@ export default function HomePage() {
       <Link href="/login" className={buttonVariants({ size: "lg", variant: "outline" })}>
         Iniciar sesión
       </Link>
+      <LegalLinks />
     </main>
   );
 }
