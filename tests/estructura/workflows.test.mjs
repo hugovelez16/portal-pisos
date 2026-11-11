@@ -1,0 +1,74 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+
+const raiz = fileURLToPath(new URL('../../', import.meta.url));
+const leer = (ruta) => readFileSync(join(raiz, ruta), 'utf8');
+
+// Cuerpo de un job de primer nivel (hasta el siguiente job o el final).
+function job(wf, nombre) {
+  const [, resto = ''] = wf.split(new RegExp(`^ {2}${nombre}:\\s*$`, 'm'));
+  return resto.split(/^ {2}[\w-]+:\s*$/m)[0];
+}
+
+for (const entorno of ['dev', 'prod']) {
+  const wf = leer(`.github/workflows/deploy-${entorno}.yml`);
+
+  test(`deploy-${entorno}: version, build en matriz, tag y deploy final`, () => {
+    for (const n of ['version', 'build', 'tag', 'deploy']) {
+      assert.ok(job(wf, n), `falta el job ${n}`);
+    }
+    assert.match(job(wf, 'build'), /needs: version/);
+    assert.match(job(wf, 'build'), /matrix:/);
+    assert.match(job(wf, 'deploy'), /needs: \[version, build, tag\]/);
+  });
+
+  test(`deploy-${entorno}: la caché de buildx tiene scope por imagen`, () => {
+    const b = job(wf, 'build');
+    assert.match(b, /cache-from: type=gha,scope=\$\{\{ matrix\.imagen \}\}/);
+    assert.match(b, /cache-to: type=gha,scope=\$\{\{ matrix\.imagen \}\},mode=max/);
+  });
+
+  test(`deploy-${entorno}: deploy no construye y verifica la version servida`, () => {
+    const d = job(wf, 'deploy');
+    assert.doesNotMatch(d, /build-push-action/);
+    assert.match(d, /\/api\/health/);
+    assert.match(d, /\[ERROR\]/);
+    assert.match(d, /exit 1/);
+  });
+
+  test(`deploy-${entorno}: el tag git es idempotente y vive fuera de deploy`, () => {
+    assert.match(job(wf, 'tag'), /git ls-remote --exit-code --tags/);
+    assert.doesNotMatch(job(wf, 'deploy'), /git tag/);
+  });
+
+  test(`deploy-${entorno}: acciones fijadas por SHA`, () => {
+    for (const l of wf.split('\n').filter((x) => /^\s+(- )?uses:/.test(x))) {
+      assert.match(l, /@[0-9a-f]{40}\b/, l);
+    }
+  });
+}
+
+test('ci: calidad junta lint, typecheck y unit; concurrency cancela', () => {
+  const ci = leer('.github/workflows/ci.yml');
+  const c = job(ci, 'calidad');
+  for (const cmd of ['npm run lint', 'npm run typecheck', 'npm test']) {
+    assert.ok(c.includes(cmd), `falta ${cmd}`);
+  }
+  assert.match(ci, /cancel-in-progress: true/);
+});
+
+test('ci: e2e cachea Next y Chromium de Playwright', () => {
+  const e = job(leer('.github/workflows/ci.yml'), 'e2e');
+  assert.match(e, /path: \.next\/cache/);
+  assert.match(e, /path: ~\/\.cache\/ms-playwright/);
+});
+
+test('ci: acciones fijadas por SHA', () => {
+  const ci = leer('.github/workflows/ci.yml');
+  for (const l of ci.split('\n').filter((x) => /^\s+(- )?uses:/.test(x))) {
+    assert.match(l, /@[0-9a-f]{40}\b/, l);
+  }
+});
