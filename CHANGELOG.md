@@ -27,6 +27,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 - Base de código importada de `microapp-template`: Next.js, Drizzle, Better Auth con registro abierto, Google, verificación de email, contraseña de 10 caracteres y roles `user`/`admin` por `ADMIN_EMAILS`, módulo único de autorización, shadcn/ui con tema claro y oscuro, y tests unitarios y e2e (#10)
 - Prototipos HTML de panel, lista, alta y edición y ficha de inmueble, en móvil y escritorio y en tema claro y oscuro (#61)
 - Prototipos HTML de contratos de servicio con su histórico, agenda de contactos con vínculos, inquilinos y contratos de alquiler con rescisión y suministros repercutidos (#62)
+- CI de código: lint, typecheck, tests unitarios, e2e con Postgres de servicio y build Docker, con caché de npm y buildx (#12)
 
 ### Cambiado
 
