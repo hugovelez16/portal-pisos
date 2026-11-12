@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Siembra la cuenta de demo en la base local (issue #120). Se niega a ejecutarse en produccion o
+# contra un host que no sea local. Requiere ./bin/dev y ./bin/migrate.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+docker compose -f docker-compose.dev.yml exec app npm run db:seed-demo
