@@ -55,6 +55,8 @@ No leas todo `docs/`. Lee la issue, este fichero y lo que la issue cite en
 | E2E (necesita Postgres, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` y `npx playwright install chromium`) | `npm run test:e2e` |
 | Dev con Docker | `./bin/dev` y, en una base nueva, `./bin/migrate` |
 | Migración tras cambiar `src/server/db/schema.ts` | `npm run db:generate` |
+| Cuenta de demo (solo local; se niega en producción) | `DEMO_PASSWORD=<clave> ./bin/seed-demo` |
+| Regenerar `public/landing/*.webp` (app en marcha con la demo; `CAPTURAS_URL` si no es `:3000`) | `DEMO_PASSWORD=<clave> npm run capturas` |
 
 ## Reglas
 
