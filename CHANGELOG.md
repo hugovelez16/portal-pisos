@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Logo de Google: el botón "Continuar con Google" de `/login` y `/registro` muestra el logo "G" oficial a cuatro colores, como SVG en línea (`src/components/icons/google.tsx`, `aria-hidden`; el texto del botón es el nombre accesible) y sin cambios en la CSP (#153)
 - Recuperación de contraseña: "He olvidado mi contraseña" en `/login` lleva a `/recuperar`, que pide el email y responde lo mismo exista o no la cuenta (límite de 1 por minuto y 5 por hora por email, estado en memoria como el reenvío de verificación); el enlace del email abre `/recuperar/nueva`, que pide la contraseña nueva (mínimo 10 caracteres, repetida), caduca a 1 hora, sirve una vez y, si no sirve, muestra el motivo y pide otro; al guardar se cierran todas las sesiones y se vuelve al login con un aviso; una cuenta creada solo con Google puede fijar así una contraseña y entrar de las dos formas; reglas `R-USR-54` a `R-USR-59` en `docs/dominio/acceso.md` (#154)
 
 ### Corregido
