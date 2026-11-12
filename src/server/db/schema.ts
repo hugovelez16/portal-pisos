@@ -144,6 +144,10 @@ export const transaction = pgTable(
       .references(() => category.id, { onDelete: "no action" }),
     // R-MOV-15: un cobro de alquiler es un ingreso con `lease_id`. R-ALQ-35: el contrato con cobros no se borra.
     leaseId: uuid("lease_id").references((): AnyPgColumn => lease.id, { onDelete: "no action" }),
+    // R-MOV-09: como mucho un contrato enlazado. R-SRV-32: el contrato con movimientos no se borra.
+    serviceContractId: uuid("service_contract_id").references((): AnyPgColumn => serviceContract.id, {
+      onDelete: "no action",
+    }),
     receiptUrl: text("receipt_url"),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -158,6 +162,9 @@ export const transaction = pgTable(
     index("transaction_lease_id_idx").on(table.leaseId),
     // R-MOV-15: solo un ingreso puede ser un cobro.
     check("transaction_lease_income_check", sql`${table.leaseId} is null or ${table.kind} = 'income'`),
+    index("transaction_service_contract_id_idx").on(table.serviceContractId),
+    // R-MOV-09: serviceContractId y leaseId nunca a la vez.
+    check("transaction_one_contract_check", sql`${table.serviceContractId} is null or ${table.leaseId} is null`),
   ],
 );
 
@@ -229,6 +236,65 @@ export const lease = pgTable(
     ),
     check("lease_base_rent_check", sql`${table.baseRentCents} > 0`),
     check("lease_deposit_check", sql`${table.depositCents} is null or ${table.depositCents} > 0`),
+  ],
+);
+
+/** Contrato de servicio (R-SRV-01 a R-SRV-33, docs/dominio/contrato-servicio.md). Borrar la cuenta o el inmueble los borra. */
+export const serviceContract = pgTable(
+  "service_contract",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // R-SRV-01, R-SRV-02, R-SRV-03: un solo dueño, el de la sesion; no cambia.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // R-SRV-06, R-SRV-29: inmueble propio, fijo al crear.
+    propertyId: uuid("property_id")
+      .notNull()
+      .references(() => property.id, { onDelete: "cascade" }),
+    serviceType: text("service_type").notNull(),
+    provider: text("provider").notNull(),
+    contractNumber: text("contract_number"),
+    holder: text("holder").notNull(),
+    // R-SRV-25: el inquilino con contratos de servicio no se borra.
+    tenantId: uuid("tenant_id").references(() => tenant.id, { onDelete: "no action" }),
+    holderName: text("holder_name"),
+    // R-SRV-24, R-CON-18: borrar el contacto deja el contrato sin `contact_id`.
+    contactId: uuid("contact_id").references(() => contact.id, { onDelete: "set null" }),
+    // R-SRV-11: centimos, mayor que 0.
+    referenceAmountCents: bigint("reference_amount_cents", { mode: "number" }),
+    periodicity: text("periodicity"),
+    startDate: date("start_date", { mode: "string" }),
+    endDate: date("end_date", { mode: "string" }),
+    renewalDate: date("renewal_date", { mode: "string" }),
+    documentUrl: text("document_url"),
+    notes: text("notes"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("service_contract_owner_id_idx").on(table.ownerId),
+    index("service_contract_property_id_idx").on(table.propertyId),
+    index("service_contract_tenant_id_idx").on(table.tenantId),
+    index("service_contract_contact_id_idx").on(table.contactId),
+    check(
+      "service_contract_type_check",
+      sql`${table.serviceType} in ('water', 'electricity', 'gas', 'tv', 'internet', 'insurance', 'community', 'other')`,
+    ),
+    check("service_contract_holder_check", sql`${table.holder} in ('owner', 'tenant', 'other')`),
+    // R-SRV-25, R-SRV-26
+    check("service_contract_tenant_check", sql`(${table.holder} = 'tenant') = (${table.tenantId} is not null)`),
+    check("service_contract_holder_name_check", sql`(${table.holder} = 'other') = (${table.holderName} is not null)`),
+    check("service_contract_amount_check", sql`${table.referenceAmountCents} is null or ${table.referenceAmountCents} > 0`),
+    check(
+      "service_contract_periodicity_check",
+      sql`${table.periodicity} is null or ${table.periodicity} in ('monthly', 'bimonthly', 'quarterly', 'semiannual', 'annual')`,
+    ),
+    // R-SRV-15
+    check(
+      "service_contract_dates_check",
+      sql`${table.startDate} is null or ${table.endDate} is null or ${table.endDate} >= ${table.startDate}`,
+    ),
   ],
 );
 
