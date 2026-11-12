@@ -24,10 +24,11 @@ test('nginx.conf tiene las cabeceras de seguridad, el rate limit y real_ip', () 
     'X-Content-Type-Options',
     'Referrer-Policy',
     'X-Frame-Options',
-    "frame-ancestors 'none'",
   ]) {
     assert.ok(conf.includes(cabecera), `falta ${cabecera}`);
   }
+  // Una sola CSP efectiva: la envia la app con nonce (src/proxy.ts), no el gateway.
+  assert.doesNotMatch(conf, /add_header\s+Content-Security-Policy/i);
   assert.match(conf, /location \/api\/auth\b/);
   assert.match(conf, /limit_req_status 429/);
   assert.match(conf, /real_ip_header X-Forwarded-For/);
