@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_EMAIL, PASSWORD, createVerifiedUser, goToNav } from "./helpers";
+import { ADMIN_EMAIL, PASSWORD, chooseOption, createVerifiedUser, goToNav } from "./helpers";
 
 async function login(page: Page, email: string) {
   await page.goto("/login", { waitUntil: "networkidle" });
@@ -27,7 +27,7 @@ test("un usuario envía un fallo y una mejora y el admin los ve y los marca como
   await expect(page).toHaveURL(/\/movimientos$/);
   await goToNav(page, "Enviar comentario");
   await expect(page).toHaveURL(/\/comentarios\?desde=%2Fmovimientos$/);
-  await expect(page.getByLabel("Sección donde ocurrió")).toHaveValue("transactions");
+  await expect(page.getByLabel("Sección donde ocurrió")).toContainText("Movimientos");
 
   // R-COM-03: un texto corto se rechaza.
   await page.getByLabel("Qué ha pasado").fill("corto");
@@ -66,12 +66,12 @@ test("un usuario envía un fallo y una mejora y el admin los ve y los marca como
   await expect(idea).not.toContainText("Sección:");
 
   // R-COM-08: filtro por tipo y sección.
-  await adminPage.getByLabel("Tipo").selectOption("improvement");
+  await chooseOption(adminPage.getByLabel("Tipo"), "Mejora");
   await adminPage.getByRole("button", { name: "Filtrar" }).click();
   await expect(adminPage.getByText(ideaText)).toBeVisible();
   await expect(adminPage.getByText(bugText)).toHaveCount(0);
-  await adminPage.getByLabel("Tipo").selectOption("bug");
-  await adminPage.getByLabel("Sección", { exact: true }).selectOption("transactions");
+  await chooseOption(adminPage.getByLabel("Tipo"), "Fallo");
+  await chooseOption(adminPage.getByLabel("Sección", { exact: true }), "Movimientos");
   await adminPage.getByRole("button", { name: "Filtrar" }).click();
   await expect(adminPage.getByText(bugText)).toBeVisible();
   await expect(adminPage.getByText(ideaText)).toHaveCount(0);

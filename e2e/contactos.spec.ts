@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, createPropertyFor, createVerifiedUser, goToNav } from "./helpers";
+import { PASSWORD, chooseOption, createPropertyFor, createVerifiedUser, goToNav, optionTexts } from "./helpers";
 
 async function login(page: Page, email: string) {
   await page.goto("/login", { waitUntil: "networkidle" });
@@ -20,7 +20,7 @@ async function createContact(page: Page, name: string, phone: string, role?: str
   await page.goto("/contactos/nuevo");
   await page.getByLabel("Nombre", { exact: true }).fill(name);
   await page.getByLabel("Teléfono").fill(phone);
-  if (role) await page.getByLabel("Rol u oficio").selectOption({ label: role });
+  if (role) await chooseOption(page.getByLabel("Rol u oficio"), role);
   await page.getByRole("button", { name: "Guardar contacto" }).click();
   await expect(page).toHaveURL(/\/contactos$/);
 }
@@ -51,7 +51,7 @@ test("alta, validacion, edicion y filtro por rol de contactos", async ({ page })
   await expect(page.getByText("Escribe un email como nombre@dominio.es")).toBeVisible();
 
   await page.getByLabel("Email").fill("Juan@Ejemplo.ES");
-  await page.getByLabel("Rol u oficio").selectOption({ label: "Fontanero" });
+  await chooseOption(page.getByLabel("Rol u oficio"), "Fontanero");
   await page.getByRole("button", { name: "Guardar contacto" }).click();
   await expect(page).toHaveURL(/\/contactos$/);
   await expect(page.getByText("Juan Fontanero")).toBeVisible();
@@ -63,10 +63,10 @@ test("alta, validacion, edicion y filtro por rol de contactos", async ({ page })
   await expect(page.getByRole("link", { name: /Juan Fontanero/ })).toHaveCount(2);
 
   // Filtro por rol.
-  await page.locator("#rol").selectOption({ label: "Electricista" });
+  await chooseOption(page.locator("#rol"), "Electricista");
   await page.getByRole("button", { name: "Filtrar" }).click();
   await expect(page.getByRole("link", { name: /Juan Fontanero/ })).toHaveCount(1);
-  await page.locator("#rol").selectOption({ label: "Seguro" });
+  await chooseOption(page.locator("#rol"), "Seguro");
   await page.getByRole("button", { name: "Filtrar" }).click();
   await expect(page.getByText("Ningún contacto tiene ese rol")).toBeVisible();
 
@@ -110,7 +110,7 @@ test("roles propios: alta, validacion, renombrado, archivado y borrado", async (
   await page.goto("/contactos");
   await expect(page.getByRole("link", { name: /Gas Ruiz.*Butanero/ })).toBeVisible();
   await page.goto("/contactos/nuevo");
-  await expect(page.getByLabel("Rol u oficio").locator("option", { hasText: "Butanero" })).toHaveCount(0);
+  expect((await optionTexts(page.getByLabel("Rol u oficio"))).filter((t) => t.includes("Butanero"))).toHaveLength(0);
 
   // R-CON-27: sin contactos se borra.
   await page.goto("/contactos/roles");
@@ -135,7 +135,7 @@ test("vincular, desvincular y borrar contactos e inmuebles", async ({ page }) =>
   // R-CON-12, R-CON-13, R-CON-14
   await page.goto(`/inmuebles/${piso}?pestana=contactos`);
   await expect(page.getByText("Este inmueble aún no tiene contactos vinculados")).toBeVisible();
-  await page.getByLabel("Vincular un contacto de tu agenda").selectOption({ label: "Ana Electricidad (Electricista)" });
+  await chooseOption(page.getByLabel("Vincular un contacto de tu agenda"), "Ana Electricidad (Electricista)");
   await page.getByRole("button", { name: "Vincular" }).click();
   await expect(page.getByRole("link", { name: "Ana Electricidad" })).toBeVisible();
   // R-CON-13: el contacto ya vinculado deja de ofrecerse.
@@ -151,7 +151,7 @@ test("vincular, desvincular y borrar contactos e inmuebles", async ({ page }) =>
 
   // R-CON-18: borrar el contacto borra sus vinculos y el inmueble no cambia.
   await page.goto(`/inmuebles/${piso}?pestana=contactos`);
-  await page.getByLabel("Vincular un contacto de tu agenda").selectOption({ label: "Ana Electricidad (Electricista)" });
+  await chooseOption(page.getByLabel("Vincular un contacto de tu agenda"), "Ana Electricidad (Electricista)");
   await page.getByRole("button", { name: "Vincular" }).click();
   await expect(page.getByRole("link", { name: "Ana Electricidad" })).toBeVisible();
   await page.goto("/contactos");
@@ -168,7 +168,7 @@ test("vincular, desvincular y borrar contactos e inmuebles", async ({ page }) =>
   // R-CON-19: borrar el inmueble borra sus vinculos y el contacto sigue en la agenda.
   await createContact(page, "Fincas Arganzuela", "913 000 111");
   await page.goto(`/inmuebles/${piso}?pestana=contactos`);
-  await page.getByLabel("Vincular un contacto de tu agenda").selectOption({ label: "Fincas Arganzuela" });
+  await chooseOption(page.getByLabel("Vincular un contacto de tu agenda"), "Fincas Arganzuela");
   await page.getByRole("button", { name: "Vincular" }).click();
   await expect(page.getByRole("link", { name: "Fincas Arganzuela" })).toBeVisible();
   await page.goto(`/inmuebles/${piso}`);
@@ -187,7 +187,7 @@ test("un inmueble archivado no admite vincular ni desvincular", async ({ page })
   await createContact(page, "Gas Ruiz", "913 334 455");
 
   await page.goto(`/inmuebles/${piso}?pestana=contactos`);
-  await page.getByLabel("Vincular un contacto de tu agenda").selectOption({ label: "Gas Ruiz" });
+  await chooseOption(page.getByLabel("Vincular un contacto de tu agenda"), "Gas Ruiz");
   await page.getByRole("button", { name: "Vincular" }).click();
   await expect(page.getByRole("link", { name: "Gas Ruiz" })).toBeVisible();
 
@@ -233,8 +233,8 @@ test("un usuario no ve ni edita los contactos, roles e inmuebles de otro", async
 
   // El rol propio de A no se ofrece a B; los base si.
   await pageB.goto("/contactos/nuevo");
-  const options = pageB.getByLabel("Rol u oficio").locator("option");
-  await expect(options.filter({ hasText: "Rol Privado" })).toHaveCount(0);
-  await expect(options.filter({ hasText: "Fontanero" })).toHaveCount(1);
+  const roles = await optionTexts(pageB.getByLabel("Rol u oficio"));
+  expect(roles.filter((t) => t.includes("Rol Privado"))).toHaveLength(0);
+  expect(roles.filter((t) => t.includes("Fontanero"))).toHaveLength(1);
   await other.close();
 });

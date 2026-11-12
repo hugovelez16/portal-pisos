@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, createVerifiedUser } from "./helpers";
+import { PASSWORD, chooseOption, createVerifiedUser, optionTexts } from "./helpers";
 
 async function newUser(page: Page, tag: string) {
   const email = `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -14,7 +14,7 @@ async function newUser(page: Page, tag: string) {
 async function newProperty(page: Page, alias: string) {
   await page.goto("/inmuebles/nuevo", { waitUntil: "networkidle" });
   await page.getByLabel("Alias").fill(alias);
-  await page.getByLabel("Tipo de vía").fill("Calle");
+  await chooseOption(page.getByLabel("Tipo de vía"), "Calle");
   await page.getByLabel("Nombre de la vía").fill("Mayor");
   await page.getByLabel("Número", { exact: true }).fill("12");
   await page.getByLabel("Código postal").fill("28013");
@@ -34,7 +34,7 @@ async function newTenant(page: Page, name: string) {
 }
 
 async function fillLease(page: Page, v: { tenant: string; start: string; end: string; rent: string }) {
-  await page.getByLabel("Inquilino titular").selectOption({ label: v.tenant });
+  await chooseOption(page.getByLabel("Inquilino titular"), v.tenant);
   await page.getByLabel("Fecha de inicio").fill(v.start);
   await page.getByLabel("Fecha de fin").fill(v.end);
   await page.getByLabel("Renta mensual (€)").fill(v.rent);
@@ -54,7 +54,7 @@ test("alta, edicion y archivado de inquilinos con validacion de DNI", async ({ p
   await expect(page.locator("p[role=alert]")).toContainText("Revisa los");
 
   await page.getByLabel("Nombre y apellidos").fill("Ana López");
-  await page.getByLabel("Tipo de documento").selectOption("dni");
+  await chooseOption(page.getByLabel("Tipo de documento"), "DNI");
   await page.getByLabel("Número de documento").fill("12345678A");
   await page.getByRole("button", { name: "Guardar inquilino" }).click();
   await expect(page.getByText("El DNI no es válido")).toBeVisible();
@@ -138,7 +138,7 @@ test("contratos: alta, solape, rescision, inquilino archivado y archivado del in
   await page.getByRole("button", { name: "Archivar" }).click();
   await expect(page).toHaveURL(/\/inquilinos$/);
   await page.goto(`${path}/alquiler/nuevo`, { waitUntil: "networkidle" });
-  await expect(page.getByLabel("Inquilino titular").locator("option", { hasText: "Carlos Ruiz" })).toHaveCount(0);
+  expect((await optionTexts(page.getByLabel("Inquilino titular"))).filter((t) => t.includes("Carlos Ruiz"))).toHaveLength(0);
 
   // Termina tambien el segundo contrato y archiva el inmueble: ya se puede.
   await page.goto(`${path}?pestana=alquiler`, { waitUntil: "networkidle" });
@@ -188,13 +188,12 @@ test("un usuario no ve ni modifica los inquilinos ni contratos de otro", async (
   const ownerTenantId = tenantEditPath.split("/")[2]!;
   const otherPath = await newProperty(other, "Piso Intruso");
   await other.goto(`${otherPath}/alquiler/nuevo`, { waitUntil: "networkidle" });
-  await other.getByLabel("Inquilino titular").evaluate((select, id) => {
-    const option = document.createElement("option");
-    option.value = id;
-    option.textContent = "Ajeno";
-    select.appendChild(option);
+  await other.getByLabel("Fecha de inicio").fill(iso(-5));
+  await other.getByLabel("Fecha de fin").fill(iso(360));
+  await other.getByLabel("Renta mensual (€)").fill("100");
+  await other.locator("input[name=tenantId]").evaluate((input, id) => {
+    (input as HTMLInputElement).value = id;
   }, ownerTenantId);
-  await fillLease(other, { tenant: "Ajeno", start: iso(-5), end: iso(360), rent: "100" });
   await other.getByRole("button", { name: "Guardar contrato" }).click();
   await expect(other.getByText("Ese inquilino no existe")).toBeVisible();
   await other.goto(`${otherPath}?pestana=alquiler`, { waitUntil: "networkidle" });
