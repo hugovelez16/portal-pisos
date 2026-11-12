@@ -6,6 +6,7 @@ import { adminAc, defaultAc } from "better-auth/plugins/admin/access";
 import { eq } from "drizzle-orm";
 import { VERIFICATION_LINK_TTL_SECONDS } from "@/domain/email-verification";
 import { PASSWORD_MIN_LENGTH } from "@/domain/password";
+import { RESET_LINK_TTL_SECONDS } from "@/domain/password-reset";
 import { roleForEmail } from "@/domain/roles";
 import { getConfig } from "@/server/config";
 import { getDb } from "@/server/db/client";
@@ -36,7 +37,11 @@ function createAuth() {
       enabled: true, // R-USR-01: registro abierto
       minPasswordLength: PASSWORD_MIN_LENGTH, // R-USR-38
       requireEmailVerification: true, // R-USR-05
-      sendResetPassword: async ({ user, url }) => {
+      resetPasswordTokenExpiresIn: RESET_LINK_TTL_SECONDS, // R-USR-56
+      revokeSessionsOnPasswordReset: true, // R-USR-58
+      sendResetPassword: async ({ user, token }) => {
+        // R-USR-57: el enlace abre /recuperar/nueva, que explica el motivo si no sirve.
+        const url = `${config.BETTER_AUTH_URL}/recuperar/nueva?token=${encodeURIComponent(token)}`;
         await sendEmail({ to: user.email, subject: "Restablece tu contraseña", text: url });
       },
     },

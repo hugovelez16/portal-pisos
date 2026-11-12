@@ -57,6 +57,9 @@ export function LoginForm() {
         <div className="flex flex-col gap-2">
           <Label htmlFor="password">Contraseña</Label>
           <Input id="password" name="password" type="password" required autoComplete="current-password" />
+          <Link href="/recuperar" className="text-sm text-muted-foreground underline underline-offset-4">
+            He olvidado mi contraseña
+          </Link>
         </div>
         {error ? (
           <p role="alert" className="text-sm text-destructive">
