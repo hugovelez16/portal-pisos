@@ -1,6 +1,6 @@
 "use client";
 
-import { BookUser, ChartColumn, House, LayoutDashboard, Menu, Receipt, Settings, Shield, Tags, Users, X } from "lucide-react";
+import { BookUser, ChartColumn, House, LayoutDashboard, Menu, MessageSquarePlus, Receipt, Settings, Shield, Tags, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { href: "/resumen", label: "Resumen", icon: ChartColumn },
   { href: "/ajustes", label: "Ajustes", icon: Settings },
   { href: "/ajustes/categorias", label: "Categorías", icon: Tags },
+  { href: "/comentarios", label: "Enviar comentario", icon: MessageSquarePlus },
 ] as const;
 
 // R-USR-16: la entrada solo se muestra al rol `admin`; la ruta se protege igualmente en el servidor.
@@ -31,7 +32,7 @@ function NavLinks({ pathname, isAdmin }: { pathname: string; isAdmin: boolean })
         return (
           <li key={href}>
             <Link
-              href={href}
+              href={href === "/comentarios" && pathname !== href ? `${href}?desde=${encodeURIComponent(pathname)}` : href}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-2 rounded-md px-2 py-2 text-sm",

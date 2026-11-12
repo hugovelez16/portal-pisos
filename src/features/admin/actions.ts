@@ -1,12 +1,13 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { canModerateAccount, parseBanReason } from "@/domain/admin";
 import { deleteAccount } from "@/server/account-deletion";
-import { requireAdmin } from "@/server/auth/authorization";
+import { z } from "zod";
+import { requireAdmin, requireFeedbackAdmin } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { session, user } from "@/server/db/schema";
+import { feedback, session, user } from "@/server/db/schema";
 import { findAccount } from "./queries";
 
 export type AdminActionState = { message?: string } | null;
@@ -62,6 +63,19 @@ export async function deleteAccountAction(targetId: string): Promise<AdminAction
   const checked = await moderationTarget(targetId);
   if ("error" in checked) return { message: checked.error };
   await deleteAccount(getDb(), targetId);
+  revalidatePath("/admin");
+  return null;
+}
+
+/** R-COM-08, R-COM-09: solo el admin marca; fija `reviewedAt` y no cambia la fecha si ya estaba revisado. */
+export async function markFeedbackReviewedAction(feedbackId: string): Promise<AdminActionState> {
+  await requireFeedbackAdmin();
+  const id = z.uuid().safeParse(feedbackId);
+  if (!id.success) return { message: "El comentario no existe" };
+  await getDb()
+    .update(feedback)
+    .set({ reviewedAt: new Date() })
+    .where(and(eq(feedback.id, id.data), isNull(feedback.reviewedAt)));
   revalidatePath("/admin");
   return null;
 }
