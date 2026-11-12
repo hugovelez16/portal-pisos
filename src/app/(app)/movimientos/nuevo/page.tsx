@@ -17,7 +17,7 @@ export default async function NewTransactionPage({
   const { inmueble, duplicar } = await searchParams;
   const options = await loadFormOptions();
   const today = todayInSpain();
-  let initial: FormValues = { propertyId: "", kind: "expense", date: today, amount: "", categoryId: "", receiptUrl: "", notes: "" };
+  let initial: FormValues = { propertyId: "", kind: "expense", date: today, amount: "", categoryId: "", serviceContractId: "", receiptUrl: "", notes: "" };
 
   // R-MOV-26: duplicar copia los campos; el usuario cambia lo que quiera antes de guardar.
   const source = duplicar ? await findTransaction(duplicar) : null;
@@ -28,6 +28,7 @@ export default async function NewTransactionPage({
       date: source.date,
       amount: centsToInput(source.amountCents),
       categoryId: source.categoryId,
+      serviceContractId: source.serviceContractId ?? "",
       receiptUrl: source.receiptUrl ?? "",
       notes: source.notes ?? "",
     };
@@ -46,6 +47,7 @@ export default async function NewTransactionPage({
         initial={initial}
         properties={options.properties}
         categories={options.categories}
+        contracts={options.contracts}
         submitLabel="Guardar movimiento"
         cancelHref="/movimientos"
       />

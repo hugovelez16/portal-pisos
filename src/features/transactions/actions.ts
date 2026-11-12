@@ -3,10 +3,11 @@
 import { and, eq, isNull, or } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { categoryMatchesKind, type Kind } from "@/domain/category";
+import { validateContractLink } from "@/domain/service-contract";
 import { canModifyTransactions } from "@/domain/transaction";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { category, transaction } from "@/server/db/schema";
+import { category, serviceContract, transaction } from "@/server/db/schema";
 import { findOwnedProperty, findTransaction } from "./queries";
 import { formValues, parseTransactionForm, type FieldErrors } from "./schema";
 
@@ -30,8 +31,9 @@ function fail(formData: FormData, extra: NonNullable<TransactionFormState>): Tra
  */
 async function checkReferences(
   actorId: string,
-  data: { propertyId: string; categoryId: string; kind: Kind },
+  data: { propertyId: string; categoryId: string; kind: Kind; serviceContractId: string | null },
   keepCategoryId?: string,
+  leaseId: string | null = null,
 ): Promise<{ fieldErrors?: FieldErrors; message?: string } | null> {
   const found = await findOwnedProperty(data.propertyId);
   if (!found) return { fieldErrors: { propertyId: "Ese inmueble no existe" } };
@@ -46,6 +48,27 @@ async function checkReferences(
   if (cat.archivedAt && cat.id !== keepCategoryId) return { fieldErrors: { categoryId: "Esa categoría está archivada" } };
   if (!categoryMatchesKind(cat.kind as Kind, data.kind)) {
     return { fieldErrors: { categoryId: "La categoría no es del mismo tipo que el movimiento" } };
+  }
+
+  // R-MOV-03, R-MOV-09, R-MOV-10: el contrato de servicio es del usuario y del mismo inmueble.
+  // R-MOV-11: un contrato dado de baja se puede enlazar.
+  if (data.serviceContractId !== null) {
+    const [contract] = await getDb()
+      .select({ propertyId: serviceContract.propertyId })
+      .from(serviceContract)
+      .where(and(eq(serviceContract.id, data.serviceContractId), eq(serviceContract.ownerId, actorId)))
+      .limit(1);
+    if (!contract) return { fieldErrors: { serviceContractId: "Ese contrato de servicio no existe" } };
+    const link = validateContractLink({
+      propertyId: data.propertyId,
+      leaseId,
+      serviceContractId: data.serviceContractId,
+      contractPropertyId: contract.propertyId,
+    });
+    if (link === "both-contracts") return { message: "Un movimiento no puede enlazar un contrato de servicio y uno de alquiler" };
+    if (link === "other-property") {
+      return { fieldErrors: { serviceContractId: "El contrato de servicio es de otro inmueble" } };
+    }
   }
   return null;
 }
@@ -80,7 +103,7 @@ export async function updateTransactionAction(
   // R-MOV-14: ni el inmueble de origen ni el de destino pueden estar archivados.
   const origin = await findOwnedProperty(current.propertyId);
   if (!origin || !canModifyTransactions(origin)) return fail(formData, { message: ARCHIVED_MESSAGE });
-  const problem = await checkReferences(actor.id, parsed.data, current.categoryId);
+  const problem = await checkReferences(actor.id, parsed.data, current.categoryId, current.leaseId);
   if (problem) return fail(formData, problem);
 
   const { amount, ...rest } = parsed.data;

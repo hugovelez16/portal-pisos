@@ -42,11 +42,13 @@ export default async function EditTransactionPage({ params }: { params: Promise<
               date: current.date,
               amount: centsToInput(current.amountCents),
               categoryId: current.categoryId,
+              serviceContractId: current.serviceContractId ?? "",
               receiptUrl: current.receiptUrl ?? "",
               notes: current.notes ?? "",
             }}
             properties={options.properties}
             categories={options.categories}
+            contracts={options.contracts}
             submitLabel="Guardar cambios"
             cancelHref="/movimientos"
           />

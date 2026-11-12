@@ -15,18 +15,22 @@ export type FormValues = {
   date: string;
   amount: string;
   categoryId: string;
+  serviceContractId: string;
   receiptUrl: string;
   notes: string;
 };
 
 type Option = { id: string; label: string };
 type CategoryOption = Option & { kind: "income" | "expense" };
+type ContractOption = Option & { propertyId: string };
 
 type Props = {
   action: (state: TransactionFormState, formData: FormData) => Promise<TransactionFormState>;
   initial: FormValues;
   properties: Option[];
   categories: CategoryOption[];
+  /** R-MOV-09, R-MOV-10: contratos de servicio que se pueden enlazar (se filtran por inmueble). */
+  contracts?: ContractOption[];
   submitLabel: string;
   cancelHref: string;
   /** Alta rapida: solo los campos obligatorios. */
@@ -44,11 +48,23 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   ) : null;
 }
 
-export function TransactionForm({ action, initial, properties, categories, submitLabel, cancelHref, compact }: Props) {
+export function TransactionForm({
+  action,
+  initial,
+  properties,
+  categories,
+  contracts = [],
+  submitLabel,
+  cancelHref,
+  compact,
+}: Props) {
   const [state, formAction, pending] = useActionState(action, null);
   const errors = state?.fieldErrors ?? {};
   const values = { ...initial, ...(state?.values ?? {}) } as FormValues;
   const [kind, setKind] = useState<"income" | "expense">(values.kind);
+  const [propertyId, setPropertyId] = useState(values.propertyId);
+  const visiblePropertyId = state?.values?.propertyId ?? propertyId;
+  const contractOptions = contracts.filter((c) => c.propertyId === visiblePropertyId);
   const visibleKind = state?.values?.kind ? (state.values.kind as "income" | "expense") : kind;
   const options = categories.filter((c) => c.kind === visibleKind || c.id === values.categoryId);
   const errorCount = Object.keys(errors).length;
@@ -124,6 +140,7 @@ export function TransactionForm({ action, initial, properties, categories, submi
             id={id("propertyId")}
             name="propertyId"
             defaultValue={values.propertyId}
+            onChange={(event) => setPropertyId(event.target.value)}
             className={selectClass}
             aria-invalid={errors.propertyId ? true : undefined}
             aria-describedby={errors.propertyId ? id("propertyId-error") : undefined}
@@ -161,6 +178,28 @@ export function TransactionForm({ action, initial, properties, categories, submi
 
       {compact ? null : (
         <>
+          <div className="grid gap-1.5">
+            <Label htmlFor={id("serviceContractId")}>
+              Contrato de servicio <span className="font-normal text-muted-foreground">(opcional)</span>
+            </Label>
+            <select
+              key={`${visiblePropertyId}-${stateKey}`}
+              id={id("serviceContractId")}
+              name="serviceContractId"
+              defaultValue={contractOptions.some((c) => c.id === values.serviceContractId) ? values.serviceContractId : ""}
+              className={selectClass}
+              aria-invalid={errors.serviceContractId ? true : undefined}
+              aria-describedby={errors.serviceContractId ? id("serviceContractId-error") : undefined}
+            >
+              <option value="">Sin contrato</option>
+              {contractOptions.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <FieldError id={id("serviceContractId-error")} message={errors.serviceContractId} />
+          </div>
           <div className="grid gap-1.5">
             <Label htmlFor={id("receiptUrl")}>
               Justificante <span className="font-normal text-muted-foreground">(opcional)</span>
