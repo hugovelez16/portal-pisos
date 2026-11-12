@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { type AnyPgColumn, bigint, boolean, check, date, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, bigint, boolean, check, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 // Tablas requeridas por Better Auth.
 export const user = pgTable("user", {
@@ -261,5 +261,80 @@ export const rentCollectionLine = pgTable(
       "rent_collection_line_shape_check",
       sql`(${table.lineType} = 'passThrough' and ${table.serviceType} is not null) or (${table.lineType} = 'baseRent' and ${table.serviceType} is null and ${table.sourceExpenseId} is null)`,
     ),
+  ],
+);
+
+/**
+ * Rol de contacto (R-CON-24 a R-CON-27, docs/dominio/contacto.md). Base: `owner_id` nulo y `code` con
+ * valor (se siembra en la migracion). Propio: al reves. Borrar la cuenta borra los propios (R-CON-20).
+ */
+export const contactRole = pgTable(
+  "contact_role",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: text("owner_id").references(() => user.id, { onDelete: "cascade" }),
+    code: text("code"),
+    name: text("name").notNull(),
+    // R-CON-27: solo los propios con contactos se archivan.
+    archivedAt: timestamp("archived_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("contact_role_owner_id_idx").on(table.ownerId),
+    uniqueIndex("contact_role_code_uidx").on(table.code),
+    // R-CON-26: nombre unico entre los propios del usuario, sin distinguir mayusculas.
+    uniqueIndex("contact_role_owner_name_uidx").on(table.ownerId, sql`lower(${table.name})`),
+    check("contact_role_base_or_own_check", sql`(${table.ownerId} is null) = (${table.code} is not null)`),
+  ],
+);
+
+/** Contacto (R-CON-01 a R-CON-11, R-CON-21 a R-CON-23). Borrar la cuenta los borra (R-CON-20). */
+export const contact = pgTable(
+  "contact",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // R-CON-01, R-CON-02, R-CON-03: un solo dueño, el de la sesion; no cambia.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // R-CON-24, R-CON-27: un rol con contactos no se borra, se archiva.
+    roleId: uuid("role_id").references(() => contactRole.id, { onDelete: "no action" }),
+    phone: text("phone"),
+    email: text("email"),
+    notes: text("notes"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("contact_owner_id_idx").on(table.ownerId),
+    index("contact_role_id_idx").on(table.roleId),
+    // R-CON-21: al menos telefono o email.
+    check("contact_phone_or_email_check", sql`${table.phone} is not null or ${table.email} is not null`),
+  ],
+);
+
+/**
+ * Vinculo contacto-inmueble (R-CON-12 a R-CON-19). R-CON-13: como mucho uno por par (clave primaria).
+ * R-CON-18, R-CON-19: borrar el contacto o el inmueble borra el vinculo y nada mas.
+ */
+export const propertyContact = pgTable(
+  "property_contact",
+  {
+    contactId: uuid("contact_id")
+      .notNull()
+      .references(() => contact.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id")
+      .notNull()
+      .references(() => property.id, { onDelete: "cascade" }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.contactId, table.propertyId] }),
+    index("property_contact_property_id_idx").on(table.propertyId),
+    index("property_contact_owner_id_idx").on(table.ownerId),
   ],
 );

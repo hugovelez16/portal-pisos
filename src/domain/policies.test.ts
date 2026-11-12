@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccessAdminPanel, canAccessOwned } from "./policies";
+import { canAccessAdminPanel, canAccessOwned, canLinkContact } from "./policies";
 
 const user = { id: "u1", role: "user" } as const;
 const admin = { id: "a1", role: "admin" } as const;
@@ -31,5 +31,25 @@ describe("canAccessAdminPanel", () => {
   it("solo el admin accede a /admin", () => {
     expect(canAccessAdminPanel(admin)).toBe(true);
     expect(canAccessAdminPanel(user)).toBe(false);
+  });
+});
+
+describe("canLinkContact", () => {
+  // R-CON-12
+  it("une un contacto y un inmueble del mismo usuario", () => {
+    expect(canLinkContact(user, "u1", "u1")).toBe(true);
+  });
+
+  // R-CON-12, R-CON-04
+  it("rechaza el contacto o el inmueble de otro usuario", () => {
+    expect(canLinkContact(user, "u2", "u1")).toBe(false);
+    expect(canLinkContact(user, "u1", "u2")).toBe(false);
+    expect(canLinkContact(user, "u2", "u2")).toBe(false);
+  });
+
+  // R-CON-04, R-CON-05: el admin tampoco ve ni vincula contactos ajenos.
+  it("el admin no vincula contactos ni inmuebles de otro usuario", () => {
+    expect(canLinkContact(admin, "u1", "u1")).toBe(false);
+    expect(canLinkContact(admin, "a1", "a1")).toBe(true);
   });
 });
