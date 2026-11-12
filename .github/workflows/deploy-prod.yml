@@ -130,12 +130,12 @@ jobs:
       # que la app sirva la versión recién publicada.
       - name: Verificar la versión desplegada
         run: |
+          if [ -z "${APP_URL}" ]; then
+            echo "::error::[ERROR] Falta la variable APP_URL_PROD (Settings > Secrets and variables > Actions > Variables): no se puede verificar el despliegue"
+            exit 1
+          fi
           if [ -z "${KOMODO_WEBHOOK_URL}" ] || [ -z "${KOMODO_WEBHOOK_SECRET}" ]; then
             echo "::warning::[WARNING] Sin webhook de Komodo: no se verifica el despliegue"
-            exit 0
-          fi
-          if [ -z "${APP_URL}" ]; then
-            echo "::warning::[WARNING] Falta la variable APP_URL_PROD: no se verifica el despliegue"
             exit 0
           fi
           limite=$((SECONDS + 600))

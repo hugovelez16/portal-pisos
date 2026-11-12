@@ -103,13 +103,17 @@ imágenes viven bajo `ghcr.io/hugovelez16/portal-pisos/`.
 | `version` | Calcula la versión una vez y la publica como salida | |
 | `build` | Matriz con `app`, `app-tools`, `app-gateway` y `app-backup`: construye y publica cada imagen en paralelo, con caché de buildx `type=gha` y `scope` por imagen | `version` |
 | `tag` | Crea el tag git `vX.Y.Z` (si ya existe, no hace nada) | `version`, `build` |
-| `deploy` | Llama al webhook de Komodo (firmado con HMAC SHA-256 en `X-Hub-Signature-256`, cuerpo `{"ref":"refs/heads/<rama>"}`) y verifica el resultado | `version`, `build`, `tag` |
+| `deploy` | Llama al webhook de Komodo (firmado con HMAC SHA-256 en `X-Hub-Signature-256`, cuerpo `{"ref":"refs/heads/<rama>"}`). En prod, además, verifica el resultado | `version`, `build`, `tag` |
 
-Komodo responde 200 aunque rechace la firma (`Signature does not equal
-expected`, #108). Por eso `deploy` consulta `<APP_URL>/api/health` cada 15 s,
-hasta 10 minutos, y falla con `[ERROR]` si `version` no es la recién publicada.
-La URL base sale de la variable de Actions `APP_URL_DEV` o `APP_URL_PROD`. Si
-falta, se omite la verificación con un aviso `[WARNING]`.
+En dev, `deploy` solo comprueba que Komodo responde al webhook sin error HTTP:
+`pisos.home.com` es un dominio interno al que no llega GitHub Actions, así que
+no se verifica la versión servida.
+
+En prod, Komodo responde 200 aunque rechace la firma (`Signature does not
+equal expected`, #108). Por eso `deploy-prod` consulta `<APP_URL_PROD>/api/health`
+cada 15 s, hasta 10 minutos, y falla con `[ERROR]` si `version` no es la recién
+publicada. `APP_URL_PROD` es obligatoria: si falta, el job falla con `[ERROR]`
+en vez de saltarse la verificación.
 
 Para repetir solo el despliegue (por ejemplo, tras corregir el webhook en
 Komodo), abre el run en Actions y pulsa "Re-run failed jobs": `version`,
@@ -129,13 +133,14 @@ versionan.
 | `KOMODO_WEBHOOK_URL_PROD` | URL del webhook de despliegue del stack `portal-pisos-prod` |
 | `KOMODO_WEBHOOK_SECRET` | Secreto HMAC configurado en Komodo para validar el webhook |
 
-Variables de Actions (no secretas), opcionales: `APP_URL_DEV` y `APP_URL_PROD`,
-URL pública de cada entorno (por ejemplo `https://dev.ejemplo.es`), para que
-`deploy` verifique la versión servida.
+Variable de Actions (no secreta), obligatoria para prod: `APP_URL_PROD`, URL
+pública de producción (por ejemplo `https://pisos.ejemplo.es`), para que
+`deploy-prod` verifique la versión servida. No existe `APP_URL_DEV`.
 
 `GITHUB_TOKEN` lo da Actions y publica en GHCR y crea el tag. Si faltan la URL
 o el secreto de Komodo, el paso del webhook se omite con un aviso `[WARNING]` y
-el workflow no falla: el alta de los stacks en Komodo es del usuario.
+el workflow no falla: el alta de los stacks en Komodo es del usuario. La
+excepción es `APP_URL_PROD`, cuya ausencia hace fallar `deploy-prod`.
 
 ## Backups (solo prod)
 
