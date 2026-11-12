@@ -7,19 +7,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { ResendVerification } from "./resend-verification";
 
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setUnverifiedEmail(null);
     setPending(true);
     const data = new FormData(event.currentTarget);
+    const email = String(data.get("email") ?? "");
     const { error: signInError } = await authClient.signIn.email({
-      email: String(data.get("email") ?? ""),
+      email,
       password: String(data.get("password") ?? ""),
     });
     setPending(false);
@@ -30,9 +34,13 @@ export function LoginForm() {
         setError("Tu cuenta está bloqueada");
         return;
       }
-      setError(
-        signInError.status === 403 ? "Verifica tu correo antes de entrar" : "Correo o contraseña incorrectos",
-      );
+      if (signInError.status === 403) {
+        // R-USR-05, R-USR-49: login sin verificar, con botón de reenviar.
+        setError("Verifica tu correo antes de entrar");
+        setUnverifiedEmail(email);
+        return;
+      }
+      setError("Correo o contraseña incorrectos");
       return;
     }
     router.push("/panel");
@@ -40,29 +48,33 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="email">Correo electrónico</Label>
-        <Input id="email" name="email" type="email" required autoComplete="email" />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="password">Contraseña</Label>
-        <Input id="password" name="password" type="password" required autoComplete="current-password" />
-      </div>
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
+    <>
+      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="email">Correo electrónico</Label>
+          <Input id="email" name="email" type="email" required autoComplete="email" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="password">Contraseña</Label>
+          <Input id="password" name="password" type="password" required autoComplete="current-password" />
+        </div>
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <Button type="submit" size="lg" disabled={pending}>
+          {pending ? "Entrando..." : "Entrar"}
+        </Button>
+        <p className="text-center text-sm text-muted-foreground">
+          ¿No tienes cuenta?{" "}
+          <Link href="/registro" className="text-foreground underline underline-offset-4">
+            Crear cuenta
+          </Link>
         </p>
-      ) : null}
-      <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Entrando..." : "Entrar"}
-      </Button>
-      <p className="text-center text-sm text-muted-foreground">
-        ¿No tienes cuenta?{" "}
-        <Link href="/registro" className="text-foreground underline underline-offset-4">
-          Crear cuenta
-        </Link>
-      </p>
-    </form>
+      </form>
+      {/* Fuera del formulario de login: un form anidado enviaría el login. */}
+      {unverifiedEmail ? <ResendVerification email={unverifiedEmail} /> : null}
+    </>
   );
 }
