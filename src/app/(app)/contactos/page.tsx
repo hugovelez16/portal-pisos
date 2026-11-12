@@ -1,6 +1,7 @@
 import { Mail, Phone, Plus } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { listContacts, listRoles, NO_ROLE_FILTER } from "@/features/contacts/queries";
 
 export const dynamic = "force-dynamic";
@@ -26,25 +27,25 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
         </div>
       </div>
 
-      <form method="get" className="flex flex-wrap items-center gap-2" role="search" aria-label="Filtro de contactos">
-        <label htmlFor="rol" className="text-sm text-muted-foreground">
-          Rol
-        </label>
-        <select
-          id="rol"
-          name="rol"
-          defaultValue={rol ?? ""}
-          className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
-        >
-          <option value="">Todos</option>
-          <option value={NO_ROLE_FILTER}>Sin rol</option>
-          {roles.map((role) => (
-            <option key={role.id} value={role.id}>
-              {role.archivedAt ? `${role.name} (archivado)` : role.name}
-            </option>
-          ))}
-        </select>
-        <Button type="submit" variant="outline" size="sm">
+      <form method="get" className="flex flex-col gap-2 sm:flex-row sm:items-end" role="search" aria-label="Filtro de contactos">
+        <div className="grid content-start gap-1">
+          <label htmlFor="rol" className="text-sm text-muted-foreground">
+            Rol
+          </label>
+          <div className="w-full sm:w-64">
+            <Select
+              id="rol"
+              name="rol"
+              defaultValue={rol ?? ""}
+              options={[
+                { value: "", label: "Todos" },
+                { value: NO_ROLE_FILTER, label: "Sin rol" },
+                ...roles.map((role) => ({ value: role.id, label: role.archivedAt ? `${role.name} (archivado)` : role.name })),
+              ]}
+            />
+          </div>
+        </div>
+        <Button type="submit" variant="outline" className="h-10">
           Filtrar
         </Button>
       </form>

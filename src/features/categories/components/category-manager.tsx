@@ -1,10 +1,11 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useActionState, useRef } from "react";
+import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { KIND_LABELS } from "@/lib/labels";
 import {
   createCategoryAction,
@@ -21,25 +22,37 @@ function Err({ message }: { message?: string }) {
 
 export function CreateCategoryForm() {
   const ref = useRef<HTMLFormElement>(null);
+  // El desplegable guarda su valor en estado: remontarlo lo devuelve al valor inicial tras crear.
+  const [resetKey, setResetKey] = useState(0);
   const [state, action, pending] = useActionState<CategoryState, FormData>(async (prev, formData) => {
     const result = await createCategoryAction(prev, formData);
-    if (result?.ok) ref.current?.reset();
+    if (result?.ok) {
+      ref.current?.reset();
+      setResetKey((k) => k + 1);
+    }
     return result;
   }, null);
   const errors = state?.fieldErrors ?? {};
   return (
     <form ref={ref} action={action} noValidate className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-      <div className="grid gap-1.5">
+      <div className="grid content-start gap-1.5">
         <Label htmlFor="cat-name">Nombre</Label>
         <Input id="cat-name" name="name" placeholder="Jardinería" aria-invalid={errors.name ? true : undefined} />
         <Err message={errors.name} />
       </div>
-      <div className="grid gap-1.5">
+      <div className="grid content-start gap-1.5">
         <Label htmlFor="cat-kind">Tipo</Label>
-        <select id="cat-kind" name="kind" defaultValue="expense" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
-          <option value="expense">{KIND_LABELS.expense}</option>
-          <option value="income">{KIND_LABELS.income}</option>
-        </select>
+        <Select
+          key={resetKey}
+          id="cat-kind"
+          name="kind"
+          defaultValue="expense"
+          options={[
+            { value: "expense", label: KIND_LABELS.expense },
+            { value: "income", label: KIND_LABELS.income },
+          ]}
+          aria-invalid={errors.kind ? true : undefined}
+        />
         <Err message={errors.kind} />
       </div>
       <Button type="submit" disabled={pending}>Añadir categoría</Button>

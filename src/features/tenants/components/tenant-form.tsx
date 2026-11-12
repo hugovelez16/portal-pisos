@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { TenantFormState } from "../actions";
 
@@ -21,9 +22,6 @@ export type TenantFormValues = {
 export const EMPTY_TENANT: TenantFormValues = { name: "", idType: "", idNumber: "", phone: "", email: "", idDocumentUrl: "", notes: "" };
 
 const ID_TYPE_LABELS = { dni: "DNI", nie: "NIE", passport: "Pasaporte", other: "Otro" } as const;
-
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 type Props = {
   action: (state: TenantFormState, formData: FormData) => Promise<TenantFormState>;
@@ -48,7 +46,7 @@ export function TenantForm({ action, initial, submitLabel, cancelHref }: Props) 
   // React reinicia el formulario tras cada action; remontar el select hace que tome lo escrito.
   const stateKey = state?.values ? Object.values(state.values).join("|") : "init";
   const text = (name: keyof TenantFormValues, label: string, extra: React.ComponentProps<"input"> = {}) => (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <Label htmlFor={name}>{label}</Label>
       <Input
         id={name}
@@ -76,24 +74,17 @@ export function TenantForm({ action, initial, submitLabel, cancelHref }: Props) 
 
       {text("name", "Nombre y apellidos")}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
+        <div className="grid content-start gap-1.5">
           <Label htmlFor="idType">Tipo de documento</Label>
-          <select
+          <Select
             key={stateKey}
             id="idType"
             name="idType"
             defaultValue={values.idType}
-            className={selectClass}
+            options={[{ value: "", label: "Sin documento" }, ...Object.entries(ID_TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
             aria-invalid={errors.idType ? true : undefined}
             aria-describedby={errors.idType ? "idType-error" : undefined}
-          >
-            <option value="">Sin documento</option>
-            {Object.entries(ID_TYPE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          />
           <Err id="idType-error" message={errors.idType} />
         </div>
         {text("idNumber", "Número de documento")}
@@ -101,7 +92,7 @@ export function TenantForm({ action, initial, submitLabel, cancelHref }: Props) 
         {text("email", "Email", { type: "email", placeholder: "nombre@dominio.es" })}
       </div>
       {text("idDocumentUrl", "Enlace al documento de identidad", { type: "url", placeholder: "https://drive.google.com/..." })}
-      <div className="grid gap-1.5">
+      <div className="grid content-start gap-1.5">
         <Label htmlFor="notes">
           Notas <span className="font-normal text-muted-foreground">(opcional)</span>
         </Label>

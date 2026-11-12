@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { KIND_LABELS } from "@/lib/labels";
 import type { TransactionFormState } from "../actions";
@@ -36,9 +37,6 @@ type Props = {
   /** Alta rapida: solo los campos obligatorios. */
   compact?: boolean;
 };
-
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -108,7 +106,7 @@ export function TransactionForm({
       </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
+        <div className="grid content-start gap-1.5">
           <Label htmlFor={id("amount")}>Importe (€)</Label>
           <Input
             id={id("amount")}
@@ -121,7 +119,7 @@ export function TransactionForm({
           />
           <FieldError id={id("amount-error")} message={errors.amount} />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid content-start gap-1.5">
           <Label htmlFor={id("date")}>Fecha</Label>
           <Input
             id={id("date")}
@@ -133,45 +131,33 @@ export function TransactionForm({
           />
           <FieldError id={id("date-error")} message={errors.date} />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid content-start gap-1.5">
           <Label htmlFor={id("propertyId")}>Inmueble</Label>
-          <select
+          <Select
             key={stateKey}
             id={id("propertyId")}
             name="propertyId"
+            placeholder="Elige un inmueble"
             defaultValue={values.propertyId}
-            onChange={(event) => setPropertyId(event.target.value)}
-            className={selectClass}
+            onValueChange={setPropertyId}
+            options={properties.map((p) => ({ value: p.id, label: p.label }))}
             aria-invalid={errors.propertyId ? true : undefined}
             aria-describedby={errors.propertyId ? id("propertyId-error") : undefined}
-          >
-            <option value="">Elige un inmueble</option>
-            {properties.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          />
           <FieldError id={id("propertyId-error")} message={errors.propertyId} />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid content-start gap-1.5">
           <Label htmlFor={id("categoryId")}>Categoría</Label>
-          <select
+          <Select
             key={`${visibleKind}-${stateKey}`}
             id={id("categoryId")}
             name="categoryId"
+            placeholder="Elige una categoría"
             defaultValue={options.some((c) => c.id === values.categoryId) ? values.categoryId : ""}
-            className={selectClass}
+            options={options.map((c) => ({ value: c.id, label: c.label }))}
             aria-invalid={errors.categoryId ? true : undefined}
             aria-describedby={errors.categoryId ? id("categoryId-error") : undefined}
-          >
-            <option value="">Elige una categoría</option>
-            {options.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+          />
           <FieldError id={id("categoryId-error")} message={errors.categoryId} />
         </div>
       </div>
@@ -182,22 +168,16 @@ export function TransactionForm({
             <Label htmlFor={id("serviceContractId")}>
               Contrato de servicio <span className="font-normal text-muted-foreground">(opcional)</span>
             </Label>
-            <select
+            <Select
               key={`${visiblePropertyId}-${stateKey}`}
               id={id("serviceContractId")}
               name="serviceContractId"
+              placeholder="Sin contrato"
               defaultValue={contractOptions.some((c) => c.id === values.serviceContractId) ? values.serviceContractId : ""}
-              className={selectClass}
+              options={contractOptions.map((c) => ({ value: c.id, label: c.label }))}
               aria-invalid={errors.serviceContractId ? true : undefined}
               aria-describedby={errors.serviceContractId ? id("serviceContractId-error") : undefined}
-            >
-              <option value="">Sin contrato</option>
-              {contractOptions.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            />
             <FieldError id={id("serviceContractId-error")} message={errors.serviceContractId} />
           </div>
           <div className="grid gap-1.5">

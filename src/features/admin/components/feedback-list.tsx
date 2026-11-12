@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { FEEDBACK_SECTIONS, type FeedbackKind, type FeedbackSection } from "@/domain/feedback";
 import { FEEDBACK_KIND_LABELS, FEEDBACK_SECTION_LABELS } from "@/lib/labels";
 import type { FeedbackRow } from "../queries";
@@ -12,8 +13,6 @@ const dateFormat = new Intl.DateTimeFormat("es-ES", {
   minute: "2-digit",
   timeZone: "Europe/Madrid",
 });
-
-const selectClass = "h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs";
 
 /** R-COM-08: lista de comentarios con filtros por tipo y seccion. */
 export function FeedbackList({
@@ -30,18 +29,25 @@ export function FeedbackList({
       <form method="get" role="search" aria-label="Filtro de comentarios" className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="pestana" value="comentarios" />
         <label htmlFor="fb-tipo" className="text-sm text-muted-foreground">Tipo</label>
-        <select id="fb-tipo" name="tipo" defaultValue={kind ?? ""} className={selectClass}>
-          <option value="">Todos</option>
-          <option value="bug">{FEEDBACK_KIND_LABELS.bug}</option>
-          <option value="improvement">{FEEDBACK_KIND_LABELS.improvement}</option>
-        </select>
+        <Select
+          id="fb-tipo"
+          name="tipo"
+          defaultValue={kind ?? ""}
+          className="min-w-40"
+          options={[
+            { value: "", label: "Todos" },
+            { value: "bug", label: FEEDBACK_KIND_LABELS.bug },
+            { value: "improvement", label: FEEDBACK_KIND_LABELS.improvement },
+          ]}
+        />
         <label htmlFor="fb-seccion" className="text-sm text-muted-foreground">Sección</label>
-        <select id="fb-seccion" name="seccion" defaultValue={section ?? ""} className={selectClass}>
-          <option value="">Todas</option>
-          {FEEDBACK_SECTIONS.map((value) => (
-            <option key={value} value={value}>{FEEDBACK_SECTION_LABELS[value]}</option>
-          ))}
-        </select>
+        <Select
+          id="fb-seccion"
+          name="seccion"
+          defaultValue={section ?? ""}
+          className="min-w-40"
+          options={[{ value: "", label: "Todas" }, ...FEEDBACK_SECTIONS.map((value) => ({ value, label: FEEDBACK_SECTION_LABELS[value] }))]}
+        />
         <Button type="submit" variant="outline" size="sm">Filtrar</Button>
       </form>
 

@@ -3,18 +3,24 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FEEDBACK_MAX_LENGTH, FEEDBACK_SECTIONS, type FeedbackKind, type FeedbackSection } from "@/domain/feedback";
 import { FEEDBACK_SECTION_LABELS } from "@/lib/labels";
 import { submitFeedbackAction, type FeedbackState } from "../actions";
-
-const selectClass = "h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs";
 
 /** R-COM-02, R-COM-05: la seccion solo se pide en un fallo y viene marcada segun la ruta de origen. */
 export function FeedbackForm({ defaultSection, path }: { defaultSection: FeedbackSection; path: string }) {
   const [state, action, pending] = useActionState<FeedbackState, FormData>(submitFeedbackAction, null);
   const [kind, setKind] = useState<FeedbackKind>("bug");
   const formRef = useRef<HTMLFormElement>(null);
+  // El desplegable guarda su valor en estado: remontarlo tras enviar lo devuelve a la seccion de origen.
+  const [resetKey, setResetKey] = useState(0);
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    if (state?.ok) setResetKey((k) => k + 1);
+  }
 
   useEffect(() => {
     if (state?.ok) formRef.current?.reset();
@@ -46,22 +52,17 @@ export function FeedbackForm({ defaultSection, path }: { defaultSection: Feedbac
       </fieldset>
 
       {kind === "bug" ? (
-        <div className="grid gap-1.5 sm:max-w-sm">
+        <div className="grid content-start gap-1.5 sm:max-w-sm">
           <Label htmlFor="fb-section">Sección donde ocurrió</Label>
-          <select
+          <Select
+            key={resetKey}
             id="fb-section"
             name="section"
             defaultValue={defaultSection}
+            options={FEEDBACK_SECTIONS.map((section) => ({ value: section, label: FEEDBACK_SECTION_LABELS[section] }))}
             aria-invalid={errors?.section ? true : undefined}
             aria-describedby={errors?.section ? "fb-section-error" : undefined}
-            className={selectClass}
-          >
-            {FEEDBACK_SECTIONS.map((section) => (
-              <option key={section} value={section}>
-                {FEEDBACK_SECTION_LABELS[section]}
-              </option>
-            ))}
-          </select>
+          />
           {errors?.section ? <p id="fb-section-error" className="text-sm text-destructive">{errors.section}</p> : null}
         </div>
       ) : null}
