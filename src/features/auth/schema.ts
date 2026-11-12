@@ -8,3 +8,8 @@ export const signUpSchema = z.object({
   // R-USR-38
   password: z.string().min(PASSWORD_MIN_LENGTH, `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres`),
 });
+
+// R-USR-49, R-USR-03
+export const resendVerificationSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Correo electrónico no válido")),
+});
