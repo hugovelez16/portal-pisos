@@ -1,5 +1,5 @@
 import { hashPassword } from "better-auth/crypto";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 
@@ -52,4 +52,19 @@ export async function countRowsFor(table: "property" | "user", email: string): P
   } finally {
     await sql.end();
   }
+}
+
+/** Elige una opcion de un desplegable propio (`Select`): abre el boton y pulsa la opcion por su texto. */
+export async function chooseOption(trigger: Locator, option: string | RegExp, exact = true): Promise<void> {
+  await trigger.click();
+  await trigger.page().getByRole("option", { name: option, exact }).click();
+}
+
+/** Abre un desplegable propio, devuelve el texto de todas sus opciones y lo cierra. */
+export async function optionTexts(trigger: Locator): Promise<string[]> {
+  await trigger.click();
+  const page = trigger.page();
+  const texts = await page.getByRole("option").allInnerTexts();
+  await page.keyboard.press("Escape");
+  return texts.map((t) => t.trim());
 }

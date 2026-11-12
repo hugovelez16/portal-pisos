@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SERVICE_TYPES } from "@/domain/lease";
 import { SERVICE_TYPE_LABELS } from "@/lib/labels";
@@ -33,9 +34,6 @@ type Props = {
   showTermination?: boolean;
 };
 
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
-
 function Err({ id, message }: { id: string; message?: string }) {
   return message ? (
     <p id={id} className="text-sm text-destructive">
@@ -58,7 +56,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
   const stateKey = typed ? Object.values(typed).join("|") : "init";
 
   const field = (name: keyof LeaseFormValues & keyof typeof errors, label: string, extra: React.ComponentProps<"input"> = {}) => (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <Label htmlFor={name}>{label}</Label>
       <Input
         id={name}
@@ -87,22 +85,16 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
       <input type="hidden" name="propertyId" value={values.propertyId} />
       <div className="grid gap-1.5">
         <Label htmlFor="tenantId">Inquilino titular</Label>
-        <select
+        <Select
           key={stateKey}
           id="tenantId"
           name="tenantId"
           defaultValue={values.tenantId}
-          className={selectClass}
+          placeholder="Elige un inquilino"
+          options={tenants.map((t) => ({ value: t.id, label: t.label }))}
           aria-invalid={errors.tenantId ? true : undefined}
           aria-describedby={errors.tenantId ? "tenantId-error" : undefined}
-        >
-          <option value="">Elige un inquilino</option>
-          {tenants.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}
-            </option>
-          ))}
-        </select>
+        />
         <Err id="tenantId-error" message={errors.tenantId} />
         {tenants.length === 0 ? (
           <p className="text-xs text-muted-foreground">

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, createVerifiedUser } from "./helpers";
+import { PASSWORD, chooseOption, createVerifiedUser } from "./helpers";
 
 async function newUser(page: Page, tag: string) {
   const email = `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -14,7 +14,7 @@ async function newUser(page: Page, tag: string) {
 async function newProperty(page: Page, alias: string) {
   await page.goto("/inmuebles/nuevo", { waitUntil: "networkidle" });
   await page.getByLabel("Alias").fill(alias);
-  await page.getByLabel("Tipo de vía").fill("Calle");
+  await chooseOption(page.getByLabel("Tipo de vía"), "Calle");
   await page.getByLabel("Nombre de la vía").fill("Mayor");
   await page.getByLabel("Número", { exact: true }).fill("12");
   await page.getByLabel("Código postal").fill("28013");
@@ -33,8 +33,8 @@ async function newTransaction(
   await page.getByText(v.kind, { exact: true }).first().click();
   await page.getByLabel("Importe (€)").fill(v.amount);
   await page.getByLabel("Fecha").fill(v.date);
-  await page.getByLabel("Inmueble").selectOption({ label: v.property });
-  await page.getByLabel("Categoría").selectOption({ label: v.category });
+  await chooseOption(page.getByLabel("Inmueble"), v.property);
+  await chooseOption(page.getByLabel("Categoría"), v.category);
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
 }
@@ -86,7 +86,7 @@ test("panel y resumen: totales del mes y del año, comparativa y archivados", as
 
   // Un inmueble, año en curso: desglose mensual y gastos por categoría.
   await page.goto("/resumen", { waitUntil: "networkidle" });
-  await page.locator("#resumen-inmueble").selectOption({ label: "Piso Centro" });
+  await chooseOption(page.locator("#resumen-inmueble"), "Piso Centro");
   await page.getByRole("button", { name: "Ver" }).click();
   await expect(page.getByRole("region", { name: "Gastos por categoría" })).toContainText("Luz");
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(13);
@@ -106,7 +106,8 @@ test("el resumen de un usuario no incluye los datos de otro", async ({ browser }
   await newTransaction(owner, { kind: "Ingreso", amount: "999", date: today, property: "Privado Resumen", category: "Alquiler" });
   await owner.goto("/resumen", { waitUntil: "networkidle" });
   await expect(owner.getByRole("table")).toContainText("999,00 €");
-  const propertyId = await owner.locator("#resumen-inmueble").locator("option", { hasText: "Privado Resumen" }).getAttribute("value");
+  await chooseOption(owner.locator("#resumen-inmueble"), "Privado Resumen");
+  const propertyId = await owner.locator("input[name=inmueble]").inputValue();
 
   const otherContext = await browser.newContext();
   const other = await otherContext.newPage();

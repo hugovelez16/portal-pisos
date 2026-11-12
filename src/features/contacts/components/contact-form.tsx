@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { ContactFormState } from "../actions";
 
@@ -13,9 +14,6 @@ export type ContactFormValues = { name: string; roleId: string; phone: string; e
 export const EMPTY_CONTACT: ContactFormValues = { name: "", roleId: "", phone: "", email: "", notes: "" };
 
 export type RoleOption = { id: string; name: string; archived: boolean };
-
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 type Props = {
   action: (state: ContactFormState, formData: FormData) => Promise<ContactFormState>;
@@ -42,7 +40,7 @@ export function ContactForm({ action, initial, baseRoles, ownRoles, submitLabel,
   // React reinicia el formulario tras cada action; remontar el select hace que tome lo escrito.
   const stateKey = state?.values ? Object.values(state.values).join("|") : "init";
   const text = (name: "name" | "phone" | "email", label: string, extra: React.ComponentProps<"input"> = {}) => (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <Label htmlFor={name}>{label}</Label>
       <Input
         id={name}
@@ -70,37 +68,23 @@ export function ContactForm({ action, initial, baseRoles, ownRoles, submitLabel,
 
       <div className="grid gap-4 sm:grid-cols-2">
         {text("name", "Nombre", { placeholder: "Juan Fontanero" })}
-        <div className="grid gap-1.5">
+        <div className="grid content-start gap-1.5">
           <Label htmlFor="roleId">
             Rol u oficio <span className="font-normal text-muted-foreground">(opcional)</span>
           </Label>
-          <select
+          <Select
             key={stateKey}
             id="roleId"
             name="roleId"
             defaultValue={values.roleId}
-            className={selectClass}
+            options={[
+              { value: "", label: "Sin rol" },
+              ...baseRoles.map((role) => ({ value: role.id, label: role.name })),
+              ...ownRoles.map((role) => ({ value: role.id, label: role.archived ? `${role.name} (archivado)` : role.name })),
+            ]}
             aria-invalid={errors.roleId ? true : undefined}
             aria-describedby={errors.roleId ? "roleId-error" : undefined}
-          >
-            <option value="">Sin rol</option>
-            <optgroup label="Base">
-              {baseRoles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </optgroup>
-            {ownRoles.length > 0 ? (
-              <optgroup label="Tuyos">
-                {ownRoles.map((role) => (
-                  <option key={role.id} value={role.id}>
-                    {role.archived ? `${role.name} (archivado)` : role.name}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
-          </select>
+          />
           <Err id="roleId-error" message={errors.roleId} />
           <Link href="/contactos/roles" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
             Gestionar mis roles

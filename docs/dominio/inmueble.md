@@ -16,7 +16,7 @@ registrales y notas libres. Cuelgan de él los contratos de servicio
 | Identificador | `id` | identificador | Sí | Lo asigna el sistema |
 | Propietario | `owner_id` | referencia a `user` | Sí | Usuario de la sesión al crear |
 | Alias | `alias` | texto | Sí | Nombre corto para listados, p. ej. "Piso Centro" |
-| Tipo de vía | `streetType` | texto | Sí | Calle, avenida, plaza, paseo... |
+| Tipo de vía | `streetType` | texto | Sí | Uno de la lista cerrada de R-INM-28 o, con "Otro", el texto propio |
 | Nombre de la vía | `streetName` | texto | Sí | |
 | Número | `streetNumber` | texto | Sí | Texto: "12", "12 bis", "s/n" |
 | Portal | `block` | texto | No | |
@@ -108,6 +108,16 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   Bloquear la cuenta no borra ni modifica sus inmuebles. El detalle de
   cuentas está en `usuario.md` (R-USR-25).
 
+- **R-INM-28.** `streetType` es uno de la lista cerrada de tipos de vía
+  habituales en España (calle, avenida, plaza, paseo, camino, ronda,
+  travesía, glorieta, carretera, urbanización, polígono y otros del INE y
+  Catastro, en `src/domain/street-type.ts`) o "Otro". Con "Otro", el
+  formulario pide un texto obligatorio (sin espacios en los extremos, R-INM-07)
+  y ese texto es lo que se guarda. Un valor fuera de la lista sin "Otro" se
+  rechaza. Los inmuebles guardados antes de la lista cerrada con un tipo que no
+  está en ella no cambian en la base: la edición los muestra como "Otro" con su
+  texto.
+
 ## Casos límite
 
 | Caso | Resultado | Regla |
@@ -116,6 +126,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | `alias` = `"  Piso Centro  "` | Se guarda `"Piso Centro"` | R-INM-07 |
 | `postalCode` = `"2800"` o `"28A01"` | Se rechaza | R-INM-17 |
 | `streetNumber` = `"s/n"` | Se acepta | R-INM-18 |
+| `streetType` = `"Cale"` | Se rechaza | R-INM-28 |
+| `streetType` = `"Otro"` sin texto, o con `"   "` | Se rechaza | R-INM-28 |
+| `streetType` = `"Otro"` con `"Corrala"` | Se guarda `"Corrala"` | R-INM-28 |
 | `cadastralReference` = `"9872023 vh5797s 0001 wx"` | Se guarda `"9872023VH5797S0001WX"` | R-INM-19 |
 | `cadastralReference` con 19 caracteres o con `-` | Se rechaza | R-INM-19 |
 | Dos inmuebles del mismo usuario con igual `cadastralReference` | Se rechaza el segundo | R-INM-20 |

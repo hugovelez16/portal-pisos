@@ -8,7 +8,7 @@ el mismo PR que lo introduce.
 |---|---|---|
 | Inmueble, piso | `Property` | |
 | Alias | `alias` | Nombre corto del inmueble para listados |
-| Tipo de vía | `streetType` | Campo de `Property`: calle, avenida, plaza... |
+| Tipo de vía | `streetType` | Campo de `Property`: uno de una lista cerrada (calle, avenida, plaza...) o "Otro" con texto propio (R-INM-28) |
 | Nombre de la vía | `streetName` | Campo de `Property` |
 | Número | `streetNumber` | Campo de `Property`, texto ("12 bis", "s/n") |
 | Portal | `block` | Campo de `Property` |

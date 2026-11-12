@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, createVerifiedUser, goToNav } from "./helpers";
+import { PASSWORD, chooseOption, createVerifiedUser, goToNav } from "./helpers";
 
 async function login(page: Page, email: string) {
   await page.goto("/login", { waitUntil: "networkidle" });
@@ -17,7 +17,7 @@ async function newUser(page: Page, tag: string) {
 
 async function fillRequired(page: Page, alias: string) {
   await page.getByLabel("Alias").fill(alias);
-  await page.getByLabel("Tipo de vía").fill("Calle");
+  await chooseOption(page.getByLabel("Tipo de vía"), "Calle");
   await page.getByLabel("Nombre de la vía").fill("Mayor");
   await page.getByLabel("Número", { exact: true }).fill("12 bis");
   await page.getByLabel("Código postal").fill("28013");
@@ -96,6 +96,21 @@ test("la referencia catastral es unica por usuario pero la direccion no", async 
   await page.getByLabel("Referencia catastral").fill("9872023vh5797s0001wx");
   await page.getByRole("button", { name: "Guardar inmueble" }).click();
   await expect(page.getByText("Ya tienes otro inmueble con esta referencia catastral")).toBeVisible();
+});
+
+// R-INM-02: tipo de via "Otro" con texto libre
+test("el tipo de via Otro exige texto y se muestra en el detalle", async ({ page }) => {
+  await newUser(page, "tipo-via");
+  await page.goto("/inmuebles/nuevo", { waitUntil: "networkidle" });
+  await fillRequired(page, "Piso Corrala");
+  await chooseOption(page.getByLabel("Tipo de vía"), "Otro");
+  await page.getByRole("button", { name: "Guardar inmueble" }).click();
+  await expect(page.getByText("Escribe el tipo de vía")).toBeVisible();
+
+  await page.getByLabel("Otro tipo de vía").fill("Corrala");
+  await page.getByRole("button", { name: "Guardar inmueble" }).click();
+  await expect(page.getByRole("heading", { name: "Piso Corrala" })).toBeVisible();
+  await expect(page.getByText("Corrala Mayor, 12 bis")).toBeVisible();
 });
 
 // R-INM-04, R-INM-05, R-INM-03

@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { HOLDERS, PERIODICITIES, SERVICE_TYPES } from "@/domain/service-contract";
 import { HOLDER_LABELS, PERIODICITY_LABELS, SERVICE_TYPE_LABELS } from "@/lib/labels";
@@ -38,9 +39,6 @@ type Props = {
   cancelHref: string;
 };
 
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
-
 function Err({ id, message }: { id: string; message?: string }) {
   return message ? (
     <p id={id} className="text-sm text-destructive">
@@ -60,7 +58,7 @@ export function ServiceContractForm({ action, initial, tenants, contacts, submit
   const stateKey = state?.values ? Object.values(state.values).join("|") : "init";
 
   const text = (name: keyof ServiceContractFormValues, label: string, extra: React.ComponentProps<"input"> = {}) => (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <Label htmlFor={name}>{label}</Label>
       <Input
         id={name}
@@ -74,26 +72,21 @@ export function ServiceContractForm({ action, initial, tenants, contacts, submit
     </div>
   );
 
-  const select = (name: "serviceType" | "holder" | "tenantId" | "contactId" | "periodicity", label: string, empty: string, options: Option[], extra: React.ComponentProps<"select"> = {}) => (
-    <div className="grid gap-1.5">
+  const select = (name: "serviceType" | "holder" | "tenantId" | "contactId" | "periodicity", label: string, empty: string, options: Option[], onValueChange?: (value: string) => void) => (
+    <div className="grid content-start gap-1.5">
       <Label htmlFor={name}>{label}</Label>
-      <select
+      <Select
         key={`${name}-${stateKey}`}
         id={name}
         name={name}
         defaultValue={values[name]}
-        className={selectClass}
+        // "Elige..." es un aviso sin valor; "Sin..." es una opcion real que vacia el campo.
+        placeholder={empty.startsWith("Elige") ? empty : undefined}
+        options={[...(empty.startsWith("Elige") ? [] : [{ value: "", label: empty }]), ...options.map((o) => ({ value: o.id, label: o.label }))]}
+        onValueChange={onValueChange}
         aria-invalid={errors[name] ? true : undefined}
         aria-describedby={errors[name] ? `${name}-error` : undefined}
-        {...extra}
-      >
-        <option value="">{empty}</option>
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      />
       <Err id={`${name}-error`} message={errors[name]} />
     </div>
   );
@@ -115,9 +108,7 @@ export function ServiceContractForm({ action, initial, tenants, contacts, submit
         {text("provider", "Proveedor", { placeholder: "Iberdrola" })}
         {text("contractNumber", "Número de contrato o póliza (opcional)")}
         {select("contactId", "Contacto de la agenda (opcional)", "Sin contacto", contacts)}
-        {select("holder", "Titular", "Elige el titular", HOLDERS.map((h) => ({ id: h, label: HOLDER_LABELS[h] })), {
-          onChange: (event) => setHolder(event.target.value),
-        })}
+        {select("holder", "Titular", "Elige el titular", HOLDERS.map((h) => ({ id: h, label: HOLDER_LABELS[h] })), setHolder)}
         {visibleHolder === "tenant" ? select("tenantId", "Inquilino titular", "Elige un inquilino", tenants) : null}
         {visibleHolder === "other" ? text("holderName", "Nombre del titular") : null}
       </div>

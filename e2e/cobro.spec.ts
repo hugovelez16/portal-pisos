@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, createVerifiedUser } from "./helpers";
+import { PASSWORD, chooseOption, createVerifiedUser, optionTexts } from "./helpers";
 
 async function newUser(page: Page, tag: string) {
   const email = `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -14,7 +14,7 @@ async function newUser(page: Page, tag: string) {
 async function newProperty(page: Page, alias: string) {
   await page.goto("/inmuebles/nuevo", { waitUntil: "networkidle" });
   await page.getByLabel("Alias").fill(alias);
-  await page.getByLabel("Tipo de vía").fill("Calle");
+  await chooseOption(page.getByLabel("Tipo de vía"), "Calle");
   await page.getByLabel("Nombre de la vía").fill("Mayor");
   await page.getByLabel("Número", { exact: true }).fill("12");
   await page.getByLabel("Código postal").fill("28013");
@@ -38,7 +38,7 @@ async function newLease(page: Page, path: string, tenant: string, rent: string, 
   await page.getByRole("button", { name: "Guardar inquilino" }).click();
   await expect(page).toHaveURL(/\/inquilinos$/);
   await page.goto(`${path}/alquiler/nuevo`, { waitUntil: "networkidle" });
-  await page.getByLabel("Inquilino titular").selectOption({ label: tenant });
+  await chooseOption(page.getByLabel("Inquilino titular"), tenant);
   await page.getByLabel("Fecha de inicio").fill(iso(-60));
   await page.getByLabel("Fecha de fin").fill(iso(300));
   await page.getByLabel("Renta mensual (€)").fill(rent);
@@ -54,8 +54,8 @@ async function newExpense(page: Page, v: { amount: string; date: string; propert
   await page.getByText("Gasto", { exact: true }).first().click();
   await page.getByLabel("Importe (€)").fill(v.amount);
   await page.getByLabel("Fecha").fill(v.date);
-  await page.getByLabel("Inmueble").selectOption({ label: v.property });
-  await page.getByLabel("Categoría").selectOption({ label: v.category });
+  await chooseOption(page.getByLabel("Inmueble"), v.property);
+  await chooseOption(page.getByLabel("Categoría"), v.category);
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
 }
@@ -76,14 +76,13 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
 
   // R-MOV-17: la linea repercutida lleva importe valido.
   await page.getByRole("button", { name: "Añadir suministro" }).click();
-  await page.getByLabel("Suministro 1", { exact: true }).selectOption({ label: "Luz" });
+  await chooseOption(page.getByLabel("Suministro 1", { exact: true }), "Luz");
   await page.getByLabel("Importe del suministro 1 (€)").fill("10,555");
   await page.getByRole("button", { name: "Guardar cobro" }).click();
   await expect(page.getByText("El importe debe ser mayor que 0")).toBeVisible();
 
   // R-MOV-19, R-MOV-20: factura de origen y diferencia informativa; R-MOV-18: total = suma.
-  const invoice = await page.getByLabel("Factura de origen 1").locator("option", { hasText: "52,00 €" }).getAttribute("value");
-  await page.getByLabel("Factura de origen 1").selectOption(invoice!);
+  await chooseOption(page.getByLabel("Factura de origen 1"), /52,00/, false);
   await page.getByLabel("Importe del suministro 1 (€)").fill("45");
   await expect(page.getByText("asumes 7,00 €")).toBeVisible();
   await expect(page.getByTestId("collection-total")).toHaveText("745,00 €");
@@ -104,7 +103,7 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
   // Editar: renta base distinta; el total se recalcula (R-MOV-18).
   await page.goto("/movimientos", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: /^Editar Alquiler/ }).click();
-  await expect(page.getByLabel("Factura de origen 1")).not.toHaveValue("");
+  await expect(page.getByLabel("Factura de origen 1")).not.toHaveText("Sin factura");
   await page.getByLabel("Importe de la renta base (€)").fill("650");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page).toHaveURL(/pestana=movimientos$/);
@@ -113,7 +112,7 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
   // R-MOV-28: duplicar copia las lineas sin factura de origen.
   await page.getByRole("link", { name: /^Duplicar Alquiler/ }).click();
   await expect(page.getByLabel("Importe del suministro 1 (€)")).toHaveValue("45,00");
-  await expect(page.getByLabel("Factura de origen 1")).toHaveValue("");
+  await expect(page.getByLabel("Factura de origen 1")).toHaveText("Sin factura");
   await page.getByRole("button", { name: "Guardar cobro" }).click();
   await expect(page.getByText("+695,00 €")).toHaveCount(2);
 
@@ -131,7 +130,7 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
   expect(message).toContain("sin enlace");
   await expect(page.getByText("-52,00 €")).toHaveCount(0);
   await page.getByRole("link", { name: /^Editar Alquiler/ }).first().click();
-  await expect(page.getByLabel("Factura de origen 1")).toHaveValue("");
+  await expect(page.getByLabel("Factura de origen 1")).toHaveText("Sin factura");
 });
 
 // R-MOV-35, R-ALQ-19
@@ -142,16 +141,12 @@ test("una linea de un suministro que el contrato no repercute se rechaza", async
   await page.goto(`${path}/alquiler/${leaseId}/cobro/nuevo`, { waitUntil: "networkidle" });
 
   await page.getByRole("button", { name: "Añadir suministro" }).click();
-  await expect(page.getByLabel("Suministro 1", { exact: true }).locator("option", { hasText: "Gas" })).toHaveCount(0);
+  expect((await optionTexts(page.getByLabel("Suministro 1", { exact: true }))).filter((t) => t === "Gas")).toHaveLength(0);
   // Un cliente manipulado envia "gas" aunque no se ofrezca.
-  await page.getByLabel("Suministro 1", { exact: true }).evaluate((select) => {
-    const option = document.createElement("option");
-    option.value = "gas";
-    option.textContent = "Gas";
-    select.appendChild(option);
-  });
-  await page.getByLabel("Suministro 1", { exact: true }).selectOption("gas");
   await page.getByLabel("Importe del suministro 1 (€)").fill("20");
+  await page.locator("input[name=lineServiceType]").evaluate((input: HTMLInputElement) => {
+    input.value = "gas";
+  });
   await page.getByRole("button", { name: "Guardar cobro" }).click();
   await expect(page.getByText("El contrato no repercute este suministro")).toBeVisible();
 
@@ -170,8 +165,8 @@ test("un usuario no lee ni modifica los cobros de otro ni usa sus facturas o con
   await owner.goto(`${path}/alquiler/${leaseId}/cobro/nuevo`, { waitUntil: "networkidle" });
   await owner.getByRole("button", { name: "Añadir suministro" }).click();
   await owner.getByLabel("Importe del suministro 1 (€)").fill("30");
-  const expenseId = (await owner.getByLabel("Factura de origen 1").locator("option").nth(1).getAttribute("value"))!;
-  await owner.getByLabel("Factura de origen 1").selectOption(expenseId);
+  await chooseOption(owner.getByLabel("Factura de origen 1"), /80,00/, false);
+  const expenseId = await owner.locator("input[name=lineSourceExpenseId]").inputValue();
   await owner.getByRole("button", { name: "Guardar cobro" }).click();
   await expect(owner.getByText("+930,00 €")).toBeVisible();
   await owner.getByRole("link", { name: /^Editar Alquiler/ }).click();
@@ -195,13 +190,9 @@ test("un usuario no lee ni modifica los cobros de otro ni usa sus facturas o con
   await other.getByRole("link", { name: "Registrar cobro de Inquilino Propio" }).click();
   await other.getByRole("button", { name: "Añadir suministro" }).click();
   await other.getByLabel("Importe del suministro 1 (€)").fill("10");
-  await other.getByLabel("Factura de origen 1").evaluate((select, id) => {
-    const option = document.createElement("option");
-    option.value = id;
-    option.textContent = "Ajena";
-    select.appendChild(option);
+  await other.locator("input[name=lineSourceExpenseId]").evaluate((input: HTMLInputElement, id) => {
+    input.value = id;
   }, expenseId);
-  await other.getByLabel("Factura de origen 1").selectOption(expenseId);
   await other.getByRole("button", { name: "Guardar cobro" }).click();
   await expect(other.getByText("Esa factura no existe")).toBeVisible();
 

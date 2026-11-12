@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, createVerifiedUser } from "./helpers";
+import { PASSWORD, chooseOption, createVerifiedUser } from "./helpers";
 
 /** Recoge los errores de CSP que el navegador escribe en consola y los eventos securitypolicyviolation. */
 function watchCsp(page: Page): string[] {
@@ -65,7 +65,7 @@ test("login, alta de inmueble, registro y cambio de tema no producen errores de 
 
   await page.goto("/inmuebles/nuevo", { waitUntil: "networkidle" });
   await page.getByLabel("Alias").fill("Piso CSP");
-  await page.getByLabel("Tipo de vía").fill("Calle");
+  await chooseOption(page.getByLabel("Tipo de vía"), "Calle");
   await page.getByLabel("Nombre de la vía").fill("Mayor");
   await page.getByLabel("Número", { exact: true }).fill("1");
   await page.getByLabel("Código postal").fill("28013");

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, createVerifiedUser } from "./helpers";
+import { PASSWORD, chooseOption, createVerifiedUser, optionTexts } from "./helpers";
 
 async function newUser(page: Page, tag: string) {
   const email = `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -14,7 +14,7 @@ async function newUser(page: Page, tag: string) {
 async function newProperty(page: Page, alias: string) {
   await page.goto("/inmuebles/nuevo", { waitUntil: "networkidle" });
   await page.getByLabel("Alias").fill(alias);
-  await page.getByLabel("Tipo de vía").fill("Calle");
+  await chooseOption(page.getByLabel("Tipo de vía"), "Calle");
   await page.getByLabel("Nombre de la vía").fill("Mayor");
   await page.getByLabel("Número", { exact: true }).fill("12");
   await page.getByLabel("Código postal").fill("28013");
@@ -29,8 +29,8 @@ async function fillTransaction(page: Page, v: { kind: "Gasto" | "Ingreso"; amoun
   await page.getByText(v.kind, { exact: true }).first().click();
   await page.getByLabel("Importe (€)").fill(v.amount);
   await page.getByLabel("Fecha").fill(v.date);
-  await page.getByLabel("Inmueble").selectOption({ label: v.property });
-  await page.getByLabel("Categoría").selectOption({ label: v.category });
+  await chooseOption(page.getByLabel("Inmueble"), v.property);
+  await chooseOption(page.getByLabel("Categoría"), v.category);
 }
 
 // R-MOV-05, R-MOV-07, R-MOV-26, R-MOV-37, R-MOV-14, R-MOV-41
@@ -49,7 +49,7 @@ test("alta, filtros, edicion, duplicado y borrado de movimientos", async ({ page
   await expect(page.getByText("El importe debe ser mayor que 0")).toBeVisible();
 
   // R-MOV-37: con tipo Gasto no se ofrece una categoria de ingreso.
-  await expect(page.getByLabel("Categoría").locator("option", { hasText: "Alquiler" })).toHaveCount(0);
+  expect((await optionTexts(page.getByLabel("Categoría"))).filter((t) => t.includes("Alquiler"))).toHaveLength(0);
 
   // El formulario conserva lo escrito tras el error. React reinicia el formulario al terminar la action
   // (con el mismo valor, asi que toHaveValue no lo detecta): se espera a que el boton vuelva a estar
@@ -70,7 +70,7 @@ test("alta, filtros, edicion, duplicado y borrado de movimientos", async ({ page
   await expect(page.getByText("+700,00 €")).toBeVisible();
 
   // Filtros por tipo e inmueble.
-  await page.locator("select[name=tipo]").selectOption("income");
+  await chooseOption(page.getByLabel("Tipo", { exact: true }), "Ingreso");
   await page.getByRole("button", { name: "Filtrar" }).click();
   await expect(page.getByText("+700,00 €")).toBeVisible();
   await expect(page.getByText("-52,50 €")).toHaveCount(0);
@@ -166,7 +166,7 @@ test("categorias propias: nombre unico, renombrar, borrar y archivar", async ({ 
   await expect(page.getByText("(archivada)")).toBeVisible();
 
   await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
-  await expect(page.getByLabel("Categoría").locator("option", { hasText: "Jardinería" })).toHaveCount(0);
+  expect((await optionTexts(page.getByLabel("Categoría"))).filter((t) => t.includes("Jardinería"))).toHaveLength(0);
 });
 
 // R-MOV-02, R-MOV-03, R-MOV-04, R-MOV-23

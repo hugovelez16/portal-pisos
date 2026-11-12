@@ -11,6 +11,7 @@ import {
   summarizeByProperty,
   type Period,
 } from "@/domain/summary";
+import { Select } from "@/components/ui/select";
 import { formatCents } from "@/domain/transaction";
 import { NetText } from "@/features/summary/components/net-text";
 import { PeriodNav, summaryHref } from "@/features/summary/components/period-nav";
@@ -22,8 +23,6 @@ import { todayInSpain } from "@/features/transactions/options";
 import { listTransactions } from "@/features/transactions/queries";
 
 export const dynamic = "force-dynamic";
-
-const selectClass = "h-9 w-full rounded-md border border-input bg-card px-3 text-sm sm:w-56";
 
 function lastDay(period: Extract<Period, { kind: "month" }>): string {
   const day = new Date(Date.UTC(period.year, period.month, 0)).getUTCDate();
@@ -58,18 +57,23 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
       ) : (
         <>
           <div className="flex flex-wrap items-end gap-4">
-            <form method="get" aria-label="Inmueble" className="grid gap-1">
+            <form method="get" aria-label="Inmueble" className="grid w-full gap-1 sm:w-auto">
               <input type="hidden" name="periodo" value={period.kind === "year" ? "anio" : "mes"} />
               <input type="hidden" name="fecha" value={periodValue(period)} />
               <label htmlFor="resumen-inmueble" className="text-sm font-medium">Inmueble</label>
-              <div className="flex gap-2">
-                <select id="resumen-inmueble" name="inmueble" defaultValue={selected?.id ?? ""} className={selectClass}>
-                  <option value="">Comparar todos</option>
-                  {properties.map((p) => (
-                    <option key={p.id} value={p.id}>{p.alias}{p.archivedAt ? " (archivado)" : ""}</option>
-                  ))}
-                </select>
-                <button type="submit" className="h-9 rounded-md border bg-background px-3 text-sm font-medium shadow-xs hover:bg-accent">Ver</button>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="w-full sm:w-56">
+                  <Select
+                    id="resumen-inmueble"
+                    name="inmueble"
+                    defaultValue={selected?.id ?? ""}
+                    options={[
+                      { value: "", label: "Comparar todos" },
+                      ...properties.map((p) => ({ value: p.id, label: `${p.alias}${p.archivedAt ? " (archivado)" : ""}` })),
+                    ]}
+                  />
+                </div>
+                <button type="submit" className="h-10 rounded-md border bg-background px-3 text-sm font-medium shadow-xs hover:bg-accent">Ver</button>
               </div>
             </form>
             <PeriodNav period={period} propertyId={selected?.id ?? null} />
