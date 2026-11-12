@@ -5,6 +5,8 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-12
+
 ### Añadido
 
 - Comentarios desde la app: la entrada "Enviar comentario" del menú abre `/comentarios`, donde el usuario elige fallo o mejora (con un fallo la sección es obligatoria y viene marcada según la ruta de origen; con una mejora no se pide), escribe de 10 a 2000 caracteres y se guarda con su usuario, la versión (`APP_VERSION`), la ruta y la fecha (nueva tabla `feedback`, máximo 10 por hora y usuario, el autor no los ve ni los edita); `/admin` tiene una pestaña "Comentarios" con la lista de más nuevo a más antiguo, filtros por tipo y sección y "Marcar como revisado", solo para admins por la capa de políticas; se borran con la cuenta y no hay email de aviso; reglas `R-COM-01` a `R-COM-11` en `docs/dominio/comentario.md` (#145)
