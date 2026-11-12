@@ -30,3 +30,11 @@ export function canLinkContact(actor: Actor, contactOwnerId: string, propertyOwn
 export function canExportAccount(actor: Actor, accountId: string): boolean {
   return canAccessOwned(actor, accountId);
 }
+
+/**
+ * R-COM-07, R-COM-08: solo el admin lista los comentarios y los marca como revisados. El autor
+ * tampoco ve ni edita los suyos.
+ */
+export function canManageFeedback(actor: Actor): boolean {
+  return actor.role === "admin";
+}

@@ -37,3 +37,23 @@ export const PERIODICITY_LABELS = {
   semiannual: "Semestral",
   annual: "Anual",
 } as const;
+
+/** R-COM-01 */
+export const FEEDBACK_KIND_LABELS = {
+  bug: "Fallo",
+  improvement: "Mejora",
+} as const;
+
+/** R-COM-02 */
+export const FEEDBACK_SECTION_LABELS = {
+  panel: "Panel",
+  properties: "Inmuebles",
+  transactions: "Movimientos",
+  summary: "Resumen",
+  tenants: "Inquilinos y alquiler",
+  service_contracts: "Contratos de servicio",
+  contacts: "Contactos",
+  settings: "Ajustes y cuenta",
+  access: "Acceso (login, registro, verificación)",
+  general: "Genérico",
+} as const;

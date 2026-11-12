@@ -408,3 +408,32 @@ export const propertyContact = pgTable(
     index("property_contact_owner_id_idx").on(table.ownerId),
   ],
 );
+
+/**
+ * Comentario de un usuario: fallo o mejora (R-COM-*, docs/dominio/comentario.md). Borrar la cuenta
+ * borra sus comentarios (R-COM-10). `section` solo tiene valor si es un fallo (R-COM-02).
+ */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    section: text("section"),
+    message: text("message").notNull(),
+    appVersion: text("app_version").notNull(),
+    path: text("path").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    // R-COM-09: con valor, el admin lo marco como revisado.
+    reviewedAt: timestamp("reviewed_at"),
+  },
+  (table) => [
+    // R-COM-06: cuenta los envios recientes de un usuario.
+    index("feedback_owner_created_idx").on(table.ownerId, table.createdAt),
+    index("feedback_created_idx").on(table.createdAt),
+    check("feedback_kind_check", sql`${table.kind} in ('bug', 'improvement')`),
+    check("feedback_section_check", sql`(${table.kind} = 'bug') = (${table.section} is not null)`),
+  ],
+);

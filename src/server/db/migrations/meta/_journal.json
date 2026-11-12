@@ -64,6 +64,13 @@
       "when": 1794497895014,
       "tag": "0008_daily_crusher_hogan",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794512550657,
+      "tag": "0009_small_stingray",
+      "breakpoints": true
     }
   ]
 }

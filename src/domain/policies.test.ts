@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccessAdminPanel, canAccessOwned, canExportAccount, canLinkContact } from "./policies";
+import { canAccessAdminPanel, canAccessOwned, canExportAccount, canLinkContact, canManageFeedback } from "./policies";
 
 const user = { id: "u1", role: "user" } as const;
 const admin = { id: "a1", role: "admin" } as const;
@@ -69,5 +69,17 @@ describe("canExportAccount", () => {
   // R-USR-31
   it("el admin no exporta los datos de otra cuenta", () => {
     expect(canExportAccount(admin, "u1")).toBe(false);
+  });
+});
+
+describe("canManageFeedback", () => {
+  // R-COM-08
+  it("solo el admin lista y marca como revisados los comentarios", () => {
+    expect(canManageFeedback(admin)).toBe(true);
+  });
+
+  // R-COM-07, R-COM-08
+  it("un usuario normal no lista ni revisa comentarios, ni siquiera los suyos", () => {
+    expect(canManageFeedback(user)).toBe(false);
   });
 });
