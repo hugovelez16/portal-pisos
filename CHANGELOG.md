@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Revisión de seguridad antes de hacer público el repo: informe `docs/seguridad/revision-2026-11.md` (secretos en todo el historial, dependencias, aplicación, contenedores y pasos para publicar), `SECURITY.md` con cómo reportar vulnerabilidades, gateway en `nginx:1.28-alpine` e imagen `app-tools` sin root (#112)
 - Landing pública en `/` con hero, funciones de v1, privacidad y llamada a la acción (Entrar y Crear cuenta), huecos `LandingShot` para capturas en `public/landing/<nombre>.webp`, metadatos SEO y Open Graph y `robots.txt` que indexa la landing y no las rutas privadas; con sesión, `/` redirige a `/panel` y al cerrar sesión se vuelve a la landing (#113)
 - Panel de administración en `/admin`: entrada "Administración" en el menú solo para admins, lista de usuarios con metadatos y contadores (sin datos de negocio), métricas básicas, bloqueo indefinido con motivo, desbloqueo y eliminación inmediata de cuentas; un admin no puede bloquear ni eliminar a otro admin ni a sí mismo, y el login de una cuenta bloqueada muestra "Tu cuenta está bloqueada" (#114)
 - Cobro de alquiler con líneas: desde la pestaña Alquiler de un contrato se registra un ingreso con renta base y una línea por suministro repercutido (solo de los tipos del contrato), cada una con su factura de origen opcional; el total es la suma de las líneas, se edita y se duplica sin copiar las facturas, y borrar el gasto de origen avisa y deja la línea sin enlace (#102)

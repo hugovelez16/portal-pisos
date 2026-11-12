@@ -38,6 +38,8 @@ test('cada fichero de dominio tiene 200 lineas o menos', () => {
 const obligatorios = [
   'README.md',
   'CHANGELOG.md',
+  'SECURITY.md',
+  'docs/seguridad/revision-2026-11.md',
   'docs/README.md',
   'docs/producto/vision.md',
   'docs/producto/glosario.md',
