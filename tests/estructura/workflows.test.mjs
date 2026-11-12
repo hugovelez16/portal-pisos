@@ -31,12 +31,10 @@ for (const entorno of ['dev', 'prod']) {
     assert.match(b, /cache-to: type=gha,scope=\$\{\{ matrix\.imagen \}\},mode=max/);
   });
 
-  test(`deploy-${entorno}: deploy no construye y verifica la version servida`, () => {
+  test(`deploy-${entorno}: deploy no construye y el webhook falla con error HTTP`, () => {
     const d = job(wf, 'deploy');
     assert.doesNotMatch(d, /build-push-action/);
-    assert.match(d, /\/api\/health/);
-    assert.match(d, /\[ERROR\]/);
-    assert.match(d, /exit 1/);
+    assert.match(d, /curl --fail/);
   });
 
   test(`deploy-${entorno}: el tag git es idempotente y vive fuera de deploy`, () => {
@@ -50,6 +48,22 @@ for (const entorno of ['dev', 'prod']) {
     }
   });
 }
+
+test('deploy-dev: no verifica la version servida ni usa APP_URL_DEV', () => {
+  const d = job(leer('.github/workflows/deploy-dev.yml'), 'deploy');
+  assert.doesNotMatch(d, /\/api\/health/);
+  assert.doesNotMatch(d, /APP_URL/);
+  assert.doesNotMatch(d, /Verificar la versi/);
+});
+
+test('deploy-prod: verifica /api/health y falla si falta APP_URL_PROD', () => {
+  const d = job(leer('.github/workflows/deploy-prod.yml'), 'deploy');
+  assert.match(d, /vars\.APP_URL_PROD/);
+  assert.match(d, /\/api\/health/);
+  assert.match(d, /Falta la variable APP_URL_PROD/);
+  assert.doesNotMatch(d, /::warning::\[WARNING\] Falta la variable APP_URL_PROD/);
+  assert.match(d, /::error::\[ERROR\] Falta la variable APP_URL_PROD[^\n]*\n\s+exit 1/);
+});
 
 test('ci: calidad junta lint, typecheck y unit; concurrency cancela', () => {
   const ci = leer('.github/workflows/ci.yml');

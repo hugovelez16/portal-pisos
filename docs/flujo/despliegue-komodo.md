@@ -153,7 +153,17 @@ gh secret list --repo hugovelez16/portal-pisos
 ```
 
 Si faltan estos secretos, `deploy-dev` sigue publicando imágenes y solo omite
-el webhook con un `[WARNING]`.
+el webhook con un `[WARNING]`. `deploy-dev` solo comprueba que Komodo responde
+al webhook sin error HTTP: no verifica la versión servida, porque
+`pisos.home.com` es interno y GitHub Actions no llega.
+
+Para prod hace falta además la variable del repositorio (no secreta)
+`APP_URL_PROD`, con la URL pública de producción. `deploy-prod` la usa para
+verificar `/api/health` y **falla con `[ERROR]` si no existe**:
+
+```bash
+gh variable set APP_URL_PROD --repo hugovelez16/portal-pisos --body "https://<dominio-de-prod>"
+```
 
 ## 7. Host en Nginx Proxy Manager
 
@@ -265,6 +275,7 @@ Mismo compose y mismos pasos, con estos cambios (`deploy/env/prod.env.example`):
 | `BETTER_AUTH_URL` | `https://pisos.home.com` | dominio de prod (marcador, #28) |
 | `APP_PORT` | `3010` | otro puerto libre, por ejemplo `3000` |
 | Secreto de GitHub de la URL | `KOMODO_WEBHOOK_URL_DEV` | `KOMODO_WEBHOOK_URL_PROD` |
+| Verificación del deploy | solo el webhook (sin `APP_URL`) | `/api/health` en `APP_URL_PROD` (obligatoria) |
 | Workflow | `deploy-dev` | `deploy-prod` |
 | `COMPOSE_PROFILES` | sin definir (sin backups) | `backup` |
 | Host de NPM | `pisos.home.com` | dominio de prod, también en el Nginx del VPS (infra.md, "Cadena de red") |
