@@ -5,6 +5,20 @@
 # Rate limit de /api/auth por IP real del cliente (tras real_ip).
 limit_req_zone $binary_remote_addr zone=auth:10m rate=30r/m;
 
+# Par directo de confianza (mismos proxies que real_ip). $realip_remote_addr conserva la
+# direccion de la conexion aunque real_ip reescriba $remote_addr.
+geo $realip_remote_addr $par_confiable {
+    default 0;
+    include /tmp/trusted-proxies-geo.conf;
+}
+
+# X-Forwarded-Proto: solo se respeta si lo pone un proxy de confianza (NPM). Un cliente
+# que llegue directo no lo fija: la app recibe el esquema real de la conexion.
+map $par_confiable $proxy_x_forwarded_proto {
+    1       $http_x_forwarded_proto;
+    default $scheme;
+}
+
 # WebSockets: respeta Upgrade y Connection de la peticion original.
 map $http_upgrade $connection_upgrade {
     default upgrade;
@@ -21,7 +35,7 @@ server {
     # IP real del cliente: solo se confia en X-Forwarded-For si la conexion llega
     # de un proxy de confianza (VPS por tunel, NPM, red Docker). La lista la
     # genera 30-trusted-proxies.sh desde GATEWAY_TRUSTED_PROXIES.
-    include /etc/nginx/trusted-proxies.conf;
+    include /tmp/trusted-proxies.conf;
     real_ip_header X-Forwarded-For;
     real_ip_recursive on;
 

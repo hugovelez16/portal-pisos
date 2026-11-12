@@ -32,5 +32,10 @@ Manager (NPM) y un VPS con Nginx que hace de pasarela desde internet.
 - Dev y prod comparten máquina: si cae el host, caen los dos entornos.
 - Hay que configurar la confianza de `X-Forwarded-For` en el gateway para que
   el rate limit no use la IP de NPM.
+- Los contenedores del stack de prod se endurecen (#117): el gateway usa
+  `nginx-unprivileged` y el backup corre sin root; app, gateway y backup van con
+  `read_only: true`, `cap_drop: [ALL]` y `no-new-privileges`. El gateway solo
+  respeta `X-Forwarded-Proto` si la conexión viene de un proxy de confianza y su
+  IP de publicación se fija con `APP_BIND`.
 - Las Actions de un repo privado tienen 2000 min/mes gratis, así que el CI
   usa caché.

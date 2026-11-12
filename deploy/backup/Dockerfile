@@ -4,4 +4,8 @@ FROM postgres:16-alpine
 
 COPY backup.sh /backup.sh
 
+# Sin root: usuario postgres (uid 70) de la imagen. El destino del NAS debe ser escribible
+# por ese uid (o el de BACKUP_USER en el compose).
+USER postgres
+
 ENTRYPOINT ["sh", "/backup.sh"]

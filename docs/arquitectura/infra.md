@@ -25,9 +25,11 @@ app (Next.js standalone) ---> postgres (red interna del compose)
 
 ## Gateway y proxies de confianza
 
-El `gateway` publica en el host solo `APP_PORT` (3000 por defecto). La app y
-Postgres no publican puertos: el resto del stack es accesible únicamente por la
-red interna del compose.
+El `gateway` publica en el host solo `APP_PORT` (3000 por defecto), en la IP
+`APP_BIND` (todas las interfaces por defecto). Fija `APP_BIND` a la IP por la que
+llega NPM, o a `127.0.0.1` si NPM va en el mismo host; si no, limita con el
+cortafuegos del host el acceso a `APP_PORT` a NPM. La app y Postgres no publican
+puertos: el resto del stack es accesible únicamente por la red interna del compose.
 
 La IP real del cliente la pone el Nginx del VPS (`$remote_addr`) y la añade a
 `X-Forwarded-For` con `$proxy_add_x_forwarded_for`. El gateway usa
@@ -51,6 +53,11 @@ Otras reglas del gateway:
 
 - Hacia la app envía `X-Forwarded-For` con la IP real ya validada, no con lo que
   trajera el cliente.
+- `X-Forwarded-Proto` solo se respeta si la conexión directa viene de un proxy de
+  confianza (`geo` sobre `$realip_remote_addr`, con la misma lista). Un cliente
+  que llegue directo no lo fija: la app recibe el esquema de la conexión.
+- Corre sin root (`nginxinc/nginx-unprivileged`, uid 101, escucha en 8080).
+  `30-trusted-proxies.sh` escribe las listas en `/tmp`.
 - Rate limit en `/api/auth`: 30 peticiones por minuto y IP, con ráfaga de 10;
   responde 429 al superarlo.
 - Cabeceras: HSTS, `X-Content-Type-Options`, `Referrer-Policy` y
@@ -171,6 +178,19 @@ comando manual lleva `--profile backup`.
   revisa los logs del contenedor.
 - Backup manual: `docker compose -f deploy/docker-compose.prod.yml --profile backup run --rm backup once`.
 
+### Endurecimiento de los contenedores (prod)
+
+- `app`, `gateway` y `backup` llevan `read_only: true`, `cap_drop: [ALL]` y
+  `security_opt: [no-new-privileges:true]`; `migrate` lleva las dos últimas.
+  Postgres no: su entrypoint necesita cambiar de usuario.
+- Los `tmpfs` cubren lo que escriben: `/tmp` en los tres, `/app/.next/cache` en la
+  app y `/etc/nginx/conf.d` en el gateway (nginx genera ahí `default.conf`).
+- El backup corre como `BACKUP_USER` (por defecto `70:70`, el usuario `postgres` de la
+  imagen). La carpeta del NAS debe ser escribible por ese uid. Con NFS y `root_squash`
+  (lo habitual) root ya no escribiría como root, así que da la carpeta a ese uid en
+  el NAS o ajusta `BACKUP_USER` al uid propietario. Comprueba permisos y
+  `root_squash` con `docker compose ... run --rm backup once`.
+
 ### Variables de los stacks
 
 Valen para dev y prod (plantillas en `deploy/env/*.env.example`, sin secretos).
@@ -185,7 +205,8 @@ cada stack. Los valores no se versionan.
 | `POSTGRES_USER`, `POSTGRES_DB` | Usuario y base (por defecto `app`) |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Autenticación (obligatorias) |
 | `ADMIN_EMAILS`, `AUTH_RATE_LIMIT`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Como en `.env.example` |
-| `APP_PORT`, `GATEWAY_TRUSTED_PROXIES` | Puerto y proxies del gateway |
+| `APP_PORT`, `APP_BIND`, `GATEWAY_TRUSTED_PROXIES` | Puerto, IP de publicación (por defecto `0.0.0.0`) y proxies del gateway |
+| `BACKUP_USER` | Solo prod. uid:gid del backup (por defecto `70:70`) |
 | `COMPOSE_PROFILES` | `backup` en prod para activar el servicio `backup`; sin definir en dev |
 | `BACKUP_HOST_DIR` | Solo prod. Carpeta del NAS en el host (por defecto `/mnt/nas_backups/portal_pisos`) |
 | `BACKUP_TIME` | Hora del backup diario, `HH:MM` (por defecto `03:00`) |
