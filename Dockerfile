@@ -7,9 +7,11 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 # Imagen de herramientas: migraciones (usa tsx, no esta en la imagen de ejecucion).
+# Corre con el usuario node de la imagen base, no como root.
 FROM deps AS tools
 WORKDIR /app
-COPY . .
+COPY --chown=node:node . .
+USER node
 CMD ["npm", "run", "db:migrate"]
 
 FROM deps AS build
