@@ -55,9 +55,17 @@ export function parseChangelog(text: string): ChangelogSection[] {
   return sections;
 }
 
-/** `[Unreleased]` se oculta en prod: NODE_ENV=production y APP_VERSION de release (`vX.Y.Z`). */
+const RELEASE_RE = /^v?\d+\.\d+\.\d+$/;
+
+/** `[Unreleased]` se oculta en prod: NODE_ENV=production y APP_VERSION de release (`X.Y.Z` o `vX.Y.Z`, sin prerelease). */
 export function hidesUnreleased(env: { NODE_ENV?: string; APP_VERSION?: string }): boolean {
-  return env.NODE_ENV === "production" && (env.APP_VERSION ?? "").startsWith("v");
+  return env.NODE_ENV === "production" && RELEASE_RE.test(env.APP_VERSION ?? "");
+}
+
+/** Versión para mostrar: las de release llevan `v` (`v0.1.0`); `X.Y.Z-dev.N` y `dev` quedan tal cual. */
+export function formatVersion(version: string | undefined): string {
+  if (!version) return "dev";
+  return RELEASE_RE.test(version) && !version.startsWith("v") ? `v${version}` : version;
 }
 
 export function visibleSections(sections: ChangelogSection[], hideUnreleased: boolean): ChangelogSection[] {
