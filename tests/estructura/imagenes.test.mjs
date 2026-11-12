@@ -16,7 +16,7 @@ function servicio(compose, nombre) {
 test('gateway/Dockerfile parte de nginx 1.28-alpine y copia los tres ficheros', () => {
   assert.ok(existsSync(join(raiz, 'gateway/Dockerfile')));
   const d = leer('gateway/Dockerfile');
-  assert.match(d, /^FROM nginx:1\.28-alpine/m);
+  assert.match(d, /^FROM nginxinc\/nginx-unprivileged:1\.28-alpine/m);
   assert.match(d, /nginx\.conf\.template\s+\/etc\/nginx\/templates\/default\.conf\.template/);
   assert.match(d, /proxy-app\.conf\s+\/etc\/nginx\/proxy-app\.conf/);
   assert.match(d, /30-trusted-proxies\.sh\s+\/docker-entrypoint\.d\/30-trusted-proxies\.sh/);
@@ -24,7 +24,7 @@ test('gateway/Dockerfile parte de nginx 1.28-alpine y copia los tres ficheros', 
 
 test('el gateway de dev usa la misma version de nginx que la imagen', () => {
   const dev = leer('docker-compose.dev.yml');
-  assert.match(servicio(dev, 'gateway'), /image: nginx:1\.28-alpine/);
+  assert.match(servicio(dev, 'gateway'), /image: nginxinc\/nginx-unprivileged:1\.28-alpine/);
 });
 
 // Revision de seguridad (#112): la imagen app-tools (migraciones) no corre como root.

@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Contenedores de prod endurecidos: gateway en `nginx-unprivileged` y backup sin root, `read_only` con `tmpfs`, `cap_drop: [ALL]` y `no-new-privileges` en app, gateway y backup, `X-Forwarded-Proto` solo desde proxies de confianza y `APP_BIND` para fijar la IP de publicación del gateway (#117)
 - Agenda de contactos: alta, edición, borrado y filtro por rol en `/contactos`, roles base sembrados en la migración y roles propios en `/contactos/roles` (se archivan si tienen contactos), y pestaña Contactos de la ficha de inmueble para vincular y desvincular contactos (no con el inmueble archivado); borrar un contacto borra sus vínculos y borrar un inmueble no borra los contactos (#126)
 - `deploy-dev` ya no verifica la versión servida ni usa `APP_URL_DEV` (solo comprueba que Komodo responde al webhook), y `deploy-prod` exige la variable `APP_URL_PROD`: si falta, el job falla con `[ERROR]` en vez de saltarse la verificación de `/api/health`; `infra.md` y la guía de Komodo lo documentan (#115)
 - Content-Security-Policy completa con nonce por petición generada en `src/proxy.ts` (`default-src 'self'`, `script-src` con nonce y `strict-dynamic`, `object-src 'none'`, `base-uri`, `form-action` y `frame-ancestors`; `unsafe-eval` solo en desarrollo); el gateway deja de enviar su CSP parcial para que haya una sola efectiva (#116)

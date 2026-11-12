@@ -25,6 +25,10 @@ services:
     image: ghcr.io/hugovelez16/portal-pisos/app-tools:${APP_VERSION:?define APP_VERSION}
     pull_policy: always
     restart: "no"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       postgres:
         condition: service_healthy
@@ -37,6 +41,14 @@ services:
     image: ghcr.io/hugovelez16/portal-pisos/app:${APP_VERSION:?define APP_VERSION}
     pull_policy: always
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:mode=1777
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -53,18 +65,38 @@ services:
     image: ghcr.io/hugovelez16/portal-pisos/app-gateway:${APP_VERSION:?define APP_VERSION}
     pull_policy: always
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d:mode=1777
     depends_on:
       - app
     environment:
       GATEWAY_TRUSTED_PROXIES: ${GATEWAY_TRUSTED_PROXIES:-10.192.168.107/32 127.0.0.0/8 172.16.0.0/12}
+    # APP_BIND fija la IP del host (la de NPM o 127.0.0.1 si NPM va en el mismo host);
+    # por defecto, todas las interfaces.
     ports:
-      - "${APP_PORT:-3000}:8080"
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-3000}:8080"
 
   backup:
     image: ghcr.io/hugovelez16/portal-pisos/app-backup:${APP_VERSION:?define APP_VERSION}
     pull_policy: always
     profiles: [backup]
     restart: unless-stopped
+    # Sin root. uid:gid con permiso de escritura en la carpeta del NAS (por defecto el
+    # usuario postgres de la imagen, 70:70).
+    user: "${BACKUP_USER:-70:70}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
     depends_on:
       postgres:
         condition: service_healthy
