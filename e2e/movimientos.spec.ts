@@ -51,9 +51,14 @@ test("alta, filtros, edicion, duplicado y borrado de movimientos", async ({ page
   // R-MOV-37: con tipo Gasto no se ofrece una categoria de ingreso.
   await expect(page.getByLabel("Categoría").locator("option", { hasText: "Alquiler" })).toHaveCount(0);
 
-  // El formulario conserva lo escrito tras el error; se espera a que React termine de reiniciarlo.
+  // El formulario conserva lo escrito tras el error. React reinicia el formulario al terminar la action
+  // (con el mismo valor, asi que toHaveValue no lo detecta): se espera a que el boton vuelva a estar
+  // activo y el campo marcado como invalido antes de escribir, o el reinicio pisa el valor nuevo.
+  await expect(page.getByLabel("Importe (€)")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("button", { name: "Guardar movimiento" })).toBeEnabled();
   await expect(page.getByLabel("Importe (€)")).toHaveValue("10,555");
   await page.getByLabel("Importe (€)").fill("52,5");
+  await expect(page.getByLabel("Importe (€)")).toHaveValue("52,5");
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
   await expect(page.getByText("-52,50 €")).toBeVisible();
