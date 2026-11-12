@@ -93,7 +93,7 @@ Las reglas R-USR-01 a R-USR-09, R-USR-37, R-USR-38 y R-USR-48 a R-USR-53
 - **R-USR-25.** Eliminar una cuenta borra la cuenta y todos sus datos:
   inmuebles con sus contratos de servicio, contratos de alquiler,
   movimientos y vínculos, más contactos, inquilinos, categorías y roles
-  propios, y sesiones. R-INM-14 no aplica (R-INM-27).
+  propios, comentarios (R-COM-10) y sesiones. R-INM-14 no aplica (R-INM-27).
 - **R-USR-26.** Una vez ejecutada (R-USR-42 o R-USR-43), la eliminación es
   definitiva: no se puede deshacer desde la app.
 - **R-USR-27.** Tras eliminar una cuenta, su `email` queda libre para un alta

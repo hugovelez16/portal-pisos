@@ -1,9 +1,10 @@
-import { count, eq, gte, max, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, max, sql, type SQL } from "drizzle-orm";
 import { activeSince } from "@/domain/admin";
 import type { Role } from "@/domain/roles";
-import { requireAdmin } from "@/server/auth/authorization";
+import type { FeedbackKind, FeedbackSection } from "@/domain/feedback";
+import { requireAdmin, requireFeedbackAdmin } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { property, session, transaction, user } from "@/server/db/schema";
+import { feedback, property, session, transaction, user } from "@/server/db/schema";
 
 /** R-USR-17: solo metadatos de cuenta. Ningun campo de contenido (R-USR-15). */
 export type AccountRow = {
@@ -99,4 +100,48 @@ export async function findAccount(id: string): Promise<{ id: string; role: Role;
     .limit(1);
   if (!row) return null;
   return { id: row.id, role: row.role === "admin" ? "admin" : "user", banned: row.banned };
+}
+
+export type FeedbackRow = {
+  id: string;
+  email: string;
+  kind: FeedbackKind;
+  section: FeedbackSection | null;
+  message: string;
+  appVersion: string;
+  path: string;
+  createdAt: Date;
+  reviewedAt: Date | null;
+};
+
+const FEEDBACK_LIMIT = 200;
+
+/** R-COM-08: lista para el admin, de mas nuevo a mas antiguo, con filtros por tipo y seccion. */
+export async function listFeedback(filters: { kind?: FeedbackKind; section?: FeedbackSection }): Promise<FeedbackRow[]> {
+  await requireFeedbackAdmin();
+  const conditions: SQL[] = [];
+  if (filters.kind) conditions.push(eq(feedback.kind, filters.kind));
+  if (filters.section) conditions.push(eq(feedback.section, filters.section));
+  const rows = await getDb()
+    .select({
+      id: feedback.id,
+      email: user.email,
+      kind: feedback.kind,
+      section: feedback.section,
+      message: feedback.message,
+      appVersion: feedback.appVersion,
+      path: feedback.path,
+      createdAt: feedback.createdAt,
+      reviewedAt: feedback.reviewedAt,
+    })
+    .from(feedback)
+    .innerJoin(user, eq(user.id, feedback.ownerId))
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(feedback.createdAt))
+    .limit(FEEDBACK_LIMIT);
+  return rows.map((row) => ({
+    ...row,
+    kind: row.kind === "bug" ? "bug" : "improvement",
+    section: (row.section as FeedbackSection | null) ?? null,
+  }));
 }

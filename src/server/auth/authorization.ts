@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { canAccessAdminPanel, canAccessOwned } from "@/domain/policies";
+import { canAccessAdminPanel, canAccessOwned, canManageFeedback } from "@/domain/policies";
 import { getSessionUser, type SessionUser } from "./session";
 
 /**
@@ -28,5 +28,12 @@ export async function requireAdmin(): Promise<SessionUser> {
 export async function requireOwner(ownerId: string): Promise<SessionUser> {
   const current = await requireUser();
   if (!canAccessOwned(current, ownerId)) notFound();
+  return current;
+}
+
+/** R-COM-08: solo `admin` lista y revisa comentarios; el resto recibe 404. */
+export async function requireFeedbackAdmin(): Promise<SessionUser> {
+  const current = await requireUser();
+  if (!canManageFeedback(current)) notFound();
   return current;
 }
