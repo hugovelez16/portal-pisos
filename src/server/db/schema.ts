@@ -13,9 +13,11 @@ export const user = pgTable("user", {
   banned: boolean("banned").notNull().default(false),
   banReason: text("ban_reason"),
   banExpires: timestamp("ban_expires"),
+  // R-USR-46: antelacion de los avisos de vencimiento, de 7 a 180 dias.
+  expiryNoticeDays: integer("expiry_notice_days").notNull().default(60),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => [check("user_expiry_notice_days_check", sql`${table.expiryNoticeDays} between 7 and 180`)]);
 
 export const session = pgTable("session", {
   id: text("id").primaryKey(),

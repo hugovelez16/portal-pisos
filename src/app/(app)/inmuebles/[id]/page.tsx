@@ -6,6 +6,7 @@ import { getProperty } from "@/features/properties/queries";
 import { Button } from "@/components/ui/button";
 import { LinkContactForm, UnlinkContactButton } from "@/features/contacts/components/property-contacts";
 import { listLinkableContacts, listPropertyContacts } from "@/features/contacts/queries";
+import { listNotices } from "@/features/notices/queries";
 import { LeaseList } from "@/features/leases/components/lease-list";
 import { listLeases, todayIso } from "@/features/leases/queries";
 import { ServiceContractList } from "@/features/service-contracts/components/service-contract-list";
@@ -25,6 +26,17 @@ function Item({ label, value, wide }: { label: string; value: string | null; wid
   );
 }
 
+/** R-USR-47: la pestaña del contrato con aviso lo indica. */
+function NoticeBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className="ml-1.5 inline-flex size-4 items-center justify-center rounded-full bg-warning text-[10px] font-semibold text-warning-foreground" title="Con aviso de vencimiento">
+      <span aria-hidden="true">{count}</span>
+      <span className="sr-only">{count === 1 ? "1 aviso de vencimiento" : `${count} avisos de vencimiento`}</span>
+    </span>
+  );
+}
+
 export default async function PropertyPage({
   params,
   searchParams,
@@ -41,6 +53,9 @@ export default async function PropertyPage({
   const showContacts = pestana === "contactos";
   const showServices = pestana === "servicios";
   const showData = !showTransactions && !showLeases && !showContacts && !showServices;
+  const { notices } = await listNotices();
+  const leaseNotices = notices.filter((n) => n.propertyId === p.id && n.kind === "lease").length;
+  const serviceNotices = notices.filter((n) => n.propertyId === p.id && n.kind === "service").length;
   const rows = showTransactions ? await listTransactions({ inmueble: p.id }) : [];
   const leases = showLeases ? await listLeases(p.id) : [];
   const services = showServices ? await listServiceContracts(p.id) : [];
@@ -92,6 +107,7 @@ export default async function PropertyPage({
           className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", showServices && "bg-background text-foreground shadow-sm")}
         >
           Servicios
+          <NoticeBadge count={serviceNotices} />
         </Link>
         <Link
           role="tab"
@@ -108,6 +124,7 @@ export default async function PropertyPage({
           className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", showLeases && "bg-background text-foreground shadow-sm")}
         >
           Alquiler
+          <NoticeBadge count={leaseNotices} />
         </Link>
         <Link
           role="tab"
