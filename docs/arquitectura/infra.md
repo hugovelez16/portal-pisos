@@ -53,8 +53,10 @@ Otras reglas del gateway:
   trajera el cliente.
 - Rate limit en `/api/auth`: 30 peticiones por minuto y IP, con ráfaga de 10;
   responde 429 al superarlo.
-- Cabeceras: HSTS, `X-Content-Type-Options`, `Referrer-Policy`,
-  `X-Frame-Options: DENY` y CSP `frame-ancestors 'none'`.
+- Cabeceras: HSTS, `X-Content-Type-Options`, `Referrer-Policy` y
+  `X-Frame-Options: DENY`. La CSP no la pone el gateway: la envía la app con un
+  nonce por petición (`src/proxy.ts`, `src/lib/csp.ts`), incluido
+  `frame-ancestors 'none'`.
 - Respeta `Upgrade` y `Connection` (WebSockets) y admite cuerpos de hasta 10 MB.
 - En local no se publica Postgres: para consultarlo usa
   `docker compose -f docker-compose.dev.yml exec postgres psql`. Para el e2e
