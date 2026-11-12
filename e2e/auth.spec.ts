@@ -10,7 +10,7 @@ async function login(page: Page, email: string, password: string) {
 
 test("la zona publica carga sin sesion", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Portal Pisos" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
 test("la zona privada redirige al login sin sesion", async ({ page }) => {

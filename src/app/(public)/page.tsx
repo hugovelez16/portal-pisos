@@ -1,23 +1,40 @@
-import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { buttonVariants } from "@/components/ui/button";
-import { LegalLinks } from "@/features/legal/components/legal-links";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/server/auth/session";
+import {
+  CallToAction,
+  Features,
+  Hero,
+  LandingFooter,
+  LandingHeader,
+  Privacy,
+} from "./components/landing-sections";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+const TITLE = "Portal Pisos: el cuaderno de tus pisos";
+const DESCRIPTION =
+  "Gestiona tus inmuebles, contratos de servicio, inquilinos, alquileres, gastos e ingresos en un solo sitio. Tus datos solo los ves tú.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", locale: "es_ES", siteName: "Portal Pisos" },
+};
+
+export default async function HomePage() {
+  if (await getSessionUser()) redirect("/panel");
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Portal Pisos</h1>
-        <ThemeToggle />
-      </div>
-      <p className="text-muted-foreground">Gestiona tus pisos, contratos, inquilinos, gastos e ingresos.</p>
-      <Link href="/registro" className={buttonVariants({ size: "lg" })}>
-        Crear cuenta
-      </Link>
-      <Link href="/login" className={buttonVariants({ size: "lg", variant: "outline" })}>
-        Iniciar sesión
-      </Link>
-      <LegalLinks />
-    </main>
+    <>
+      <LandingHeader />
+      <main>
+        <Hero />
+        <Features />
+        <Privacy />
+        <CallToAction />
+      </main>
+      <LandingFooter />
+    </>
   );
 }
