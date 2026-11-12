@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { OTHER_STREET_TYPE, STREET_TYPES, splitStreetType } from "@/domain/street-type";
 import type { PropertyFormState } from "../actions";
 import type { Property } from "../queries";
 import type { PropertyInput } from "../schema";
@@ -17,10 +19,10 @@ type Props = {
   cancelHref: string;
 };
 
-const TYPES_OF_STREET = ["Calle", "Avenida", "Plaza", "Paseo", "Camino"];
+const STREET_TYPE_OPTIONS = [...STREET_TYPES, OTHER_STREET_TYPE].map((type) => ({ value: type, label: type }));
 
 type FieldProps = {
-  name: keyof PropertyInput;
+  name: keyof PropertyInput | "streetTypeOther";
   label: string;
   optional?: boolean;
   hint?: string;
@@ -31,7 +33,7 @@ type FieldProps = {
 
 function Field({ name, label, optional, hint, className, error, initialValue, ...rest }: FieldProps) {
   return (
-    <div className={`grid gap-1.5 ${className ?? ""}`}>
+    <div className={`grid content-start gap-1.5 ${className ?? ""}`}>
       <Label htmlFor={name}>
         {label}
         {optional ? <span className="font-normal text-muted-foreground"> (opcional)</span> : null}
@@ -68,6 +70,11 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
     initialValue: state?.values?.[name] ?? (initial?.[name as keyof Property] as string | null | undefined) ?? "",
   });
 
+  /** R-INM-28: tipo de la lista y, con "Otro", el texto. Lo guardado fuera de la lista se muestra como "Otro". */
+  const storedStreet = splitStreetType(initial?.streetType ?? "");
+  const [streetType, setStreetType] = useState(state?.values?.streetType ?? storedStreet.type);
+  const streetTypeOther = state?.values?.streetTypeOther ?? storedStreet.other;
+
   return (
     <form action={formAction} className="space-y-8" noValidate>
       {state?.message ? (
@@ -87,12 +94,35 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
 
       <fieldset className="grid gap-4 sm:grid-cols-6">
         <legend className="font-display text-lg font-semibold">Dirección</legend>
-        <Field {...ctx("streetType")} name="streetType" label="Tipo de vía" list="tipos-via" placeholder="Calle" className="sm:col-span-2" />
-        <datalist id="tipos-via">
-          {TYPES_OF_STREET.map((type) => (
-            <option key={type} value={type} />
-          ))}
-        </datalist>
+        <div className="grid content-start gap-1.5 sm:col-span-2">
+          <Label htmlFor="streetType">Tipo de vía</Label>
+          <Select
+            id="streetType"
+            name="streetType"
+            options={STREET_TYPE_OPTIONS}
+            value={streetType}
+            onValueChange={setStreetType}
+            placeholder="Elige un tipo"
+            searchable
+            aria-invalid={errors.streetType ? true : undefined}
+            aria-describedby={errors.streetType ? "streetType-error" : undefined}
+          />
+          {errors.streetType ? (
+            <p id="streetType-error" className="text-sm text-destructive">
+              {errors.streetType}
+            </p>
+          ) : null}
+        </div>
+        {streetType === OTHER_STREET_TYPE ? (
+          <Field
+            name="streetTypeOther"
+            label="Otro tipo de vía"
+            placeholder="Corrala"
+            className="sm:col-span-4"
+            error={errors.streetTypeOther}
+            initialValue={streetTypeOther}
+          />
+        ) : null}
         <Field {...ctx("streetName")} name="streetName" label="Nombre de la vía" placeholder="Mayor" className="sm:col-span-3" />
         <Field {...ctx("streetNumber")} name="streetNumber" label="Número" placeholder="12" hint="12, 12 bis o s/n" className="sm:col-span-1" />
         <div className="grid grid-cols-2 gap-4 sm:col-span-6 sm:grid-cols-4">
