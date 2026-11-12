@@ -14,3 +14,11 @@ export function canAccessOwned(actor: Actor, ownerId: string): boolean {
 export function canAccessAdminPanel(actor: Actor): boolean {
   return actor.role === "admin";
 }
+
+/**
+ * R-CON-12: un vinculo une un contacto y un inmueble del mismo usuario. Si alguno es de otro,
+ * se rechaza como si no existiera (R-CON-04, R-CON-05, R-INM-05).
+ */
+export function canLinkContact(actor: Actor, contactOwnerId: string, propertyOwnerId: string): boolean {
+  return canAccessOwned(actor, contactOwnerId) && canAccessOwned(actor, propertyOwnerId);
+}
