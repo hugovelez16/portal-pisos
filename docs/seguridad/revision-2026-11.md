@@ -1,7 +1,8 @@
 # Revisión de seguridad 2026-11
 
 Revisión completa antes de hacer público el repositorio (#112), hecha el
-2026-11-11 sobre `develop` en `4fb5621`. Cubre secretos en todo el historial,
+2026-11-11 sobre `develop` en `4fb5621`, más el panel de administración y el
+cobro de alquiler que llegaron a `develop` durante la revisión. Cubre secretos en todo el historial,
 dependencias, aplicación, contenedores y despliegue, y lo que cambia al hacer
 público el repo.
 
@@ -57,7 +58,12 @@ Severidad: Alta, Media, Baja o Info.
   actions repiten el filtro `ownerId` en el `where`. Los `insert` fijan
   `ownerId: actor.id` y los esquemas Zod descartan cualquier `owner_id` del
   formulario. Las referencias cruzadas (inmueble, inquilino, categoría) se
-  comprueban contra el mismo dueño antes de guardarse.
+  comprueban contra el mismo dueño antes de guardarse. Lo que llegó a
+  `develop` durante la revisión también cumple: el cobro de alquiler
+  (`src/features/rent-collections/`) comprueba inmueble, contrato y gastos de
+  origen contra el dueño, y el panel `/admin` (`src/features/admin/`) exige
+  `requireAdmin()` en todas sus queries y actions y solo muestra metadatos y
+  recuentos, no el contenido de otros usuarios.
 - **Políticas.** `src/server/auth/authorization.ts` y
   `src/domain/policies.ts` son el único punto que decide; el rol `admin` no
   da acceso al contenido de otros. El plugin `admin` de Better Auth solo

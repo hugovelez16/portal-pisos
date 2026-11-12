@@ -1,7 +1,9 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { canModifyTransactions, centsToInput } from "@/domain/transaction";
+import { sourceExpenseDeletionWarning } from "@/domain/rent-collection";
+import { countLinesLinkedToExpense } from "@/features/rent-collections/queries";
 import { findProperty } from "@/features/properties/queries";
 import { updateTransactionAction } from "@/features/transactions/actions";
 import { DeleteTransactionButton } from "@/features/transactions/components/delete-button";
@@ -16,9 +18,13 @@ export default async function EditTransactionPage({ params }: { params: Promise<
   // R-MOV-04: el movimiento de otro usuario responde 404 igual que uno inexistente.
   const current = await findTransaction(id);
   if (!current) notFound();
+  // R-MOV-15: un cobro se edita en su pantalla, con sus lineas.
+  if (current.leaseId) redirect(`/inmuebles/${current.propertyId}/alquiler/${current.leaseId}/cobro/${current.id}/editar`);
   const owner = await findProperty(current.propertyId);
   if (!owner) notFound();
   const options = await loadFormOptions(current.categoryId);
+  // R-MOV-34: si el gasto es origen de lineas de cobro, se avisa antes de borrarlo.
+  const warning = sourceExpenseDeletionWarning(await countLinesLinkedToExpense(id));
 
   return (
     <main className="flex flex-col gap-4">
@@ -44,7 +50,7 @@ export default async function EditTransactionPage({ params }: { params: Promise<
             submitLabel="Guardar cambios"
             cancelHref="/movimientos"
           />
-          <DeleteTransactionButton id={id} />
+          <DeleteTransactionButton id={id} warning={warning} />
         </>
       ) : (
         <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">

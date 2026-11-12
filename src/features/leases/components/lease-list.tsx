@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Pencil, Receipt } from "lucide-react";
 import Link from "next/link";
 import { effectiveEndDate, isLeaseActive } from "@/domain/lease";
 import { formatCents } from "@/domain/transaction";
@@ -51,13 +51,22 @@ export function LeaseList({ rows, propertyId, today, editable }: { rows: LeaseRo
             </div>
           </dl>
           {editable ? (
-            <Link
-              href={`/inmuebles/${propertyId}/alquiler/${row.id}/editar`}
-              aria-label={`Editar contrato de ${row.tenantName}`}
-              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-              <Pencil className="size-3.5" /> Editar
-            </Link>
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              <Link
+                href={`/inmuebles/${propertyId}/alquiler/${row.id}/editar`}
+                aria-label={`Editar contrato de ${row.tenantName}`}
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <Pencil className="size-3.5" /> Editar
+              </Link>
+              <Link
+                href={`/inmuebles/${propertyId}/alquiler/${row.id}/cobro/nuevo`}
+                aria-label={`Registrar cobro de ${row.tenantName}`}
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <Receipt className="size-3.5" /> Registrar cobro
+              </Link>
+            </div>
           ) : null}
         </li>
       ))}
