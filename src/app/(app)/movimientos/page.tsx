@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { TransactionForm } from "@/features/transactions/components/transaction-form";
@@ -6,7 +6,7 @@ import { TransactionList } from "@/features/transactions/components/transaction-
 import { createTransactionAction } from "@/features/transactions/actions";
 import { loadFormOptions, todayInSpain } from "@/features/transactions/options";
 import { listTransactions } from "@/features/transactions/queries";
-import { filtersSchema } from "@/features/transactions/schema";
+import { parseFilters } from "@/features/transactions/schema";
 import { listCategories } from "@/features/categories/queries";
 import { listProperties } from "@/features/properties/queries";
 import { KIND_LABELS } from "@/lib/labels";
@@ -17,13 +17,9 @@ const selectClass = "h-9 w-full rounded-md border border-input bg-transparent px
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const raw = await searchParams;
-  const filters = filtersSchema.parse({
-    inmueble: raw.inmueble || undefined,
-    categoria: raw.categoria || undefined,
-    tipo: raw.tipo || undefined,
-    desde: raw.desde || undefined,
-    hasta: raw.hasta || undefined,
-  });
+  const filters = parseFilters(raw);
+  const exportParams = new URLSearchParams(Object.entries(filters).filter(([, v]) => Boolean(v)) as [string, string][]);
+  const exportQuery = exportParams.size > 0 ? `?${exportParams.toString()}` : "";
   const hasFilters = Object.values(filters).some(Boolean);
   const [rows, options, allProperties, allCategories] = await Promise.all([
     listTransactions(filters),
@@ -37,11 +33,19 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     <main className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold">Movimientos</h1>
-        <Button asChild size="sm">
-          <Link href="/movimientos/nuevo">
-            <Plus /> Añadir
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            {/* R-MOV-32: descarga exactamente los movimientos del filtro activo. */}
+            <a href={`/movimientos/exportar${exportQuery}`} download>
+              <Download /> Exportar CSV
+            </a>
+          </Button>
+          <Button asChild size="sm">
+            <Link href="/movimientos/nuevo">
+              <Plus /> Añadir
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {options.properties.length === 0 ? (
