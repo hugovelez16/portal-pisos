@@ -53,6 +53,28 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   (R-USR-52) no verifica la cuenta y muestra el motivo y el botón de reenviar
   (R-USR-49).
 
+### Recuperación de contraseña
+
+Desarrolla R-USR-07 y R-USR-38. Decisión del usuario (2026-11-12), versión
+0.1.1.
+
+- **R-USR-54.** El usuario pide la recuperación desde `/recuperar` con su
+  email. La respuesta es la misma exista o no la cuenta (R-USR-07) y solo se
+  envía el email si la cuenta existe.
+- **R-USR-55.** Las peticiones de recuperación tienen un límite de 1 por
+  minuto y 5 por hora para cada `email`, exista o no la cuenta. Superado el
+  límite, no se envía nada y se muestra un mensaje de límite superado.
+- **R-USR-56.** El enlace de recuperación caduca a 1 hora de enviarse y solo
+  sirve una vez.
+- **R-USR-57.** Un enlace caducado, ya usado o no válido no cambia la
+  contraseña y muestra el motivo y la opción de pedir otro enlace.
+- **R-USR-58.** Al guardar la contraseña nueva (mínimo de R-USR-38, repetida
+  igual) se cierran todas las sesiones de la cuenta y se vuelve al login con un
+  aviso.
+- **R-USR-59.** Una cuenta creada solo con Google puede fijar una contraseña
+  por este flujo: la recuperación crea la contraseña y desde entonces se puede
+  entrar de las dos formas (Google o email y contraseña).
+
 ## Casos límite
 
 | Caso | Resultado | Regla |
@@ -72,6 +94,13 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Pedir reenvío con un email sin cuenta | Misma respuesta; no se envía nada | R-USR-51 |
 | Pedir reenvío con una cuenta ya verificada | Misma respuesta; no se envía nada | R-USR-51 |
 | Pedir reenvío desde el login sin verificar | Se reenvía, sujeto al límite | R-USR-49, R-USR-50 |
+| Pedir recuperación con un email sin cuenta | Misma respuesta; no se envía nada | R-USR-54 |
+| Pedir una segunda recuperación a los 30 s | Se rechaza con el mensaje de límite | R-USR-55 |
+| Abrir el enlace de recuperación a 1 h y 1 min | No cambia la contraseña; muestra "caducado" y pedir otro | R-USR-56, R-USR-57 |
+| Abrir dos veces el mismo enlace de recuperación | El segundo muestra "ya usado" y pedir otro | R-USR-56, R-USR-57 |
+| Contraseña nueva de 9 caracteres o distinta en la repetición | Se rechaza; el enlace sigue vigente | R-USR-38, R-USR-58 |
+| Guardar la contraseña nueva con sesiones abiertas | Todas se cierran y se vuelve al login con aviso | R-USR-58 |
+| Recuperar la contraseña de una cuenta solo de Google | Se crea la contraseña; entra con Google o con email | R-USR-59 |
 
 ## Referencias
 
