@@ -4,6 +4,8 @@ import { isArchived } from "@/domain/property";
 import { PropertyActions } from "@/features/properties/components/property-actions";
 import { getProperty } from "@/features/properties/queries";
 import { Button } from "@/components/ui/button";
+import { LinkContactForm, UnlinkContactButton } from "@/features/contacts/components/property-contacts";
+import { listLinkableContacts, listPropertyContacts } from "@/features/contacts/queries";
 import { LeaseList } from "@/features/leases/components/lease-list";
 import { listLeases, todayIso } from "@/features/leases/queries";
 import { TransactionList } from "@/features/transactions/components/transaction-list";
@@ -12,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const OTHER_TABS = ["Servicios", "Contactos"];
+const OTHER_TABS = ["Servicios"];
 
 function Item({ label, value, wide }: { label: string; value: string | null; wide?: boolean }) {
   return (
@@ -36,9 +38,12 @@ export default async function PropertyPage({
   const archived = isArchived(p);
   const showTransactions = pestana === "movimientos";
   const showLeases = pestana === "alquiler";
-  const showData = !showTransactions && !showLeases;
+  const showContacts = pestana === "contactos";
+  const showData = !showTransactions && !showLeases && !showContacts;
   const rows = showTransactions ? await listTransactions({ inmueble: p.id }) : [];
   const leases = showLeases ? await listLeases(p.id) : [];
+  const linkedContacts = showContacts ? await listPropertyContacts(p.id) : [];
+  const linkable = showContacts && !archived ? await listLinkableContacts(p.id) : [];
 
   return (
     <main className="flex flex-col gap-4">
@@ -85,6 +90,14 @@ export default async function PropertyPage({
         ))}
         <Link
           role="tab"
+          href={`/inmuebles/${p.id}?pestana=contactos`}
+          aria-selected={showContacts}
+          className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", showContacts && "bg-background text-foreground shadow-sm")}
+        >
+          Contactos
+        </Link>
+        <Link
+          role="tab"
           href={`/inmuebles/${p.id}?pestana=alquiler`}
           aria-selected={showLeases}
           className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", showLeases && "bg-background text-foreground shadow-sm")}
@@ -100,7 +113,7 @@ export default async function PropertyPage({
           Movimientos
         </Link>
       </div>
-      <p className="text-xs text-muted-foreground">Servicios y contactos: próximamente.</p>
+      <p className="text-xs text-muted-foreground">Servicios: próximamente.</p>
 
       {showTransactions ? (
         <section className="grid gap-3">
@@ -115,6 +128,33 @@ export default async function PropertyPage({
             <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Este inmueble aún no tiene movimientos.</p>
           ) : (
             <TransactionList rows={rows} showProperty={false} />
+          )}
+        </section>
+      ) : null}
+
+      {showContacts ? (
+        <section className="grid gap-3">
+          {archived ? (
+            <p className="text-sm text-muted-foreground">El inmueble está archivado: sus contactos son de solo lectura. Desarchívalo para vincular o desvincular.</p>
+          ) : (
+            <LinkContactForm propertyId={p.id} options={linkable} />
+          )}
+          {linkedContacts.length === 0 ? (
+            <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Este inmueble aún no tiene contactos vinculados.</p>
+          ) : (
+            <ul className="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground">
+              {linkedContacts.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <Link href={`/contactos/${c.id}/editar`} className="font-medium hover:underline">
+                      {c.name}
+                    </Link>
+                    <p className="truncate text-sm text-muted-foreground">{[c.roleName, c.phone, c.email].filter(Boolean).join(" · ")}</p>
+                  </div>
+                  {archived ? null : <UnlinkContactButton propertyId={p.id} contactId={c.id} name={c.name} />}
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       ) : null}

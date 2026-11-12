@@ -1,17 +1,18 @@
 "use client";
 
-import { ChartColumn, House, LayoutDashboard, Menu, Receipt, Shield, Tags, Users, X } from "lucide-react";
+import { BookUser, ChartColumn, House, LayoutDashboard, Menu, Receipt, Shield, Tags, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Solo rutas que existen. Las entradas futuras (contactos, servicios...) se anaden con su ruta.
+// Solo rutas que existen. Las entradas futuras (servicios...) se anaden con su ruta.
 const NAV_ITEMS = [
   { href: "/panel", label: "Panel", icon: LayoutDashboard },
   { href: "/inmuebles", label: "Inmuebles", icon: House },
   { href: "/inquilinos", label: "Inquilinos", icon: Users },
+  { href: "/contactos", label: "Contactos", icon: BookUser },
   { href: "/movimientos", label: "Movimientos", icon: Receipt },
   { href: "/resumen", label: "Resumen", icon: ChartColumn },
   { href: "/ajustes/categorias", label: "Categorías", icon: Tags },
