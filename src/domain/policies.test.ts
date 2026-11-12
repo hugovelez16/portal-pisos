@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccessAdminPanel, canAccessOwned, canLinkContact } from "./policies";
+import { canAccessAdminPanel, canAccessOwned, canExportAccount, canLinkContact } from "./policies";
 
 const user = { id: "u1", role: "user" } as const;
 const admin = { id: "a1", role: "admin" } as const;
@@ -51,5 +51,23 @@ describe("canLinkContact", () => {
   it("el admin no vincula contactos ni inmuebles de otro usuario", () => {
     expect(canLinkContact(admin, "u1", "u1")).toBe(false);
     expect(canLinkContact(admin, "a1", "a1")).toBe(true);
+  });
+});
+
+describe("canExportAccount", () => {
+  // R-USR-29, R-USR-30
+  it("el usuario exporta su propia cuenta", () => {
+    expect(canExportAccount(user, "u1")).toBe(true);
+    expect(canExportAccount(admin, "a1")).toBe(true);
+  });
+
+  // R-USR-30
+  it("un usuario no exporta la cuenta de otro", () => {
+    expect(canExportAccount(user, "u2")).toBe(false);
+  });
+
+  // R-USR-31
+  it("el admin no exporta los datos de otra cuenta", () => {
+    expect(canExportAccount(admin, "u1")).toBe(false);
   });
 });

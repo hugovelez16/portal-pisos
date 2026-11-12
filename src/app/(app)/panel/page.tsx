@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeletionCancelledBanner } from "@/features/account/components/deletion-cancelled-banner";
 import { monthName, summarize, summarizeByProperty } from "@/domain/summary";
 import { NoticeList } from "@/features/notices/components/notice-list";
 import { listNotices } from "@/features/notices/queries";
@@ -23,6 +24,7 @@ export default async function PanelPage() {
   if (properties.length === 0) {
     return (
       <main className="flex flex-col gap-3">
+        <DeletionCancelledBanner />
         <h1 className="font-display text-2xl font-semibold">Hola, {current.name}</h1>
         <p className="text-sm text-muted-foreground">Empieza por tu primer piso.</p>
         <p>
@@ -38,6 +40,7 @@ export default async function PanelPage() {
 
   return (
     <main className="flex flex-col gap-6">
+      <DeletionCancelledBanner />
       <div>
         <h1 className="font-display text-2xl font-semibold">Hola, {current.name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">

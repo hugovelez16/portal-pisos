@@ -22,3 +22,11 @@ export function canAccessAdminPanel(actor: Actor): boolean {
 export function canLinkContact(actor: Actor, contactOwnerId: string, propertyOwnerId: string): boolean {
   return canAccessOwned(actor, contactOwnerId) && canAccessOwned(actor, propertyOwnerId);
 }
+
+/**
+ * R-USR-29, R-USR-30, R-USR-31: cada usuario exporta solo su propia cuenta. El rol `admin`
+ * no exporta la de nadie mas.
+ */
+export function canExportAccount(actor: Actor, accountId: string): boolean {
+  return canAccessOwned(actor, accountId);
+}

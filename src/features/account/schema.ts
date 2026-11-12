@@ -20,3 +20,8 @@ export const noticeSchema = z.object({
     .transform(Number)
     .refine(validateExpiryNoticeDays, RANGE_MESSAGE),
 });
+
+/** R-USR-40: el email que se escribe para confirmar el borrado de la cuenta. */
+export const deletionSchema = z.object({
+  email: z.string("Escribe tu email").trim().min(1, "Escribe tu email").max(320, "No es el email de tu cuenta"),
+});
