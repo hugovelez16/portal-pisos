@@ -1,6 +1,6 @@
 "use client";
 
-import { BookUser, ChartColumn, House, LayoutDashboard, Menu, Receipt, Shield, Tags, Users, X } from "lucide-react";
+import { BookUser, ChartColumn, House, LayoutDashboard, Menu, Receipt, Settings, Shield, Tags, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: "/contactos", label: "Contactos", icon: BookUser },
   { href: "/movimientos", label: "Movimientos", icon: Receipt },
   { href: "/resumen", label: "Resumen", icon: ChartColumn },
+  { href: "/ajustes", label: "Ajustes", icon: Settings },
   { href: "/ajustes/categorias", label: "Categorías", icon: Tags },
 ] as const;
 
@@ -26,7 +27,7 @@ function NavLinks({ pathname, isAdmin }: { pathname: string; isAdmin: boolean })
   return (
     <ul className="flex flex-col gap-1">
       {items.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        const active = pathname === href || (href !== "/ajustes" && pathname.startsWith(`${href}/`));
         return (
           <li key={href}>
             <Link
