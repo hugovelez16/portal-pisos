@@ -65,6 +65,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Cambiado
 
+- Dominio de producción de v1 fijado en `pisos.vesotel.com` en la configuración de ejemplo y las guías de despliegue; D13 deja el nombre comercial abierto (#28) y ADR-0004 fija Gmail SMTP en v1 con el cambio de proveedor en la #27 (#141)
 - ADR-0010: los prototipos HTML sustituyen a Figma como herramienta de diseño de F2, por el cupo del MCP en plan Starter (#67)
 - Los subagentes usan Sonnet por defecto y Haiku en tareas acotadas; Opus queda para el orquestador (#39)
 - Reglas de Inmueble con las decisiones P-INM-1 a P-INM-6: dirección por campos y alias, unicidad y formato del catastro, archivado reversible y borrado (#41)
