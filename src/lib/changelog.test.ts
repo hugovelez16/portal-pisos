@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hidesUnreleased, parseChangelog, splitInlineCode, visibleSections } from "./changelog";
+import { formatVersion, hidesUnreleased, parseChangelog, splitInlineCode, visibleSections } from "./changelog";
 
 const SAMPLE = `# Changelog
 
@@ -70,12 +70,32 @@ describe("visibleSections", () => {
 });
 
 describe("hidesUnreleased", () => {
-  it("solo oculta con NODE_ENV=production y APP_VERSION que empieza por v", () => {
+  // #144, #158: prod pasa APP_VERSION sin v (0.1.0); dev lleva sufijo -dev.N
+  it("oculta con NODE_ENV=production y una version de release, con o sin v", () => {
+    expect(hidesUnreleased({ NODE_ENV: "production", APP_VERSION: "0.1.0" })).toBe(true);
     expect(hidesUnreleased({ NODE_ENV: "production", APP_VERSION: "v0.1.0" })).toBe(true);
-    expect(hidesUnreleased({ NODE_ENV: "production", APP_VERSION: "0.2.0-dev.4" })).toBe(false);
+  });
+
+  it("no oculta con prerelease, dev o sin version", () => {
+    expect(hidesUnreleased({ NODE_ENV: "production", APP_VERSION: "0.1.1-dev.3" })).toBe(false);
     expect(hidesUnreleased({ NODE_ENV: "production", APP_VERSION: "dev" })).toBe(false);
     expect(hidesUnreleased({ NODE_ENV: "production" })).toBe(false);
+  });
+
+  it("no oculta fuera de produccion", () => {
+    expect(hidesUnreleased({ NODE_ENV: "development", APP_VERSION: "0.1.0" })).toBe(false);
     expect(hidesUnreleased({ NODE_ENV: "development", APP_VERSION: "v0.1.0" })).toBe(false);
+  });
+});
+
+describe("formatVersion", () => {
+  it("antepone v a las versiones de release y deja el resto igual", () => {
+    expect(formatVersion("0.1.0")).toBe("v0.1.0");
+    expect(formatVersion("v0.1.0")).toBe("v0.1.0");
+    expect(formatVersion("0.1.1-dev.3")).toBe("0.1.1-dev.3");
+    expect(formatVersion("dev")).toBe("dev");
+    expect(formatVersion(undefined)).toBe("dev");
+    expect(formatVersion("")).toBe("dev");
   });
 });
 

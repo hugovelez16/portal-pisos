@@ -13,6 +13,10 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 - Formularios: desplegable propio `Select` (estilo Cuaderno, legible en tema claro y oscuro, con teclado, lector de pantalla y búsqueda a partir de 8 opciones) en lugar de todos los `<select>` y `datalist` nativos; el tipo de vía pasa a una lista cerrada de tipos habituales más "Otro" con texto obligatorio (`R-INM-28`; los inmuebles con un tipo fuera de la lista no cambian en la base y se editan como "Otro") y los campos de los formularios se alinean por la base aunque uno tenga texto de ayuda (#149)
 
+### Corregido
+
+- `/novedades` en prod oculta "En desarrollo": la imagen de prod lleva `APP_VERSION` sin `v` (`0.1.0`), así que ahora se oculta con `NODE_ENV=production` y cualquier versión de release (`X.Y.Z` o `vX.Y.Z`, sin prerelease); el pie del menú muestra las versiones de release como `v0.1.0` (#158)
+
 ## [0.1.0] - 2026-11-12
 
 ### Añadido
