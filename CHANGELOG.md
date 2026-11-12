@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Agenda de contactos: alta, edición, borrado y filtro por rol en `/contactos`, roles base sembrados en la migración y roles propios en `/contactos/roles` (se archivan si tienen contactos), y pestaña Contactos de la ficha de inmueble para vincular y desvincular contactos (no con el inmueble archivado); borrar un contacto borra sus vínculos y borrar un inmueble no borra los contactos (#126)
 - Content-Security-Policy completa con nonce por petición generada en `src/proxy.ts` (`default-src 'self'`, `script-src` con nonce y `strict-dynamic`, `object-src 'none'`, `base-uri`, `form-action` y `frame-ancestors`; `unsafe-eval` solo en desarrollo); el gateway deja de enviar su CSP parcial para que haya una sola efectiva (#116)
 - Revisión de seguridad antes de hacer público el repo: informe `docs/seguridad/revision-2026-11.md` (secretos en todo el historial, dependencias, aplicación, contenedores y pasos para publicar), `SECURITY.md` con cómo reportar vulnerabilidades, gateway en `nginx:1.28-alpine` e imagen `app-tools` sin root (#112)
 - Landing pública en `/` con hero, funciones de v1, privacidad y llamada a la acción (Entrar y Crear cuenta), huecos `LandingShot` para capturas en `public/landing/<nombre>.webp`, metadatos SEO y Open Graph y `robots.txt` que indexa la landing y no las rutas privadas; con sesión, `/` redirige a `/panel` y al cerrar sesión se vuelve a la landing (#113)
