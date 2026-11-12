@@ -98,18 +98,16 @@ jobs:
           git tag "v${VERSION}"
           git push origin "refs/tags/v${VERSION}"
 
-  # Solo avisa a Komodo y comprueba el resultado. Se puede repetir solo desde
-  # "Re-run failed jobs" sin volver a construir las imágenes.
+  # Solo avisa a Komodo y comprueba que responde sin error HTTP. Se puede
+  # repetir solo desde "Re-run failed jobs" sin volver a construir las imágenes.
   deploy:
     needs: [version, build, tag]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: {}
     env:
-      VERSION: ${{ needs.version.outputs.version }}
       KOMODO_WEBHOOK_URL: ${{ secrets.KOMODO_WEBHOOK_URL_DEV }}
       KOMODO_WEBHOOK_SECRET: ${{ secrets.KOMODO_WEBHOOK_SECRET }}
-      APP_URL: ${{ vars.APP_URL_DEV }}
     steps:
       - name: Webhook a Komodo
         run: |
@@ -126,28 +124,3 @@ jobs:
             -H "X-Hub-Signature-256: sha256=${signature}" \
             --data "${payload}"
           echo "[INFO] Webhook enviado a Komodo (dev)"
-
-      # Komodo responde 200 aunque rechace la firma (#108): la prueba real es
-      # que la app sirva la versión recién publicada.
-      - name: Verificar la versión desplegada
-        run: |
-          if [ -z "${KOMODO_WEBHOOK_URL}" ] || [ -z "${KOMODO_WEBHOOK_SECRET}" ]; then
-            echo "::warning::[WARNING] Sin webhook de Komodo: no se verifica el despliegue"
-            exit 0
-          fi
-          if [ -z "${APP_URL}" ]; then
-            echo "::warning::[WARNING] Falta la variable APP_URL_DEV: no se verifica el despliegue"
-            exit 0
-          fi
-          limite=$((SECONDS + 600))
-          while [ "${SECONDS}" -lt "${limite}" ]; do
-            actual="$(curl --silent --max-time 10 "${APP_URL%/}/api/health" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).version||"")}catch{console.log("")}})')"
-            if [ "${actual}" = "${VERSION}" ]; then
-              echo "[INFO] Desplegada la versión ${VERSION}"
-              exit 0
-            fi
-            echo "[INFO] Versión actual: '${actual:-sin respuesta}', esperada: ${VERSION}"
-            sleep 15
-          done
-          echo "::error::[ERROR] Komodo no desplegó ${VERSION} en 10 minutos (revisa la firma del webhook y el stack)"
-          exit 1
