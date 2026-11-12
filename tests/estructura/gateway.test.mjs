@@ -33,7 +33,7 @@ test('nginx.conf tiene las cabeceras de seguridad, el rate limit y real_ip', () 
   assert.match(conf, /limit_req_status 429/);
   assert.match(conf, /real_ip_header X-Forwarded-For/);
   assert.match(conf, /real_ip_recursive on/);
-  assert.match(conf, /include \/etc\/nginx\/trusted-proxies\.conf/);
+  assert.match(conf, /include \/tmp\/trusted-proxies\.conf/);
   assert.match(conf, /\$connection_upgrade/);
 });
 
