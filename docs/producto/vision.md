@@ -70,5 +70,9 @@ Cada punto será una issue futura:
   - **Responsable del tratamiento:** Vesotel (decisión del 2026-11-11). Figura
     así en el aviso legal y en la política de privacidad.
   - Los datos fiscales de Vesotel (NIF y domicilio) se piden en la #16.
-- **Nombre (D13):** `portal-pisos` es provisional. El nombre comercial y el
-  dominio quedan como issue.
+- **Nombre y dominio (D13):** `portal-pisos` es provisional y el nombre
+  comercial sigue abierto (#28).
+  - El dominio de v1 es `pisos.vesotel.com` (decisión del 2026-11-12).
+  - v1 sale con Gmail SMTP (ADR-0004); el proveedor transaccional es la #27,
+    después de v1.
+  - El repo se hace público después de v1.

@@ -162,7 +162,7 @@ Para prod hace falta además la variable del repositorio (no secreta)
 verificar `/api/health` y **falla con `[ERROR]` si no existe**:
 
 ```bash
-gh variable set APP_URL_PROD --repo hugovelez16/portal-pisos --body "https://<dominio-de-prod>"
+gh variable set APP_URL_PROD --repo hugovelez16/portal-pisos --body "https://pisos.vesotel.com"
 ```
 
 ## 7. Host en Nginx Proxy Manager
@@ -272,13 +272,14 @@ Mismo compose y mismos pasos, con estos cambios (`deploy/env/prod.env.example`):
 | Rama | `develop` | `main` |
 | `COMPOSE_PROJECT_NAME` | `portal-pisos-dev` | `portal-pisos-prod` |
 | `APP_VERSION` | `dev` (móvil; o `X.Y.Z-dev.N` para volver atrás) | `vX.Y.Z` (con la `v`, fija) |
-| `BETTER_AUTH_URL` | `https://pisos.home.com` | dominio de prod (marcador, #28) |
+| `BETTER_AUTH_URL` | `https://pisos.home.com` | `https://pisos.vesotel.com` |
 | `APP_PORT` | `3010` | otro puerto libre, por ejemplo `3000` |
 | Secreto de GitHub de la URL | `KOMODO_WEBHOOK_URL_DEV` | `KOMODO_WEBHOOK_URL_PROD` |
 | Verificación del deploy | solo el webhook (sin `APP_URL`) | `/api/health` en `APP_URL_PROD` (obligatoria) |
 | Workflow | `deploy-dev` | `deploy-prod` |
 | `COMPOSE_PROFILES` | sin definir (sin backups) | `backup` |
-| Host de NPM | `pisos.home.com` | dominio de prod, también en el Nginx del VPS (infra.md, "Cadena de red") |
+| Host de NPM | `pisos.home.com` | `pisos.vesotel.com`, también en el Nginx del VPS (infra.md, "Cadena de red") |
+| Redirección de Google OAuth | `https://pisos.home.com/api/auth/callback/google` | `https://pisos.vesotel.com/api/auth/callback/google` |
 
 ## Backup en el NAS (solo prod)
 
@@ -314,4 +315,5 @@ Además:
 
 - Usa un `BETTER_AUTH_SECRET` y un `POSTGRES_PASSWORD` distintos de los de dev.
 - `KOMODO_WEBHOOK_SECRET` puede ser el mismo en los dos webhooks.
-- El dominio de prod se decide en #28. Hasta entonces no se despliega prod.
+- El dominio de prod de v1 es `pisos.vesotel.com`. El DNS, el Nginx del VPS,
+  NPM y Google Cloud los configura el usuario antes del primer despliegue.

@@ -7,7 +7,7 @@ Las decisiones están en ADR-0007, ADR-0008 y ADR-0009. Esto se monta en F3
 
 ```text
 Internet
-  |  dominio -> IP pública del VPS
+  |  pisos.vesotel.com (prod) -> IP pública del VPS
   v
 VPS (Nginx, pasarela hacia la red local)
   |  X-Real-IP, X-Forwarded-For, X-Forwarded-Proto https
