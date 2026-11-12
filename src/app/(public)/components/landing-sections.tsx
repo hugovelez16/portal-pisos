@@ -63,7 +63,10 @@ export function Hero() {
         </p>
         <AccessButtons />
       </div>
-      <LandingShot alt="Captura del panel con los totales del mes y del año de tus pisos" />
+      <LandingShot
+        src="/landing/panel.webp"
+        alt="Panel con los avisos de vencimiento, los totales del mes y del año y la comparativa entre los pisos de la cuenta de demo"
+      />
     </section>
   );
 }
@@ -84,8 +87,22 @@ export function Features() {
           ))}
         </ul>
         <div className="grid gap-6 md:grid-cols-2">
-          <LandingShot alt="Captura de la ficha de un inmueble con sus contratos de servicio" />
-          <LandingShot alt="Captura del resumen de un piso con el desglose mensual de gastos e ingresos" />
+          <LandingShot
+            src="/landing/inmueble.webp"
+            alt="Ficha de un inmueble con la pestaña de contratos de servicio, su titular, importe de referencia y estado"
+          />
+          <LandingShot
+            src="/landing/resumen.webp"
+            alt="Resumen de los pisos con el desglose mensual de gastos e ingresos y la comparativa entre inmuebles"
+          />
+          <LandingShot
+            src="/landing/movimientos.webp"
+            alt="Listado de movimientos con filtros, categorías y exportación a CSV"
+          />
+          <LandingShot
+            src="/landing/cobro.webp"
+            alt="Cobro del alquiler con la renta base y una línea por cada suministro repercutido al inquilino"
+          />
         </div>
       </div>
     </section>

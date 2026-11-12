@@ -13,9 +13,15 @@ test("anonimo ve la landing y llega al login y al registro", async ({ page }) =>
   await expect(page).toHaveURL(/\/registro$/);
 });
 
-test("los huecos de captura muestran su texto alternativo", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("img").first()).toBeVisible();
+test("la landing muestra las 5 capturas reales con su texto alternativo", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const shots = page.locator('img[src*="landing"]');
+  await expect(shots).toHaveCount(5);
+  for (const shot of await shots.all()) {
+    await shot.scrollIntoViewIfNeeded();
+    await expect(shot).toHaveAttribute("alt", /.{20,}/);
+    expect(await shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  }
 });
 
 test("robots permite la landing y no las rutas privadas", async ({ request }) => {
