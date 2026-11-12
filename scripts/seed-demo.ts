@@ -1,14 +1,14 @@
 /**
  * Siembra la cuenta de demo (issue #120). Solo local o dev; idempotente: borra la cuenta de demo
  * (y todo lo suyo, por cascada) y la vuelve a crear con fechas relativas a hoy.
- * Uso: `npm run db:seed-demo` (o `./bin/seed-demo` con Docker).
+ * Uso: `DEMO_PASSWORD=<clave> npm run db:seed-demo` (o `./bin/seed-demo` con Docker).
  */
 import { hashPassword } from "better-auth/crypto";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { eq, isNull } from "drizzle-orm";
 import { createDatabase } from "@/server/db/client";
 import * as s from "@/server/db/schema";
-import { buildDemoData, DEMO_EMAIL, DEMO_PASSWORD } from "@/server/demo/demo-data";
+import { buildDemoData, DEMO_EMAIL } from "@/server/demo/demo-data";
 import { assertDemoSeedAllowed } from "@/server/demo/demo-guard";
 
 async function main(): Promise<void> {
@@ -17,7 +17,9 @@ async function main(): Promise<void> {
   try {
     const today = new Date().toISOString().slice(0, 10);
     const data = buildDemoData(today);
-    const password = await hashPassword(DEMO_PASSWORD);
+    // Sin contrasena en el repo: la de DEMO_PASSWORD o una aleatoria por ejecucion, que se imprime.
+    const demoPassword = process.env.DEMO_PASSWORD || randomBytes(12).toString("base64url");
+    const password = await hashPassword(demoPassword);
 
     await db.transaction(async (tx) => {
       // Idempotencia: la cuenta anterior se borra y las filas dependientes caen en cascada (R-INM-27).
@@ -143,7 +145,7 @@ async function main(): Promise<void> {
 
     // Comprobacion: mismos datos, una sola cuenta de demo.
     const [{ n }] = (await client`select count(*)::int as n from "user" where email = ${DEMO_EMAIL}`) as [{ n: number }];
-    console.log(`[INFO] Cuenta de demo lista (${n}): ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+    console.log(`[INFO] Cuenta de demo lista (${n}): ${DEMO_EMAIL} / ${demoPassword}`);
     console.log(
       `[INFO] ${data.properties.length} inmuebles, ${data.tenants.length} inquilinos, ${data.contacts.length} contactos, ` +
         `${data.serviceContracts.length} contratos de servicio, ${data.leases.length} contratos de alquiler, ` +

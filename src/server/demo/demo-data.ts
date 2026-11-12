@@ -7,7 +7,6 @@ import type { ServiceType } from "@/domain/lease";
 
 export const DEMO_EMAIL = "demo@portalpisos.example";
 export const DEMO_NAME = "Marta Demo";
-export const DEMO_PASSWORD = "demo-portal-pisos-1";
 
 const CONTROL_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE";
 

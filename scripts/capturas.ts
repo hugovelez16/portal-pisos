@@ -2,15 +2,16 @@
  * Genera las capturas de la landing en `public/landing/*.webp` (issue #120). Fuera del CI.
  * Requiere la app en marcha (CAPTURAS_URL, por defecto http://localhost:3000) sobre una base con la
  * cuenta de demo (`npm run db:seed-demo`) y `npx playwright install chromium`.
- * Uso: `npm run capturas`.
+ * Uso: `DEMO_PASSWORD=<clave> npm run capturas` (la misma clave del seed).
  */
 import { chromium, type Page } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import postgres from "postgres";
 import sharp from "sharp";
-import { DEMO_EMAIL, DEMO_PASSWORD } from "@/server/demo/demo-data";
+import { DEMO_EMAIL } from "@/server/demo/demo-data";
 import { assertDemoSeedAllowed } from "@/server/demo/demo-guard";
 
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
 const BASE_URL = process.env.CAPTURAS_URL ?? "http://localhost:3000";
 const OUT_DIR = "public/landing";
 const MAX_BYTES = 200 * 1024;
@@ -19,7 +20,7 @@ const VIEWPORT = { width: 1280, height: 800 };
 async function login(page: Page): Promise<void> {
   await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByLabel("Correo electrónico").fill(DEMO_EMAIL);
-  await page.getByLabel("Contraseña").fill(DEMO_PASSWORD);
+  await page.getByLabel("Contraseña").fill(DEMO_PASSWORD!);
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL(/\/panel$/);
 }
@@ -54,6 +55,7 @@ async function toWebp(png: Buffer): Promise<Buffer> {
 
 async function main(): Promise<void> {
   assertDemoSeedAllowed(process.env);
+  if (!DEMO_PASSWORD) throw new Error("Define DEMO_PASSWORD con la clave con la que sembraste la demo.");
   const { propertyId, leaseId, collectionId } = await demoIds();
   const shots: { name: string; path: string }[] = [
     { name: "panel", path: "/panel" },
