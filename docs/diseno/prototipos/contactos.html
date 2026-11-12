@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agenda de contactos - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Agenda de contactos, alta y edición, roles propios y vínculo con
+    inmuebles (pestaña Contactos de la ficha).
+    Reglas: R-CON-02, R-CON-05, R-CON-06, R-CON-07, R-CON-08, R-CON-09,
+    R-CON-10, R-CON-11, R-CON-12, R-CON-13, R-CON-14, R-CON-15, R-CON-16,
+    R-CON-17, R-CON-18, R-CON-21, R-CON-22, R-CON-23, R-CON-24, R-CON-25,
+    R-CON-26, R-CON-27.
+    - La agenda es común a todos los inmuebles (R-CON-14); un contacto puede
+      no tener inmuebles y sigue en la agenda (R-CON-15).
+    - Obligatorio: name (R-CON-06) y al menos phone o email (R-CON-21).
+      Sin campo de dueño (R-CON-02).
+    - phone: dígitos, espacios y + opcional al principio, 9 a 15 dígitos
+      (R-CON-22). email: parte-local@dominio con punto en el dominio
+      (R-CON-09), se guarda en minúsculas (R-CON-10). Texto sin espacios en
+      los extremos; opcional vacío = sin valor (R-CON-07, R-CON-08).
+    - La app no escribe ni llama al contacto (R-CON-11): los enlaces tel: y
+      mailto: los abre el dispositivo.
+    - Repetidos permitidos (R-CON-23): no hay aviso de duplicado.
+    - Rol: base o propio (R-CON-24). Los base no se tocan (R-CON-25). Un
+      rol propio tiene nombre único sin distinguir mayúsculas y distinto de
+      los base (R-CON-26). Con contactos no se borra, se archiva y deja de
+      ofrecerse (R-CON-27).
+    - Vincular: solo contactos e inmuebles propios (R-CON-12); un par se
+      vincula una vez (R-CON-13). Desvincular no borra el contacto
+      (R-CON-16). Inmueble archivado: no se vincula ni desvincula (R-CON-17).
+    - Borrar contacto: siempre; se quitan sus vínculos y los contratos de
+      servicio pierden el contacto (R-CON-18).
+    - Contacto de otro usuario: "no existe" (R-CON-05).
+  -->
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Agenda de contactos</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Una agenda para todos tus pisos: fontanero, administrador, gestoría... Cada contacto se vincula a los inmuebles que atiende.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-CON-02, R-CON-05 a R-CON-18, R-CON-21 a R-CON-27</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Agenda</h2>
+      <section class="mt-3 overflow-hidden rounded-xl border border-border bg-background md:flex">
+        <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 md:flex">
+          <span class="px-2 pb-4 font-display text-xl italic text-primary">portal-pisos</span>
+          <a href="panel.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="layout-dashboard" class="size-4"></i> Panel</a>
+          <a href="inmuebles.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="house" class="size-4"></i> Inmuebles</a>
+          <a href="contactos.html" aria-current="page" class="flex items-center gap-2 rounded-md bg-accent px-2 py-2 text-sm font-medium text-accent-foreground"><i data-lucide="contact" class="size-4"></i> Contactos</a>
+          <a href="inquilinos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="users" class="size-4"></i> Inquilinos</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="receipt" class="size-4"></i> Movimientos</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="settings" class="size-4"></i> Ajustes</a>
+        </aside>
+        <div class="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
+          <span class="font-display text-xl italic text-primary">portal-pisos</span>
+          <button type="button" aria-label="Menú" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="menu" class="size-5"></i></button>
+        </div>
+        <main class="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-display text-3xl font-semibold">Contactos</h3>
+            <a href="#alta" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="plus" class="size-4"></i> Nuevo contacto</a>
+          </div>
+          <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+            <div class="relative sm:max-w-xs sm:flex-1">
+              <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"></i>
+              <label for="q" class="sr-only">Buscar contactos</label>
+              <input id="q" type="search" placeholder="Buscar por nombre o teléfono" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground pl-9" />
+            </div>
+            <div class="relative sm:w-48">
+              <label for="f-rol" class="sr-only">Filtrar por rol</label>
+              <select id="f-rol" class="h-9 w-full appearance-none rounded-md border border-input bg-transparent px-3 pr-9 text-sm">
+                <option>Todos los roles</option>
+                <option>Fontanero</option>
+                <option>Electricista</option>
+                <option>Administrador de fincas</option>
+                <option>Gestoría</option>
+                <option>Seguro</option>
+                <option>Butanero</option>
+                <option>Otros</option>
+              </select>
+              <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-2.5 size-4 text-muted-foreground"></i>
+            </div>
+          </div>
+
+          <ul class="mt-4 divide-y divide-border rounded-xl border border-border bg-card text-card-foreground">
+            <li class="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <p class="flex flex-wrap items-center gap-2 font-medium">Juan Fontanero <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Fontanero</span></p>
+                <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                  <a href="tel:+34600123456" class="inline-flex items-center gap-1 hover:text-foreground"><i data-lucide="phone" class="size-4"></i> +34 600 123 456</a>
+                  <span class="inline-flex items-center gap-1"><i data-lucide="house" class="size-4"></i> Piso Centro, Estudio Ronda</span>
+                </p>
+              </div>
+              <a href="#edicion" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground self-start sm:self-auto">Abrir</a>
+            </li>
+            <li class="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <p class="flex flex-wrap items-center gap-2 font-medium">Fincas Arganzuela <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Administrador de fincas</span></p>
+                <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                  <a href="mailto:info@fincasarganzuela.es" class="inline-flex min-w-0 items-center gap-1 break-all hover:text-foreground"><i data-lucide="mail" class="size-4 shrink-0"></i> info@fincasarganzuela.es</a>
+                  <span class="inline-flex items-center gap-1"><i data-lucide="house" class="size-4"></i> Piso Centro</span>
+                </p>
+              </div>
+              <a href="#edicion" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground self-start sm:self-auto">Abrir</a>
+            </li>
+            <li class="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <p class="flex flex-wrap items-center gap-2 font-medium">Gas Ruiz <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Butanero</span></p>
+                <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                  <a href="tel:913334455" class="inline-flex items-center gap-1 hover:text-foreground"><i data-lucide="phone" class="size-4"></i> 913 334 455</a>
+                  <span class="inline-flex items-center gap-1"><i data-lucide="house-plus" class="size-4"></i> Sin inmuebles</span>
+                </p>
+              </div>
+              <a href="#edicion" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground self-start sm:self-auto">Abrir</a>
+            </li>
+          </ul>
+          <p class="mt-2 text-xs text-muted-foreground">Un contacto sin inmuebles sigue en tu agenda.</p>
+        </main>
+      </section>
+
+      <h2 id="alta" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Alta de contacto</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground">
+        <div class="border-b border-border p-4 sm:p-6">
+          <a href="contactos.html" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><i data-lucide="arrow-left" class="size-4"></i> Contactos</a>
+          <h3 class="mt-2 font-display text-2xl font-semibold">Nuevo contacto</h3>
+          <p class="mt-1 text-sm text-muted-foreground">El nombre y un teléfono o un email. Es tu agenda: no le escribimos ni le llamamos.</p>
+        </div>
+        <form class="space-y-8 p-4 sm:p-6" onsubmit="return false">
+          <fieldset class="grid gap-4 sm:grid-cols-2">
+            <legend class="font-display text-lg font-semibold">Quién es</legend>
+            <div class="grid gap-1.5">
+              <label for="a-nombre" class="text-sm font-medium">Nombre</label>
+              <input id="a-nombre" type="text" placeholder="Juan Fontanero" aria-describedby="a-nombre-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="a-nombre-h" class="text-xs text-muted-foreground">Persona o empresa.</p>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-rol" class="text-sm font-medium">Rol u oficio <span class="font-normal text-muted-foreground">(opcional)</span></label>
+              <div class="flex gap-2">
+                <div class="relative flex-1">
+                  <select id="a-rol" class="h-9 w-full appearance-none rounded-md border border-input bg-transparent px-3 pr-9 text-sm">
+                    <option>Sin rol</option>
+                    <optgroup label="Base">
+                      <option selected>Fontanero</option>
+                      <option>Electricista</option>
+                      <option>Administrador de fincas</option>
+                      <option>Gestoría</option>
+                      <option>Seguro</option>
+                      <option>Otros</option>
+                    </optgroup>
+                    <optgroup label="Tuyos">
+                      <option>Butanero</option>
+                    </optgroup>
+                  </select>
+                  <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-2.5 size-4 text-muted-foreground"></i>
+                </div>
+                <a href="#rol" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground shrink-0"><i data-lucide="plus" class="size-4"></i> Rol</a>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="grid gap-4 sm:grid-cols-2">
+            <legend class="font-display text-lg font-semibold">Cómo contactarle <span class="font-sans text-sm font-normal text-muted-foreground">(al menos uno)</span></legend>
+            <div class="grid gap-1.5">
+              <label for="a-tel" class="text-sm font-medium">Teléfono</label>
+              <input id="a-tel" type="tel" placeholder="+34 600 123 456" aria-describedby="a-tel-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="a-tel-h" class="text-xs text-muted-foreground">Solo números y espacios, con + delante si quieres.</p>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-email" class="text-sm font-medium">Email</label>
+              <input id="a-email" type="email" placeholder="juan@ejemplo.es" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+          </fieldset>
+
+          <fieldset class="grid gap-3">
+            <legend class="font-display text-lg font-semibold">Inmuebles que atiende <span class="font-sans text-sm font-normal text-muted-foreground">(opcional)</span></legend>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label class="flex items-center gap-2 rounded-md border border-input p-3 text-sm"><input type="checkbox" checked class="size-4 rounded-sm border border-input accent-primary" /> Piso Centro</label>
+              <label class="flex items-center gap-2 rounded-md border border-input p-3 text-sm"><input type="checkbox" class="size-4 rounded-sm border border-input accent-primary" /> Estudio Ronda</label>
+              <label class="flex items-center gap-2 rounded-md border border-input p-3 text-sm text-muted-foreground"><input type="checkbox" disabled class="size-4 rounded-sm border border-input accent-primary opacity-50" /> Bajo Norte <span class="ml-auto inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Archivado</span></label>
+            </div>
+            <p class="text-xs text-muted-foreground">Los inmuebles archivados no se pueden vincular ni desvincular.</p>
+          </fieldset>
+
+          <fieldset class="grid gap-1.5">
+            <legend class="font-display text-lg font-semibold">Notas <span class="font-sans text-sm font-normal text-muted-foreground">(opcional)</span></legend>
+            <label for="a-notas" class="sr-only">Notas</label>
+            <textarea id="a-notas" rows="2" placeholder="Viene en el día. Pide presupuesto antes." class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground"></textarea>
+          </fieldset>
+
+          <div class="flex flex-col-reverse gap-2 border-t border-border pt-6 sm:flex-row sm:justify-end">
+            <a href="contactos.html" class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-6 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</a>
+            <button type="submit" class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90">Guardar contacto</button>
+          </div>
+        </form>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Errores de validación (R-CON-06, R-CON-09, R-CON-21, R-CON-22)</h2>
+      <section class="mt-3 grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-border bg-card text-card-foreground grid content-start gap-4 p-4 sm:p-6">
+          <div role="alert" class="flex items-start gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            <i data-lucide="circle-alert" class="mt-0.5 size-4 shrink-0"></i>
+            <div>Falta el nombre y una forma de contacto.</div>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-nombre" class="text-sm font-medium">Nombre</label>
+            <input id="e-nombre" type="text" value="   " aria-invalid="true" aria-describedby="e-nombre-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-nombre-m" class="text-sm text-destructive">Ponle un nombre para encontrarlo en la agenda.</p>
+          </div>
+          <div role="alert" class="rounded-lg border border-destructive/50 bg-card px-4 py-3 text-sm text-destructive">
+            <p class="font-medium">Añade un teléfono o un email</p>
+            <p>Con uno de los dos basta.</p>
+          </div>
+        </div>
+        <div class="rounded-xl border border-border bg-card text-card-foreground grid content-start gap-4 p-4 sm:p-6">
+          <div class="grid gap-1.5">
+            <label for="e-tel" class="text-sm font-medium">Teléfono</label>
+            <input id="e-tel" type="tel" value="600-123-456" aria-invalid="true" aria-describedby="e-tel-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-tel-m" class="text-sm text-destructive">Usa solo números y espacios, sin guiones: 600 123 456.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-tel2" class="text-sm font-medium">Teléfono</label>
+            <input id="e-tel2" type="tel" value="12345678" aria-invalid="true" aria-describedby="e-tel2-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-tel2-m" class="text-sm text-destructive">Tiene que tener entre 9 y 15 cifras.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-email" class="text-sm font-medium">Email</label>
+            <input id="e-email" type="text" value="ana@ejemplo" aria-invalid="true" aria-describedby="e-email-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-email-m" class="text-sm text-destructive">Revisa el email: le falta el dominio completo, como ana@ejemplo.es.</p>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="rol" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Nuevo rol propio (R-CON-24 a R-CON-26)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="dialog" aria-labelledby="rol-t" aria-describedby="rol-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="rol-t" class="font-display text-xl font-semibold">Nuevo rol</h3>
+            <p id="rol-d" class="text-sm text-muted-foreground">Para oficios que no están en la lista, como butanero o limpieza.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="rol-n" class="text-sm font-medium">Nombre del rol</label>
+            <input id="rol-n" type="text" value="fontanero" aria-invalid="true" aria-describedby="rol-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="rol-m" class="text-sm text-destructive">"Fontanero" ya está en la lista. Elígelo en el desplegable.</p>
+          </div>
+          <p class="text-sm text-muted-foreground">Otro caso: <span class="text-destructive">Ya tienes un rol "Butanero".</span></p>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Crear rol</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Roles propios: renombrar, borrar o archivar (R-CON-25 a R-CON-27)</h2>
+      <section class="mt-3 grid gap-4 md:grid-cols-2">
+        <ul class="divide-y divide-border self-start rounded-xl border border-border bg-card text-card-foreground">
+          <li class="flex items-center justify-between gap-3 p-4">
+            <div><p class="font-medium">Butanero</p><p class="text-sm text-muted-foreground">1 contacto</p></div>
+            <div class="flex gap-1">
+              <button type="button" aria-label="Renombrar Butanero" class="inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="pencil" class="size-4"></i></button>
+              <button type="button" aria-label="Archivar Butanero" class="inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="archive" class="size-4"></i></button>
+            </div>
+          </li>
+          <li class="flex items-center justify-between gap-3 p-4">
+            <div><p class="font-medium">Limpieza</p><p class="text-sm text-muted-foreground">Sin contactos</p></div>
+            <div class="flex gap-1">
+              <button type="button" aria-label="Renombrar Limpieza" class="inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="pencil" class="size-4"></i></button>
+              <button type="button" aria-label="Borrar Limpieza" class="inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground text-destructive"><i data-lucide="trash-2" class="size-4"></i></button>
+            </div>
+          </li>
+          <li class="flex items-center justify-between gap-3 p-4 text-muted-foreground">
+            <div><p class="font-medium">Jardinero</p><p class="text-sm">Archivado · lo conservan 2 contactos</p></div>
+            <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Archivado</span>
+          </li>
+          <li class="p-4 text-sm text-muted-foreground">Los roles base (fontanero, electricista...) no se cambian.</li>
+        </ul>
+        <div role="alertdialog" aria-labelledby="rarch-t" aria-describedby="rarch-d" class="grid content-start gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="rarch-t" class="font-display text-xl font-semibold">Butanero se archiva</h3>
+            <p id="rarch-d" class="text-sm text-muted-foreground">Lo tiene 1 contacto, así que no se borra: se archiva. Ese contacto lo conserva, pero ya no se ofrece para contactos nuevos.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="archive" class="size-4"></i> Archivar rol</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="edicion" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Ficha y edición de contacto (R-CON-10, R-CON-11, R-CON-14)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="flex flex-wrap items-center gap-2 font-display text-2xl font-semibold">Ana Electricidad <span class="font-sans inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Electricista</span></p>
+            <p class="mt-1 text-sm text-muted-foreground">Guardado como ana@ejemplo.es (los emails se guardan en minúsculas).</p>
+          </div>
+          <div class="flex gap-2">
+            <a href="#alta" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="pencil" class="size-4"></i> Editar</a>
+            <a href="#borrar" aria-label="Borrar contacto" class="inline-flex size-9 items-center justify-center rounded-md border border-input bg-background hover:bg-accent"><i data-lucide="trash-2" class="size-4"></i></a>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a href="tel:+34611222333" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="phone" class="size-4"></i> Llamar</a>
+          <a href="mailto:ana@ejemplo.es" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="mail" class="size-4"></i> Escribir</a>
+        </div>
+        <p class="mt-2 text-xs text-muted-foreground">Se abren con la app de tu móvil u ordenador.</p>
+        <h4 class="mt-6 font-semibold">Inmuebles</h4>
+        <ul class="mt-2 flex flex-wrap gap-2">
+          <li class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold gap-1"><i data-lucide="house" class="size-3.5"></i> Piso Centro</li>
+          <li class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold gap-1"><i data-lucide="house" class="size-3.5"></i> Estudio Ronda</li>
+        </ul>
+        <h4 class="mt-6 font-semibold">Contratos de servicio que lo usan</h4>
+        <p class="mt-1 text-sm text-muted-foreground">Ninguno.</p>
+      </section>
+
+      <h2 id="pestana" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Pestaña Contactos del inmueble (R-CON-12, R-CON-13, R-CON-16)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-background p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h4 class="font-display text-xl font-semibold">Contactos de Piso Centro <span class="font-sans text-sm font-normal text-muted-foreground">· 2</span></h4>
+          <a href="#vincular" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="link" class="size-4"></i> Vincular contacto</a>
+        </div>
+        <ul class="mt-3 divide-y divide-border rounded-xl border border-border bg-card text-card-foreground">
+          <li class="flex items-center justify-between gap-3 p-4">
+            <div class="min-w-0"><p class="font-medium">Juan Fontanero</p><p class="text-sm text-muted-foreground">Fontanero · +34 600 123 456</p></div>
+            <a href="#desvincular" class="inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground shrink-0"><i data-lucide="unlink" class="size-4"></i> <span class="hidden sm:inline">Desvincular</span></a>
+          </li>
+          <li class="flex items-center justify-between gap-3 p-4">
+            <div class="min-w-0"><p class="font-medium">Fincas Arganzuela</p><p class="truncate text-sm text-muted-foreground">Administrador de fincas · info@fincasarganzuela.es</p></div>
+            <a href="#desvincular" class="inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground shrink-0"><i data-lucide="unlink" class="size-4"></i> <span class="hidden sm:inline">Desvincular</span></a>
+          </li>
+        </ul>
+        <p class="mt-3 text-sm text-muted-foreground">Con el inmueble archivado, la lista se ve igual pero sin vincular ni desvincular (R-CON-17).</p>
+      </section>
+
+      <h2 id="vincular" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Vincular contacto (R-CON-12, R-CON-13)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="dialog" aria-labelledby="vin-t" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <h3 id="vin-t" class="font-display text-xl font-semibold">Vincular a Piso Centro</h3>
+          <div class="relative">
+            <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"></i>
+            <label for="vin-q" class="sr-only">Buscar en la agenda</label>
+            <input id="vin-q" type="search" placeholder="Buscar en tu agenda" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground pl-9" />
+          </div>
+          <ul class="divide-y divide-border rounded-md border border-border">
+            <li><label class="flex items-center gap-2 p-3 text-sm"><input type="checkbox" class="size-4 rounded-sm border border-input accent-primary" /> Gas Ruiz <span class="text-muted-foreground">· Butanero</span></label></li>
+            <li><label class="flex items-center gap-2 p-3 text-sm"><input type="checkbox" checked class="size-4 rounded-sm border border-input accent-primary" /> Ana Electricidad <span class="text-muted-foreground">· Electricista</span></label></li>
+            <li><label class="flex items-center gap-2 p-3 text-sm text-muted-foreground"><input type="checkbox" checked disabled class="size-4 rounded-sm border border-input accent-primary opacity-50" /> Juan Fontanero <span class="ml-auto text-xs">Ya vinculado</span></label></li>
+          </ul>
+          <a href="#alta" class="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"><i data-lucide="plus" class="size-4"></i> Crear un contacto nuevo</a>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Vincular 1</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="desvincular" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Desvincular (R-CON-15, R-CON-16)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="alertdialog" aria-labelledby="des-t" aria-describedby="des-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="des-t" class="font-display text-xl font-semibold">¿Quitar a Juan Fontanero de Piso Centro?</h3>
+            <p id="des-d" class="text-sm text-muted-foreground">Solo se quita el vínculo. Juan Fontanero sigue en tu agenda.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="unlink" class="size-4"></i> Desvincular</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="borrar" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Borrar contacto (R-CON-18)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="alertdialog" aria-labelledby="bor-t" aria-describedby="bor-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="bor-t" class="font-display text-xl font-semibold">¿Borrar Fincas Arganzuela?</h3>
+            <p id="bor-d" class="text-sm text-muted-foreground">Se borra de tu agenda y no se puede deshacer. Se quita de 2 inmuebles (uno archivado) y 1 contrato de servicio se queda sin contacto. Los inmuebles y el contrato no cambian.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"><i data-lucide="trash-2" class="size-4"></i> Borrar</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">No existe o no es tuyo (R-CON-05)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-6">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="contact" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">Este contacto no existe</p>
+          <p class="mt-1 text-sm text-muted-foreground">Puede que el enlace esté mal o que se haya borrado.</p>
+          <a href="contactos.html" class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Ver mi agenda</a>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>

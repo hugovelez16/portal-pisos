@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Registro - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <body>
+    <div class="mx-auto max-w-5xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Registro</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Alta con Google o con nombre, email y contraseña. Con email y contraseña, la cuenta queda pendiente de verificar y se pasa a <a href="verificacion.html" class="underline underline-offset-4">Verificación de email</a>.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-USR-01, R-USR-02, R-USR-03, R-USR-04, R-USR-06, R-USR-38</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Por defecto</h2>
+      <section class="mt-3 grid overflow-hidden rounded-xl border border-border bg-card text-card-foreground md:grid-cols-2">
+        <div class="pautado hidden flex-col justify-between bg-accent p-10 text-accent-foreground md:flex">
+          <span class="font-display text-2xl italic">portal-pisos</span>
+          <div>
+            <p class="font-display text-3xl leading-tight">Todo lo de tus pisos,<br />apuntado y a mano.</p>
+            <p class="mt-4 text-sm">Contratos, inquilinos, gastos y avisos. Sin hojas sueltas.</p>
+          </div>
+        </div>
+        <div class="p-6 sm:p-10">
+          <span class="font-display text-xl italic text-primary md:hidden">portal-pisos</span>
+          <h3 class="mt-4 font-display text-2xl font-semibold md:mt-0">Crea tu cuenta</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Gratis. Empieza por apuntar tu primer piso.</p>
+          <button type="button" class="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border border-input bg-card text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+            <i data-lucide="chrome" class="size-4"></i> Registrarme con Google
+          </button>
+          <div class="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+            <span class="h-px flex-1 bg-border"></span> o con tu email <span class="h-px flex-1 bg-border"></span>
+          </div>
+          <form class="space-y-4" onsubmit="return false">
+            <div>
+              <label for="nombre" class="text-sm font-medium">Nombre</label>
+              <input id="nombre" type="text" placeholder="Ana López"
+                class="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div>
+              <label for="email" class="text-sm font-medium">Email</label>
+              <input id="email" type="email" placeholder="ana@ejemplo.es"
+                class="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div>
+              <label for="pass" class="text-sm font-medium">Contraseña</label>
+              <input id="pass" type="password" aria-describedby="pass-ayuda"
+                class="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="pass-ayuda" class="mt-1.5 text-xs text-muted-foreground">Al menos 10 caracteres.</p>
+            </div>
+            <button type="submit" class="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90">Crear cuenta</button>
+          </form>
+          <p class="mt-4 text-xs text-muted-foreground">Al crear la cuenta aceptas el <a href="#" class="underline underline-offset-4">aviso legal</a> y la <a href="#" class="underline underline-offset-4">política de privacidad</a>.</p>
+          <p class="mt-6 text-center text-sm text-muted-foreground">¿Ya tienes cuenta? <a href="login.html" class="font-medium text-primary underline-offset-4 hover:underline">Entra</a></p>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Error: email ya registrado (R-USR-02) y contraseña corta (R-USR-38)</h2>
+      <section class="mt-3 grid overflow-hidden rounded-xl border border-border bg-card text-card-foreground md:grid-cols-2">
+        <div class="pautado hidden flex-col justify-between bg-accent p-10 text-accent-foreground md:flex">
+          <span class="font-display text-2xl italic">portal-pisos</span>
+          <div>
+            <p class="font-display text-3xl leading-tight">Todo lo de tus pisos,<br />apuntado y a mano.</p>
+            <p class="mt-4 text-sm">Contratos, inquilinos, gastos y avisos. Sin hojas sueltas.</p>
+          </div>
+        </div>
+        <div class="p-6 sm:p-10">
+          <span class="font-display text-xl italic text-primary md:hidden">portal-pisos</span>
+          <h3 class="mt-4 font-display text-2xl font-semibold md:mt-0">Crea tu cuenta</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Gratis. Empieza por apuntar tu primer piso.</p>
+          <button type="button" class="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border border-input bg-card text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+            <i data-lucide="chrome" class="size-4"></i> Registrarme con Google
+          </button>
+          <div class="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+            <span class="h-px flex-1 bg-border"></span> o con tu email <span class="h-px flex-1 bg-border"></span>
+          </div>
+          <form class="space-y-4" onsubmit="return false">
+            <div>
+              <label for="nombre-2" class="text-sm font-medium">Nombre</label>
+              <input id="nombre-2" type="text" value="Ana López" placeholder="Ana López"
+                class="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div>
+              <label for="email-2" class="text-sm font-medium">Email</label>
+              <input id="email-2" type="email" value="ana@ejemplo.es" placeholder="ana@ejemplo.es" aria-invalid="true" aria-describedby="email-error-2"
+                class="mt-1.5 h-10 w-full rounded-md border border-destructive bg-background px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="email-error-2" class="mt-1.5 text-sm text-destructive">Ya hay una cuenta con este email. <a href="login.html" class="font-medium text-primary underline-offset-4 hover:underline">Entra</a> o <a href="recuperacion.html" class="font-medium text-primary underline-offset-4 hover:underline">recupera la contraseña</a>.</p>
+            </div>
+            <div>
+              <label for="pass-2" class="text-sm font-medium">Contraseña</label>
+              <input id="pass-2" type="password" value="corta" aria-invalid="true" aria-describedby="pass-error-2"
+                class="mt-1.5 h-10 w-full rounded-md border border-destructive bg-background px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="pass-error-2" class="mt-1.5 text-sm text-destructive">La contraseña necesita al menos 10 caracteres.</p>
+            </div>
+            <button type="submit" class="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90">Crear cuenta</button>
+          </form>
+          <p class="mt-4 text-xs text-muted-foreground">Al crear la cuenta aceptas el <a href="#" class="underline underline-offset-4">aviso legal</a> y la <a href="#" class="underline underline-offset-4">política de privacidad</a>.</p>
+          <p class="mt-6 text-center text-sm text-muted-foreground">¿Ya tienes cuenta? <a href="login.html" class="font-medium text-primary underline-offset-4 hover:underline">Entra</a></p>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>

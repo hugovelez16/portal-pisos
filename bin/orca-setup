@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Hook de Orca (scripts.setup): prepara un worktree recien creado.
+# Genera el fichero de entorno con puerto y nombre de proyecto propios para que
+# varios worktrees puedan levantar su compose en paralelo sin colisiones.
+# No imprime el contenido del fichero de entorno (AGENTS.md regla 8).
+set -euo pipefail
+
+WT="${ORCA_WORKTREE_PATH:-$(pwd)}"
+ROOT="${ORCA_ROOT_PATH:-$WT}"
+cd "${WT}"
+
+ENV_FILE=".env"
+
+# Base: el del checkout principal (secretos y config), o .env.example
+if [ -f "${ROOT}/${ENV_FILE}" ]; then
+    cp "${ROOT}/${ENV_FILE}" "${ENV_FILE}"
+elif [ -f .env.example ]; then
+    SECRET="$(openssl rand -base64 48 | tr -d '\n')"
+    sed "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=${SECRET}|" .env.example > "${ENV_FILE}"
+else
+    echo "[ERROR] No hay fichero de entorno en ${ROOT} ni .env.example en ${WT}" >&2
+    exit 1
+fi
+
+set_var() {
+    local key="$1" value="$2"
+    grep -v "^${key}=" "${ENV_FILE}" > "${ENV_FILE}.tmp" || true
+    printf '%s=%s\n' "${key}" "${value}" >> "${ENV_FILE}.tmp"
+    mv "${ENV_FILE}.tmp" "${ENV_FILE}"
+}
+
+port_free() {
+    ! (ss -ltn 2>/dev/null | awk '{print $4}' | grep -q ":$1\$")
+}
+
+# Desplazamiento determinista por ruta del worktree (1..499), saltando puertos ocupados
+offset=$(( $(printf '%s' "${WT}" | cksum | cut -d' ' -f1) % 499 + 1 ))
+while ! port_free $((3000 + offset)); do
+    offset=$(( offset % 499 + 1 ))
+done
+port=$((3000 + offset))
+
+name="portal_pisos_$(basename "${WT}" | tr -c 'a-zA-Z0-9\n' '_' | tr 'A-Z' 'a-z')"
+
+set_var COMPOSE_PROJECT_NAME "${name}"
+set_var APP_PORT "${port}"
+set_var BETTER_AUTH_URL "http://localhost:${port}"
+
+echo "[INFO] Worktree ${name}: aplicacion en http://localhost:${port}"
+echo "[INFO] Siguiente paso: ./bin/dev && ./bin/migrate"

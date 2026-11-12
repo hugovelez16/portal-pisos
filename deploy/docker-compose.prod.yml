@@ -1,0 +1,122 @@
+# Stack de produccion (portal-pisos-prod en Komodo). Ver docs/arquitectura/infra.md.
+# Sin rutas relativas al repo: gateway y backup son imagenes propias, asi que este fichero
+# se puede pegar tal cual en la UI de Komodo (sin repo ni Git Account) o leer del repo.
+# El servicio backup esta en el perfil "backup": solo arranca con COMPOSE_PROFILES=backup
+# (prod). Dev no lo activa: sin backups ni montaje del NAS.
+name: ${COMPOSE_PROJECT_NAME:-portal-pisos-prod}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-app}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  migrate:
+    image: ghcr.io/hugovelez16/portal-pisos/app-tools:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
+    restart: "no"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-app}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?define BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?define BETTER_AUTH_URL}
+
+  app:
+    image: ghcr.io/hugovelez16/portal-pisos/app:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:mode=1777
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-app}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?define BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?define BETTER_AUTH_URL}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-on}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+
+  gateway:
+    image: ghcr.io/hugovelez16/portal-pisos/app-gateway:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d:mode=1777
+    depends_on:
+      - app
+    environment:
+      GATEWAY_TRUSTED_PROXIES: ${GATEWAY_TRUSTED_PROXIES:-10.192.168.107/32 127.0.0.0/8 172.16.0.0/12}
+    # APP_BIND fija la IP del host (la de NPM o 127.0.0.1 si NPM va en el mismo host);
+    # por defecto, todas las interfaces.
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-3000}:8080"
+
+  backup:
+    image: ghcr.io/hugovelez16/portal-pisos/app-backup:${APP_VERSION:?define APP_VERSION}
+    pull_policy: always
+    profiles: [backup]
+    restart: unless-stopped
+    # Sin root. uid:gid con permiso de escritura en la carpeta del NAS (por defecto el
+    # usuario postgres de la imagen, 70:70).
+    user: "${BACKUP_USER:-70:70}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      BACKUP_TIME: ${BACKUP_TIME:-03:00}
+      BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-7}
+      BACKUP_KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-4}
+      BACKUP_MOUNT_FSTYPES: ${BACKUP_MOUNT_FSTYPES:-nfs nfs4 cifs smb3}
+    volumes:
+      # Carpeta del NAS montada en el host. create_host_path: false evita que, sin el
+      # NAS montado, el motor cree la carpeta en el disco del host.
+      - type: bind
+        source: ${BACKUP_HOST_DIR:-/mnt/nas_backups/portal_pisos}
+        target: /backups
+        bind:
+          create_host_path: false
+
+volumes:
+  postgres_data:

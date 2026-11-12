@@ -1,0 +1,152 @@
+name: Deploy prod
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}/app
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Leer versión
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "[INFO] Versión de prod: v${version}"
+
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - imagen: app
+            sufijo: ""
+            context: .
+            target: runner
+          - imagen: app-tools
+            sufijo: -tools
+            context: .
+            target: tools
+          - imagen: app-gateway
+            sufijo: -gateway
+            context: gateway
+            target: ""
+          - imagen: app-backup
+            sufijo: -backup
+            context: deploy/backup
+            target: ""
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      - name: Login en GHCR
+        uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build y push de ${{ matrix.imagen }}
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          push: true
+          build-args: ${{ matrix.imagen == 'app' && format('APP_VERSION={0}', needs.version.outputs.version) || '' }}
+          tags: |
+            ${{ env.IMAGE }}${{ matrix.sufijo }}:v${{ needs.version.outputs.version }}
+            ${{ env.IMAGE }}${{ matrix.sufijo }}:latest
+          cache-from: type=gha,scope=${{ matrix.imagen }}
+          cache-to: type=gha,scope=${{ matrix.imagen }},mode=max
+
+  tag:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Crear tag git
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" > /dev/null 2>&1; then
+            echo "[INFO] El tag v${VERSION} ya existe"
+            exit 0
+          fi
+          git tag "v${VERSION}"
+          git push origin "refs/tags/v${VERSION}"
+
+  # Solo avisa a Komodo y comprueba el resultado. Se puede repetir solo desde
+  # "Re-run failed jobs" sin volver a construir las imágenes.
+  deploy:
+    needs: [version, build, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      KOMODO_WEBHOOK_URL: ${{ secrets.KOMODO_WEBHOOK_URL_PROD }}
+      KOMODO_WEBHOOK_SECRET: ${{ secrets.KOMODO_WEBHOOK_SECRET }}
+      APP_URL: ${{ vars.APP_URL_PROD }}
+    steps:
+      - name: Webhook a Komodo
+        run: |
+          if [ -z "${KOMODO_WEBHOOK_URL}" ] || [ -z "${KOMODO_WEBHOOK_SECRET}" ]; then
+            echo "::warning::[WARNING] Faltan KOMODO_WEBHOOK_URL_PROD o KOMODO_WEBHOOK_SECRET: se omite el despliegue en Komodo"
+            exit 0
+          fi
+          payload='{"ref":"refs/heads/main"}'
+          signature="$(printf '%s' "${payload}" | openssl dgst -sha256 -hmac "${KOMODO_WEBHOOK_SECRET}" | sed 's/^.* //')"
+          curl --fail --silent --show-error --max-time 30 \
+            -X POST "${KOMODO_WEBHOOK_URL}" \
+            -H 'Content-Type: application/json' \
+            -H 'X-GitHub-Event: push' \
+            -H "X-Hub-Signature-256: sha256=${signature}" \
+            --data "${payload}"
+          echo "[INFO] Webhook enviado a Komodo (prod)"
+
+      # Komodo responde 200 aunque rechace la firma (#108): la prueba real es
+      # que la app sirva la versión recién publicada.
+      - name: Verificar la versión desplegada
+        run: |
+          if [ -z "${APP_URL}" ]; then
+            echo "::error::[ERROR] Falta la variable APP_URL_PROD (Settings > Secrets and variables > Actions > Variables): no se puede verificar el despliegue"
+            exit 1
+          fi
+          if [ -z "${KOMODO_WEBHOOK_URL}" ] || [ -z "${KOMODO_WEBHOOK_SECRET}" ]; then
+            echo "::warning::[WARNING] Sin webhook de Komodo: no se verifica el despliegue"
+            exit 0
+          fi
+          limite=$((SECONDS + 600))
+          while [ "${SECONDS}" -lt "${limite}" ]; do
+            actual="$(curl --silent --max-time 10 "${APP_URL%/}/api/health" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).version||"")}catch{console.log("")}})')"
+            if [ "${actual}" = "${VERSION}" ]; then
+              echo "[INFO] Desplegada la versión ${VERSION}"
+              exit 0
+            fi
+            echo "[INFO] Versión actual: '${actual:-sin respuesta}', esperada: ${VERSION}"
+            sleep 15
+          done
+          echo "::error::[ERROR] Komodo no desplegó ${VERSION} en 10 minutos (revisa la firma del webhook y el stack)"
+          exit 1

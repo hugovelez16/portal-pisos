@@ -1,0 +1,94 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { FEEDBACK_MAX_LENGTH, FEEDBACK_SECTIONS, type FeedbackKind, type FeedbackSection } from "@/domain/feedback";
+import { FEEDBACK_SECTION_LABELS } from "@/lib/labels";
+import { submitFeedbackAction, type FeedbackState } from "../actions";
+
+const selectClass = "h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs";
+
+/** R-COM-02, R-COM-05: la seccion solo se pide en un fallo y viene marcada segun la ruta de origen. */
+export function FeedbackForm({ defaultSection, path }: { defaultSection: FeedbackSection; path: string }) {
+  const [state, action, pending] = useActionState<FeedbackState, FormData>(submitFeedbackAction, null);
+  const [kind, setKind] = useState<FeedbackKind>("bug");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state?.ok) formRef.current?.reset();
+  }, [state]);
+
+  const errors = state?.fieldErrors;
+  return (
+    <form ref={formRef} action={action} noValidate className="grid gap-5 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+      <input type="hidden" name="path" value={path} />
+
+      <fieldset className="grid gap-2">
+        <legend className="text-sm font-medium">¿Qué quieres contarnos?</legend>
+        <div className="flex flex-wrap gap-4">
+          {(["bug", "improvement"] as const).map((value) => (
+            <label key={value} className="flex items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="kind"
+                value={value}
+                checked={kind === value}
+                onChange={() => setKind(value)}
+                className="size-4 accent-primary"
+              />
+              {value === "bug" ? "Un fallo" : "Una mejora"}
+            </label>
+          ))}
+        </div>
+        {errors?.kind ? <p className="text-sm text-destructive">{errors.kind}</p> : null}
+      </fieldset>
+
+      {kind === "bug" ? (
+        <div className="grid gap-1.5 sm:max-w-sm">
+          <Label htmlFor="fb-section">Sección donde ocurrió</Label>
+          <select
+            id="fb-section"
+            name="section"
+            defaultValue={defaultSection}
+            aria-invalid={errors?.section ? true : undefined}
+            aria-describedby={errors?.section ? "fb-section-error" : undefined}
+            className={selectClass}
+          >
+            {FEEDBACK_SECTIONS.map((section) => (
+              <option key={section} value={section}>
+                {FEEDBACK_SECTION_LABELS[section]}
+              </option>
+            ))}
+          </select>
+          {errors?.section ? <p id="fb-section-error" className="text-sm text-destructive">{errors.section}</p> : null}
+        </div>
+      ) : null}
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="fb-message">{kind === "bug" ? "Qué ha pasado" : "Qué propones"}</Label>
+        <Textarea
+          id="fb-message"
+          name="message"
+          rows={6}
+          maxLength={FEEDBACK_MAX_LENGTH}
+          aria-invalid={errors?.message ? true : undefined}
+          aria-describedby={errors?.message ? "fb-message-error" : "fb-message-hint"}
+        />
+        {errors?.message ? (
+          <p id="fb-message-error" className="text-sm text-destructive">{errors.message}</p>
+        ) : (
+          <p id="fb-message-hint" className="text-xs text-muted-foreground">De 10 a {FEEDBACK_MAX_LENGTH} caracteres.</p>
+        )}
+      </div>
+
+      {state?.message ? <p role="alert" className="text-sm text-destructive">{state.message}</p> : null}
+      {state?.ok ? <p role="status" className="text-sm font-medium">Gracias, hemos recibido tu comentario.</p> : null}
+
+      <div className="flex justify-end">
+        <Button type="submit" disabled={pending}>Enviar comentario</Button>
+      </div>
+    </form>
+  );
+}

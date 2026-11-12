@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ajustes de cuenta - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Ajustes de cuenta: perfil, antelación de avisos, categorías propias,
+    exportar datos y borrar cuenta con periodo de gracia.
+    Reglas: R-USR-11, R-USR-13, R-USR-24, R-USR-25, R-USR-26, R-USR-29,
+    R-USR-30, R-USR-32, R-USR-40, R-USR-41, R-USR-44, R-USR-45, R-USR-46,
+    R-USR-47, R-MOV-22, R-MOV-23, R-MOV-24, R-MOV-36, R-MOV-39, R-MOV-40,
+    R-MOV-41.
+    - Perfil: el usuario ve y edita name; email y rol solo se muestran
+      (permisos de usuario.md). El rol no cambia desde la app (R-USR-11).
+    - Avisos: expiryNoticeDays obligatorio, entero de 7 a 180, por defecto 60
+      (R-USR-46). La misma antelación vale para alquiler y servicio
+      (R-USR-47). Solo dentro de la app, nunca por email (R-USR-32).
+    - Categorías base: las ve todo usuario y no se tocan (R-MOV-22).
+      Categorías propias: solo del usuario de la sesión (R-MOV-23); name
+      obligatorio y no solo espacios (R-MOV-24); kind se elige al crear y no
+      cambia (R-MOV-36); name único sin distinguir mayúsculas y distinto de
+      las base (R-MOV-39); renombrar no cambia sus movimientos (R-MOV-40);
+      sin movimientos se borra, con movimientos se archiva (R-MOV-41).
+    - Exportar: ZIP con un CSV por entidad, separador ;, coma decimal y
+      UTF-8 con BOM (R-USR-45). Solo los datos de la sesión, con name, email
+      y createdAt y nunca la contraseña (R-USR-13, R-USR-29, R-USR-30).
+    - Borrar cuenta: el usuario escribe su email, sin distinguir mayúsculas
+      (R-USR-40). Al confirmar, deletionScheduledAt = ahora + 30 días y se
+      cierran las sesiones; entrar antes lo cancela (R-USR-41). Llegado el
+      plazo se borra todo (R-USR-25) y no se puede deshacer (R-USR-26). Los
+      backups rotan según ADR-0009 (R-USR-44).
+  -->
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Ajustes de cuenta</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Tu nombre, cuándo avisarte de los vencimientos, tus categorías, la copia de tus datos y el borrado de la cuenta.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-USR-11, R-USR-13, R-USR-24 a R-USR-26, R-USR-29, R-USR-30, R-USR-32, R-USR-40, R-USR-41, R-USR-44 a R-USR-47, R-MOV-22 a R-MOV-24, R-MOV-36, R-MOV-39 a R-MOV-41</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Ajustes</h2>
+      <section class="mt-3 overflow-hidden rounded-xl border border-border bg-background md:flex">
+        <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 md:flex">
+          <span class="px-2 pb-4 font-display text-xl italic text-primary">portal-pisos</span>
+          <a href="panel.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="layout-dashboard" class="size-4"></i> Panel</a>
+          <a href="inmuebles.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="house" class="size-4"></i> Inmuebles</a>
+          <a href="contactos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="contact" class="size-4"></i> Contactos</a>
+          <a href="inquilinos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="users" class="size-4"></i> Inquilinos</a>
+          <a href="movimientos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="receipt" class="size-4"></i> Movimientos</a>
+          <a href="ajustes.html" aria-current="page" class="flex items-center gap-2 rounded-md bg-accent px-2 py-2 text-sm font-medium text-accent-foreground"><i data-lucide="settings" class="size-4"></i> Ajustes</a>
+          <div class="mt-auto border-t border-border pt-4 text-xs text-muted-foreground">
+            <a href="legal.html#aviso" class="hover:text-foreground">Aviso legal</a> ·
+            <a href="legal.html#privacidad" class="hover:text-foreground">Privacidad</a> ·
+            <a href="legal.html#cookies" class="hover:text-foreground">Cookies</a>
+          </div>
+        </aside>
+        <div class="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
+          <span class="font-display text-xl italic text-primary">portal-pisos</span>
+          <button type="button" aria-label="Menú" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="menu" class="size-5"></i></button>
+        </div>
+        <main class="min-w-0 flex-1 space-y-6 p-4 sm:p-6 md:p-8">
+          <h3 class="font-display text-3xl font-semibold">Ajustes</h3>
+
+          <nav aria-label="Secciones de ajustes" class="-mx-1 flex gap-1 overflow-x-auto pb-1 text-sm">
+            <a href="#perfil" class="shrink-0 rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground">Perfil</a>
+            <a href="#avisos" class="shrink-0 rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground">Avisos</a>
+            <a href="#categorias" class="shrink-0 rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground">Categorías</a>
+            <a href="#exportar" class="shrink-0 rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground">Exportar</a>
+            <a href="#borrar" class="shrink-0 rounded-md px-3 py-1.5 text-destructive hover:bg-destructive/10">Borrar cuenta</a>
+          </nav>
+
+          <section id="perfil" class="rounded-xl border border-border bg-card text-card-foreground">
+            <div class="border-b border-border p-4 sm:p-6">
+              <h4 class="font-display text-xl font-semibold">Perfil</h4>
+              <p class="mt-1 text-sm text-muted-foreground">Así te saludamos en la app.</p>
+            </div>
+            <form class="grid gap-4 p-4 sm:grid-cols-2 sm:p-6" onsubmit="return false">
+              <div class="grid gap-1.5">
+                <label for="p-nombre" class="text-sm font-medium">Nombre</label>
+                <input id="p-nombre" type="text" value="Marta López" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+              </div>
+              <div class="grid gap-1.5">
+                <label for="p-email" class="text-sm font-medium">Email</label>
+                <input id="p-email" type="email" value="marta@ejemplo.es" disabled aria-describedby="p-email-h" class="h-9 w-full cursor-not-allowed rounded-md border border-input bg-muted px-3 text-sm text-muted-foreground" />
+                <p id="p-email-h" class="text-xs text-muted-foreground">Es tu usuario para entrar; no se cambia desde aquí.</p>
+              </div>
+              <div class="flex justify-end sm:col-span-2">
+                <button type="submit" class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Guardar</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="avisos" class="rounded-xl border border-border bg-card text-card-foreground">
+            <div class="border-b border-border p-4 sm:p-6">
+              <h4 class="font-display text-xl font-semibold">Avisos de vencimiento</h4>
+              <p class="mt-1 text-sm text-muted-foreground">Te avisamos en el panel cuando un alquiler o un contrato de servicio está por vencer. No enviamos emails.</p>
+            </div>
+            <form class="grid gap-4 p-4 sm:p-6" onsubmit="return false">
+              <div class="grid gap-1.5 sm:max-w-xs">
+                <label for="v-dias" class="text-sm font-medium">Avisarme con</label>
+                <div class="flex items-center gap-2">
+                  <input id="v-dias" type="number" inputmode="numeric" min="7" max="180" step="1" value="60" aria-describedby="v-dias-h" class="h-9 w-24 rounded-md border border-input bg-transparent px-3 text-sm" />
+                  <span class="text-sm text-muted-foreground">días de antelación</span>
+                </div>
+                <p id="v-dias-h" class="text-xs text-muted-foreground">Entre 7 y 180 días. Por defecto, 60. Vale para alquileres y servicios.</p>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Guardar</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="categorias" class="rounded-xl border border-border bg-card text-card-foreground">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-border p-4 sm:p-6">
+              <div>
+                <h4 class="font-display text-xl font-semibold">Categorías</h4>
+                <p class="mt-1 text-sm text-muted-foreground">Las de la lista base son de todos y no se cambian. Añade las tuyas para lo que no encaje.</p>
+              </div>
+              <a href="#nueva-categoria" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="plus" class="size-4"></i> Nueva categoría</a>
+            </div>
+            <div class="grid gap-6 p-4 sm:p-6 lg:grid-cols-2">
+              <div>
+                <h5 class="text-sm font-medium">Tuyas</h5>
+                <ul class="mt-2 divide-y divide-border rounded-lg border border-border">
+                  <li class="flex items-center justify-between gap-2 p-3">
+                    <div class="min-w-0">
+                      <p class="flex flex-wrap items-center gap-2 text-sm font-medium">Jardín <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Gasto</span></p>
+                      <p class="text-xs text-muted-foreground">12 movimientos</p>
+                    </div>
+                    <div class="flex shrink-0 gap-1">
+                      <a href="#renombrar" aria-label="Renombrar Jardín" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground"><i data-lucide="pencil" class="size-4"></i></a>
+                      <a href="#archivar" aria-label="Archivar Jardín" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground"><i data-lucide="archive" class="size-4"></i></a>
+                    </div>
+                  </li>
+                  <li class="flex items-center justify-between gap-2 p-3">
+                    <div class="min-w-0">
+                      <p class="flex flex-wrap items-center gap-2 text-sm font-medium">Parking alquilado <span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Ingreso</span></p>
+                      <p class="text-xs text-muted-foreground">Sin movimientos</p>
+                    </div>
+                    <div class="flex shrink-0 gap-1">
+                      <a href="#renombrar" aria-label="Renombrar Parking alquilado" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground"><i data-lucide="pencil" class="size-4"></i></a>
+                      <a href="#borrar-categoria" aria-label="Borrar Parking alquilado" class="inline-flex size-9 items-center justify-center rounded-md text-destructive hover:bg-destructive/10"><i data-lucide="trash-2" class="size-4"></i></a>
+                    </div>
+                  </li>
+                  <li class="flex items-center justify-between gap-2 p-3 text-muted-foreground">
+                    <div class="min-w-0">
+                      <p class="flex flex-wrap items-center gap-2 text-sm font-medium">Fumigación <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Gasto</span> <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Archivada</span></p>
+                      <p class="text-xs">3 movimientos. No se ofrece en movimientos nuevos.</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h5 class="text-sm font-medium">Lista base</h5>
+                <div class="mt-2 grid gap-3 rounded-lg border border-border p-3">
+                  <div>
+                    <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Gasto</p>
+                    <p class="mt-1 flex flex-wrap gap-1.5">
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Luz</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Agua</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Gas</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Comunidad</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Seguro</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">IBI</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Hipoteca</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Reparaciones</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Limpieza</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Butano</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Otros</span>
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Ingreso</p>
+                    <p class="mt-1 flex flex-wrap gap-1.5">
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Alquiler</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Suministros repercutidos</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Fianza</span>
+                      <span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Otros ingresos</span>
+                    </p>
+                  </div>
+                  <p class="flex items-center gap-1.5 text-xs text-muted-foreground"><i data-lucide="lock" class="size-4"></i> Comunes a todos; no se renombran ni se borran.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="exportar" class="rounded-xl border border-border bg-card text-card-foreground">
+            <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div>
+                <h4 class="font-display text-xl font-semibold">Exportar tus datos</h4>
+                <p class="mt-1 max-w-xl text-sm text-muted-foreground">Un ZIP con un CSV por cada tipo de dato: cuenta, inmuebles, contratos, contactos, inquilinos, movimientos y categorías. Se abre en Excel o LibreOffice. No incluye tu contraseña.</p>
+              </div>
+              <button type="button" class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="download" class="size-4"></i> Descargar ZIP</button>
+            </div>
+          </section>
+
+          <section id="borrar" class="rounded-xl border border-destructive/50 bg-card text-card-foreground">
+            <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div>
+                <h4 class="font-display text-xl font-semibold text-destructive">Borrar la cuenta</h4>
+                <p class="mt-1 max-w-xl text-sm text-muted-foreground">Borra la cuenta y todo lo que hay en ella. Tienes 30 días para arrepentirte: si entras antes, se cancela.</p>
+              </div>
+              <a href="#confirmar-borrado" class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"><i data-lucide="trash-2" class="size-4"></i> Borrar cuenta</a>
+            </div>
+          </section>
+        </main>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Errores de perfil y avisos (name obligatorio, R-USR-46)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid gap-1.5 sm:col-span-2">
+            <label for="e-nombre" class="text-sm font-medium">Nombre</label>
+            <input id="e-nombre" type="text" value="" aria-invalid="true" aria-describedby="e-nombre-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20 sm:max-w-sm" />
+            <p id="e-nombre-m" class="text-sm text-destructive">Escribe tu nombre.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-dias" class="text-sm font-medium">Avisarme con</label>
+            <div class="flex items-center gap-2">
+              <input id="e-dias" type="number" inputmode="numeric" value="5" aria-invalid="true" aria-describedby="e-dias-m" class="h-9 w-24 rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+              <span class="text-sm text-muted-foreground">días de antelación</span>
+            </div>
+            <p id="e-dias-m" class="text-sm text-destructive">Elige entre 7 y 180 días.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-dias2" class="text-sm font-medium">Avisarme con</label>
+            <div class="flex items-center gap-2">
+              <input id="e-dias2" type="number" inputmode="numeric" value="" aria-invalid="true" aria-describedby="e-dias2-m" class="h-9 w-24 rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+              <span class="text-sm text-muted-foreground">días de antelación</span>
+            </div>
+            <p id="e-dias2-m" class="text-sm text-destructive">Pon un número de días, de 7 a 180.</p>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="nueva-categoria" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Nueva categoría (R-MOV-23, R-MOV-24, R-MOV-36, R-MOV-39)</h2>
+      <section class="mt-3 grid gap-4 rounded-xl border border-border bg-muted p-4 sm:p-6 lg:grid-cols-2">
+        <div role="dialog" aria-labelledby="nc-t" aria-describedby="nc-d" class="grid content-start gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div>
+            <h3 id="nc-t" class="font-display text-xl font-semibold">Nueva categoría</h3>
+            <p id="nc-d" class="mt-1 text-sm text-muted-foreground">Solo la ves tú. El tipo no se puede cambiar después.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="nc-n" class="text-sm font-medium">Nombre</label>
+            <input id="nc-n" type="text" placeholder="Jardín" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+          </div>
+          <fieldset class="grid gap-1.5">
+            <legend class="text-sm font-medium">Tipo</legend>
+            <div class="mt-1.5 grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 rounded-md border border-input p-3 text-sm"><input type="radio" name="nc-k" checked class="size-4 accent-primary" /> Gasto</label>
+              <label class="flex items-center gap-2 rounded-md border border-input p-3 text-sm"><input type="radio" name="nc-k" class="size-4 accent-primary" /> Ingreso</label>
+            </div>
+          </fieldset>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Crear categoría</button>
+          </div>
+        </div>
+        <div class="grid content-start gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <p class="text-sm font-medium">Errores del nombre</p>
+          <div class="grid gap-1.5">
+            <label for="nc-e1" class="text-sm font-medium">Nombre</label>
+            <input id="nc-e1" type="text" value="   " aria-invalid="true" aria-describedby="nc-e1-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="nc-e1-m" class="text-sm text-destructive">Ponle un nombre para encontrarla al apuntar movimientos.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="nc-e2" class="text-sm font-medium">Nombre</label>
+            <input id="nc-e2" type="text" value="jardín" aria-invalid="true" aria-describedby="nc-e2-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="nc-e2-m" class="text-sm text-destructive">Ya tienes una categoría "Jardín".</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="nc-e3" class="text-sm font-medium">Nombre</label>
+            <input id="nc-e3" type="text" value="Luz" aria-invalid="true" aria-describedby="nc-e3-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="nc-e3-m" class="text-sm text-destructive">"Luz" ya está en la lista base. Úsala al apuntar el movimiento.</p>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="renombrar" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Renombrar categoría (R-MOV-36, R-MOV-40)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-muted p-4 sm:p-6">
+        <div role="dialog" aria-labelledby="rn-t" aria-describedby="rn-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div>
+            <h3 id="rn-t" class="font-display text-xl font-semibold">Renombrar "Jardín"</h3>
+            <p id="rn-d" class="mt-1 text-sm text-muted-foreground">Sus 12 movimientos se quedan como están, con el nombre nuevo.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="rn-n" class="text-sm font-medium">Nombre</label>
+            <input id="rn-n" type="text" value="Jardín y piscina" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+          </div>
+          <p class="flex items-center gap-1.5 text-sm text-muted-foreground"><i data-lucide="lock" class="size-4"></i> Tipo: gasto. No se cambia.</p>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Guardar</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="archivar" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Borrar o archivar categoría (R-MOV-41)</h2>
+      <section class="mt-3 grid gap-4 rounded-xl border border-border bg-muted p-4 sm:p-6 lg:grid-cols-2">
+        <div id="borrar-categoria" role="alertdialog" aria-labelledby="bc-t" aria-describedby="bc-d" class="grid content-start gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div>
+            <h3 id="bc-t" class="font-display text-xl font-semibold">¿Borrar "Parking alquilado"?</h3>
+            <p id="bc-d" class="mt-1 text-sm text-muted-foreground">No tiene movimientos, así que se borra del todo.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"><i data-lucide="trash-2" class="size-4"></i> Borrar</button>
+          </div>
+        </div>
+        <div role="alertdialog" aria-labelledby="ac-t" aria-describedby="ac-d" class="grid content-start gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div>
+            <h3 id="ac-t" class="font-display text-xl font-semibold">"Jardín" tiene movimientos</h3>
+            <p id="ac-d" class="mt-1 text-sm text-muted-foreground">No se puede borrar porque la usan 12 movimientos. Si la archivas, ya no aparecerá al apuntar uno nuevo y esos 12 la conservan.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="archive" class="size-4"></i> Archivar</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="confirmar-borrado" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Confirmar el borrado de la cuenta (R-USR-25, R-USR-26, R-USR-40, R-USR-41, R-USR-44)</h2>
+      <section class="mt-3 grid gap-4 rounded-xl border border-border bg-muted p-4 sm:p-6 lg:grid-cols-2">
+        <div role="alertdialog" aria-labelledby="bo-t" aria-describedby="bo-d" class="grid content-start gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div>
+            <h3 id="bo-t" class="font-display text-xl font-semibold">¿Borrar tu cuenta?</h3>
+            <div id="bo-d" class="mt-2 space-y-2 text-sm text-muted-foreground">
+              <p>Dentro de 30 días borraremos la cuenta y todo lo que contiene: inmuebles, contratos, movimientos, contactos, inquilinos y categorías.</p>
+              <p>Hasta entonces, si vuelves a entrar, se cancela. Pasado el plazo no se puede deshacer.</p>
+              <p>Las copias de seguridad guardan los datos unas semanas más, hasta que se renuevan.</p>
+            </div>
+          </div>
+          <a href="#exportar" class="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"><i data-lucide="download" class="size-4"></i> Antes, descarga tus datos</a>
+          <div class="grid gap-1.5">
+            <label for="bo-email" class="text-sm font-medium">Escribe tu email para confirmar</label>
+            <input id="bo-email" type="email" placeholder="marta@ejemplo.es" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"><i data-lucide="trash-2" class="size-4"></i> Borrar mi cuenta</button>
+          </div>
+        </div>
+        <div class="grid content-start gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <p class="text-sm font-medium">El email no coincide</p>
+          <div class="grid gap-1.5">
+            <label for="bo-e" class="text-sm font-medium">Escribe tu email para confirmar</label>
+            <input id="bo-e" type="email" value="marta@ejemplo.com" aria-invalid="true" aria-describedby="bo-e-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="bo-e-m" class="text-sm text-destructive">No es el email de tu cuenta. Revísalo; las mayúsculas dan igual.</p>
+          </div>
+          <button type="button" disabled class="inline-flex h-9 cursor-not-allowed items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground opacity-50 sm:self-end"><i data-lucide="trash-2" class="size-4"></i> Borrar mi cuenta</button>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Borrado programado y cancelado (R-USR-41)</h2>
+      <section class="mt-3 grid gap-4 lg:grid-cols-2">
+        <div class="rounded-xl border border-border bg-card p-6 text-card-foreground">
+          <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+            <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="calendar-clock" class="size-6"></i></span>
+            <p class="mt-3 font-display text-xl font-semibold">Hemos programado el borrado</p>
+            <p class="mt-1 text-sm text-muted-foreground">Tu cuenta se borrará el 11 de diciembre de 2026. Hemos cerrado tus sesiones. Si cambias de idea, entra antes de esa fecha y se cancela.</p>
+            <a href="login.html" class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Ir al inicio</a>
+          </div>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+          <p class="text-xs text-muted-foreground">Al volver a entrar, arriba del panel:</p>
+          <div role="status" class="mt-3 flex items-start gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm">
+            <i data-lucide="circle-check" class="mt-0.5 size-4 shrink-0 text-success"></i>
+            <div>
+              <p class="font-medium">Has cancelado el borrado de tu cuenta</p>
+              <p class="mt-0.5 text-muted-foreground">Todo sigue como lo dejaste.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>

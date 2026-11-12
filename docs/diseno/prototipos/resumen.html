@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resumen por piso - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Resumen por piso (ingresos, gastos y neto por mes o por año) y
+    comparativa entre pisos.
+    Reglas: R-MOV-02, R-MOV-08, R-MOV-20, R-MOV-29, R-MOV-30, R-MOV-31,
+    R-INM-25.
+    - Neto del periodo = ingresos menos gastos con fecha dentro del mes o del
+      año (R-MOV-29). Sumas en céntimos, sin redondeos (R-MOV-08).
+    - Un cobro cuenta como ingreso por su total: renta base más repercutido
+      (R-MOV-30). El desglose solo informa.
+    - Los inmuebles archivados cuentan en los resúmenes y en la comparativa
+      (R-MOV-31, R-INM-25).
+    - Solo datos del usuario de la sesión (R-MOV-02).
+    - Repercutido frente a pagado: informativo (R-MOV-20).
+    - Ejemplo de marzo: cobro 745, luz 52 y comunidad 60 dan 633 de neto
+      (casos límite de movimiento.md).
+  -->
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Resumen por piso</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Cuánto entra, cuánto sale y qué queda, por mes o por año, y cómo va cada piso frente a los demás.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-MOV-02, R-MOV-08, R-MOV-20, R-MOV-29 a R-MOV-31, R-INM-25</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Año de un piso (R-MOV-29, R-MOV-30)</h2>
+      <section class="mt-3 overflow-hidden rounded-xl border border-border bg-background md:flex">
+        <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 md:flex">
+          <span class="px-2 pb-4 font-display text-xl italic text-primary">portal-pisos</span>
+          <a href="panel.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="layout-dashboard" class="size-4"></i> Panel</a>
+          <a href="inmuebles.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="house" class="size-4"></i> Inmuebles</a>
+          <a href="contactos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="contact" class="size-4"></i> Contactos</a>
+          <a href="inquilinos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="users" class="size-4"></i> Inquilinos</a>
+          <a href="movimientos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="receipt" class="size-4"></i> Movimientos</a>
+          <a href="resumen.html" aria-current="page" class="flex items-center gap-2 rounded-md bg-accent px-2 py-2 text-sm font-medium text-accent-foreground"><i data-lucide="chart-column" class="size-4"></i> Resumen</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="settings" class="size-4"></i> Ajustes</a>
+        </aside>
+        <div class="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
+          <span class="font-display text-xl italic text-primary">portal-pisos</span>
+          <button type="button" aria-label="Menú" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="menu" class="size-5"></i></button>
+        </div>
+        <main class="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-display text-3xl font-semibold">Resumen</h3>
+            <a href="movimientos.html" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="list" class="size-4"></i> Ver movimientos</a>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-end gap-3">
+            <div class="grid gap-1.5">
+              <label for="r-inm" class="text-sm font-medium">Inmueble</label>
+              <select id="r-inm" class="h-9 w-full rounded-md border border-input bg-card px-3 text-sm sm:w-56">
+                <option selected>Piso Centro</option>
+                <option>Ático Retiro</option>
+                <option>Bajo Norte (archivado)</option>
+                <option>Comparar todos</option>
+              </select>
+            </div>
+            <div role="radiogroup" aria-label="Periodo" class="inline-flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground">
+              <a href="#mes" role="radio" aria-checked="false" class="inline-flex h-7 items-center justify-center rounded-md px-3 text-sm font-medium">Mes</a>
+              <button type="button" role="radio" aria-checked="true" class="inline-flex h-7 items-center justify-center rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Año</button>
+            </div>
+            <div class="inline-flex h-9 items-center rounded-md border border-input bg-card">
+              <button type="button" aria-label="Año anterior" class="inline-flex size-9 items-center justify-center rounded-l-md hover:bg-accent"><i data-lucide="chevron-left" class="size-4"></i></button>
+              <span class="px-3 text-sm font-medium">2026</span>
+              <button type="button" aria-label="Año siguiente" class="inline-flex size-9 items-center justify-center rounded-r-md hover:bg-accent"><i data-lucide="chevron-right" class="size-4"></i></button>
+            </div>
+          </div>
+
+          <dl class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+              <dt class="flex items-center gap-2 text-sm text-muted-foreground"><i data-lucide="arrow-down-left" class="size-4 text-success"></i> Ingresos</dt>
+              <dd class="mt-1 font-display text-3xl font-semibold text-success">7.961,00 €</dd>
+              <dd class="mt-1 text-xs text-muted-foreground">Renta 7.700,00 + repercutido 261,00</dd>
+            </div>
+            <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+              <dt class="flex items-center gap-2 text-sm text-muted-foreground"><i data-lucide="arrow-up-right" class="size-4"></i> Gastos</dt>
+              <dd class="mt-1 font-display text-3xl font-semibold">1.581,70 €</dd>
+              <dd class="mt-1 text-xs text-muted-foreground">Incluye 210,00 € con fecha futura</dd>
+            </div>
+            <div class="rounded-xl border border-primary/40 bg-accent p-4 text-accent-foreground">
+              <dt class="flex items-center gap-2 text-sm"><i data-lucide="equal" class="size-4"></i> Neto</dt>
+              <dd class="mt-1 font-display text-3xl font-semibold">6.379,30 €</dd>
+              <dd class="mt-1 text-xs">Ingresos menos gastos del año</dd>
+            </div>
+          </dl>
+
+          <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
+            <div class="lg:col-span-3">
+              <h4 class="font-display text-xl font-semibold">Mes a mes</h4>
+              <div class="relative mt-3 overflow-x-auto rounded-xl border border-border bg-card text-card-foreground">
+                <table class="w-full text-sm">
+                  <thead class="border-b border-border text-left text-muted-foreground">
+                    <tr><th class="px-4 py-2 font-medium">Mes</th><th class="px-4 py-2 text-right font-medium">Ingresos</th><th class="px-4 py-2 text-right font-medium">Gastos</th><th class="px-4 py-2 text-right font-medium">Neto</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-border">
+                    <tr><td class="px-4 py-2">Enero</td><td class="px-4 py-2 text-right">700,00</td><td class="px-4 py-2 text-right">60,00</td><td class="px-4 py-2 text-right font-medium">640,00</td></tr>
+                    <tr><td class="px-4 py-2">Febrero</td><td class="px-4 py-2 text-right">700,00</td><td class="px-4 py-2 text-right">60,00</td><td class="px-4 py-2 text-right font-medium">640,00</td></tr>
+                    <tr><td class="px-4 py-2"><a href="#mes" class="text-primary underline-offset-4 hover:underline">Marzo</a></td><td class="px-4 py-2 text-right">745,00</td><td class="px-4 py-2 text-right">112,00</td><td class="px-4 py-2 text-right font-medium">633,00</td></tr>
+                    <tr><td class="px-4 py-2">Abril</td><td class="px-4 py-2 text-right">700,00</td><td class="px-4 py-2 text-right">60,00</td><td class="px-4 py-2 text-right font-medium">640,00</td></tr>
+                    <tr><td class="px-4 py-2">Mayo</td><td class="px-4 py-2 text-right">746,00</td><td class="px-4 py-2 text-right">106,00</td><td class="px-4 py-2 text-right font-medium">640,00</td></tr>
+                    <tr><td class="px-4 py-2">Junio</td><td class="px-4 py-2 text-right">700,00</td><td class="px-4 py-2 text-right">372,00</td><td class="px-4 py-2 text-right font-medium">328,00</td></tr>
+                    <tr><td class="px-4 py-2">Julio</td><td class="px-4 py-2 text-right">744,00</td><td class="px-4 py-2 text-right">140,00</td><td class="px-4 py-2 text-right font-medium">604,00</td></tr>
+                    <tr><td class="px-4 py-2">Agosto</td><td class="px-4 py-2 text-right">745,00</td><td class="px-4 py-2 text-right">108,30</td><td class="px-4 py-2 text-right font-medium">636,70</td></tr>
+                    <tr><td class="px-4 py-2">Septiembre</td><td class="px-4 py-2 text-right">718,00</td><td class="px-4 py-2 text-right">181,40</td><td class="px-4 py-2 text-right font-medium">536,60</td></tr>
+                    <tr><td class="px-4 py-2">Octubre</td><td class="px-4 py-2 text-right">700,00</td><td class="px-4 py-2 text-right">112,00</td><td class="px-4 py-2 text-right font-medium">588,00</td></tr>
+                    <tr><td class="px-4 py-2">Noviembre</td><td class="px-4 py-2 text-right">763,00</td><td class="px-4 py-2 text-right">60,00</td><td class="px-4 py-2 text-right font-medium">703,00</td></tr>
+                    <tr><td class="px-4 py-2">Diciembre <span class="ml-1 inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs font-semibold">Futuro</span></td><td class="px-4 py-2 text-right text-muted-foreground">0,00</td><td class="px-4 py-2 text-right">210,00</td><td class="px-4 py-2 text-right font-medium text-destructive">-210,00</td></tr>
+                  </tbody>
+                  <tfoot class="border-t border-border bg-muted">
+                    <tr><th class="px-4 py-2 text-left font-medium">Año</th><td class="px-4 py-2 text-right font-medium">7.961,00</td><td class="px-4 py-2 text-right font-medium">1.581,70</td><td class="px-4 py-2 text-right font-semibold">6.379,30</td></tr>
+                  </tfoot>
+                </table>
+              </div>
+              <p class="mt-2 text-xs text-muted-foreground">Importes en euros. Cada movimiento cuenta en el mes de su fecha.</p>
+            </div>
+
+            <div class="lg:col-span-2">
+              <h4 class="font-display text-xl font-semibold">Gastos por categoría</h4>
+              <ul class="mt-3 grid gap-3 rounded-xl border border-border bg-card p-4 text-sm text-card-foreground">
+                <li><div class="flex justify-between gap-3"><span>Comunidad</span><span class="font-medium">660,00 €</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-full rounded-full bg-primary"></div></div></li>
+                <li><div class="flex justify-between gap-3"><span>IBI</span><span class="font-medium">312,00 €</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-1/2 rounded-full bg-primary"></div></div></li>
+                <li><div class="flex justify-between gap-3"><span>Luz</span><span class="font-medium">242,30 €</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-2/5 rounded-full bg-primary"></div></div></li>
+                <li><div class="flex justify-between gap-3"><span>Seguro</span><span class="font-medium">210,00 €</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-1/3 rounded-full bg-primary"></div></div></li>
+                <li><div class="flex justify-between gap-3"><span>Reparaciones</span><span class="font-medium">85,40 €</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-1/6 rounded-full bg-primary"></div></div></li>
+                <li><div class="flex justify-between gap-3"><span>Agua</span><span class="font-medium">72,00 €</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-1/12 rounded-full bg-primary"></div></div></li>
+              </ul>
+
+              <h4 class="mt-6 font-display text-xl font-semibold">Repercutido frente a pagado</h4>
+              <dl class="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-border bg-card p-4 text-sm text-card-foreground">
+                <div><dt class="text-muted-foreground">Pagado</dt><dd class="font-medium">314,30 €</dd></div>
+                <div><dt class="text-muted-foreground">Repercutido</dt><dd class="font-medium">261,00 €</dd></div>
+                <div><dt class="text-muted-foreground">Asumes</dt><dd class="font-medium text-warning">53,30 €</dd></div>
+              </dl>
+              <p class="mt-2 text-xs text-muted-foreground">Luz y agua del año. Solo informa: el neto ya lo incluye.</p>
+            </div>
+          </div>
+        </main>
+      </section>
+
+      <h2 id="mes" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Un mes (R-MOV-29, R-MOV-30)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-background p-4 sm:p-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <div role="radiogroup" aria-label="Periodo" class="inline-flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground">
+            <button type="button" role="radio" aria-checked="true" class="inline-flex h-7 items-center justify-center rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Mes</button>
+            <button type="button" role="radio" aria-checked="false" class="inline-flex h-7 items-center justify-center rounded-md px-3 text-sm font-medium">Año</button>
+          </div>
+          <div class="inline-flex h-9 items-center rounded-md border border-input bg-card">
+            <button type="button" aria-label="Mes anterior" class="inline-flex size-9 items-center justify-center rounded-l-md hover:bg-accent"><i data-lucide="chevron-left" class="size-4"></i></button>
+            <span class="px-3 text-sm font-medium">Marzo 2026</span>
+            <button type="button" aria-label="Mes siguiente" class="inline-flex size-9 items-center justify-center rounded-r-md hover:bg-accent"><i data-lucide="chevron-right" class="size-4"></i></button>
+          </div>
+          <span class="text-sm text-muted-foreground">Piso Centro</span>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ul class="divide-y divide-border rounded-xl border border-border bg-card text-sm text-card-foreground">
+            <li class="flex justify-between gap-3 px-4 py-3"><span>Cobro 01/03 <span class="block text-xs text-muted-foreground">Renta 700,00 + luz 45,00</span></span><span class="font-medium text-success">+745,00 €</span></li>
+            <li class="flex justify-between gap-3 px-4 py-3"><span>Luz 20/03</span><span class="font-medium">-52,00 €</span></li>
+            <li class="flex justify-between gap-3 px-4 py-3"><span>Comunidad 05/03</span><span class="font-medium">-60,00 €</span></li>
+          </ul>
+          <dl class="grid grid-cols-3 gap-2 self-start rounded-xl border border-border bg-card p-4 text-sm text-card-foreground">
+            <div><dt class="text-muted-foreground">Ingresos</dt><dd class="font-display text-xl font-semibold text-success">745,00 €</dd></div>
+            <div><dt class="text-muted-foreground">Gastos</dt><dd class="font-display text-xl font-semibold">112,00 €</dd></div>
+            <div><dt class="text-muted-foreground">Neto</dt><dd class="font-display text-xl font-semibold">633,00 €</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Comparativa entre pisos (R-MOV-31, R-INM-25)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-background p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-display text-2xl font-semibold">Todos los pisos · 2026</h3>
+          <div role="radiogroup" aria-label="Periodo" class="inline-flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground">
+            <button type="button" role="radio" aria-checked="false" class="inline-flex h-7 items-center justify-center rounded-md px-3 text-sm font-medium">Mes</button>
+            <button type="button" role="radio" aria-checked="true" class="inline-flex h-7 items-center justify-center rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Año</button>
+          </div>
+        </div>
+
+        <div class="relative mt-4 hidden overflow-x-auto rounded-xl border border-border bg-card text-card-foreground sm:block">
+          <table class="w-full text-sm">
+            <thead class="border-b border-border text-left text-muted-foreground">
+              <tr><th class="px-4 py-2 font-medium">Inmueble</th><th class="px-4 py-2 text-right font-medium">Ingresos</th><th class="px-4 py-2 text-right font-medium">Gastos</th><th class="px-4 py-2 text-right font-medium">Neto</th><th class="px-4 py-2 font-medium"><span class="sr-only">Peso en el neto</span></th></tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr>
+                <td class="px-4 py-3"><a href="#" class="font-medium text-primary underline-offset-4 hover:underline">Ático Retiro</a></td>
+                <td class="px-4 py-3 text-right">9.350,00</td><td class="px-4 py-3 text-right">2.104,50</td><td class="px-4 py-3 text-right font-semibold">7.245,50</td>
+                <td class="w-1/4 px-4 py-3"><div class="h-2 rounded-full bg-muted"><div class="h-2 w-full rounded-full bg-primary"></div></div></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3"><a href="#" class="font-medium text-primary underline-offset-4 hover:underline">Piso Centro</a></td>
+                <td class="px-4 py-3 text-right">7.961,00</td><td class="px-4 py-3 text-right">1.581,70</td><td class="px-4 py-3 text-right font-semibold">6.379,30</td>
+                <td class="w-1/4 px-4 py-3"><div class="h-2 rounded-full bg-muted"><div class="h-2 w-5/6 rounded-full bg-primary"></div></div></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3"><a href="#" class="font-medium text-primary underline-offset-4 hover:underline">Bajo Norte</a> <span class="ml-1 inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Archivado en junio</span></td>
+                <td class="px-4 py-3 text-right">2.750,00</td><td class="px-4 py-3 text-right">1.012,00</td><td class="px-4 py-3 text-right font-semibold">1.738,00</td>
+                <td class="w-1/4 px-4 py-3"><div class="h-2 rounded-full bg-muted"><div class="h-2 w-1/4 rounded-full bg-primary"></div></div></td>
+              </tr>
+            </tbody>
+            <tfoot class="border-t border-border bg-muted">
+              <tr><th class="px-4 py-2 text-left font-medium">Total</th><td class="px-4 py-2 text-right font-medium">20.061,00</td><td class="px-4 py-2 text-right font-medium">4.698,20</td><td class="px-4 py-2 text-right font-semibold">15.362,80</td><td></td></tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <ul class="mt-4 grid gap-3 sm:hidden">
+          <li class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+            <p class="font-medium">Ático Retiro</p>
+            <dl class="mt-2 grid grid-cols-3 gap-2 text-sm"><div><dt class="text-muted-foreground">Ingresos</dt><dd>9.350,00</dd></div><div><dt class="text-muted-foreground">Gastos</dt><dd>2.104,50</dd></div><div><dt class="text-muted-foreground">Neto</dt><dd class="font-semibold">7.245,50</dd></div></dl>
+          </li>
+          <li class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+            <p class="font-medium">Piso Centro</p>
+            <dl class="mt-2 grid grid-cols-3 gap-2 text-sm"><div><dt class="text-muted-foreground">Ingresos</dt><dd>7.961,00</dd></div><div><dt class="text-muted-foreground">Gastos</dt><dd>1.581,70</dd></div><div><dt class="text-muted-foreground">Neto</dt><dd class="font-semibold">6.379,30</dd></div></dl>
+          </li>
+          <li class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+            <p class="font-medium">Bajo Norte <span class="ml-1 inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">Archivado</span></p>
+            <dl class="mt-2 grid grid-cols-3 gap-2 text-sm"><div><dt class="text-muted-foreground">Ingresos</dt><dd>2.750,00</dd></div><div><dt class="text-muted-foreground">Gastos</dt><dd>1.012,00</dd></div><div><dt class="text-muted-foreground">Neto</dt><dd class="font-semibold">1.738,00</dd></div></dl>
+          </li>
+          <li class="rounded-xl border border-border bg-muted p-4">
+            <p class="font-medium">Total</p>
+            <dl class="mt-2 grid grid-cols-3 gap-2 text-sm"><div><dt class="text-muted-foreground">Ingresos</dt><dd>20.061,00</dd></div><div><dt class="text-muted-foreground">Gastos</dt><dd>4.698,20</dd></div><div><dt class="text-muted-foreground">Neto</dt><dd class="font-semibold">15.362,80</dd></div></dl>
+          </li>
+        </ul>
+        <p class="mt-2 text-xs text-muted-foreground">Importes en euros, ordenados por neto. Los pisos archivados siguen contando con lo que apuntaste antes de archivarlos.</p>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Sin movimientos en el periodo</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-6">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="chart-column" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">Nada apuntado en 2024</p>
+          <p class="mt-1 text-sm text-muted-foreground">Piso Centro no tiene movimientos ese año. Ingresos, gastos y neto salen a 0,00 €.</p>
+          <a href="movimientos.html#alta" class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="plus" class="size-4"></i> Nuevo movimiento</a>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>

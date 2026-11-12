@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Panel de admin (/admin): usuarios y métricas.
+    Reglas: R-USR-11, R-USR-12, R-USR-15, R-USR-16, R-USR-17, R-USR-18,
+    R-USR-19, R-USR-20, R-USR-21, R-USR-22, R-USR-23, R-USR-31, R-USR-36,
+    R-USR-39, R-USR-43.
+    - Acceso: solo role = admin; el resto ve "acceso denegado" (R-USR-16).
+      El admin también es usuario y tiene su propia app (R-USR-12).
+    - Por usuario, solo: email, createdAt, emailVerified, último acceso,
+      número de inmuebles y número de movimientos (R-USR-17). Ningún
+      contenido ni suplantación (R-USR-15) ni exportación ajena (R-USR-31).
+      El estado bloqueado y el rol admin se muestran porque condicionan las
+      acciones (R-USR-19, R-USR-36); el rol no se edita (R-USR-11).
+    - Acciones: bloquear, desbloquear, cerrar sesiones y eliminar
+      (R-USR-19). Nunca sobre un admin ni sobre la cuenta propia (R-USR-36).
+    - Bloquear: motivo obligatorio, sin fecha de fin (R-USR-39); cierra las
+      sesiones (R-USR-20), impide entrar por cualquier método (R-USR-21) y
+      no toca los datos (R-USR-22). Desbloquear borra el motivo (R-USR-23).
+    - Eliminar desde aquí es inmediato, sin los 30 días (R-USR-43).
+    - Métricas: contadores agregados de usuarios totales, altas por semana,
+      usuarios activos e inmuebles totales (R-USR-18).
+  -->
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Admin</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Usuarios y métricas de la plataforma. Solo metadatos: el admin no ve pisos, inquilinos ni importes.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-USR-11, R-USR-12, R-USR-15 a R-USR-23, R-USR-31, R-USR-36, R-USR-39, R-USR-43</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Usuarios y métricas</h2>
+      <section class="mt-3 overflow-hidden rounded-xl border border-border bg-background md:flex">
+        <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 md:flex">
+          <span class="px-2 pb-4 font-display text-xl italic text-primary">portal-pisos</span>
+          <a href="panel.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="layout-dashboard" class="size-4"></i> Panel</a>
+          <a href="inmuebles.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="house" class="size-4"></i> Inmuebles</a>
+          <a href="contactos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="contact" class="size-4"></i> Contactos</a>
+          <a href="inquilinos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="users" class="size-4"></i> Inquilinos</a>
+          <a href="movimientos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="receipt" class="size-4"></i> Movimientos</a>
+          <a href="ajustes.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="settings" class="size-4"></i> Ajustes</a>
+          <a href="admin.html" aria-current="page" class="mt-4 flex items-center gap-2 rounded-md bg-accent px-2 py-2 text-sm font-medium text-accent-foreground"><i data-lucide="shield" class="size-4"></i> Admin</a>
+        </aside>
+        <div class="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
+          <span class="font-display text-xl italic text-primary">portal-pisos</span>
+          <button type="button" aria-label="Menú" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="menu" class="size-5"></i></button>
+        </div>
+        <main class="min-w-0 flex-1 space-y-6 p-4 sm:p-6 md:p-8">
+          <div>
+            <h3 class="font-display text-3xl font-semibold">Admin</h3>
+            <p class="mt-1 text-sm text-muted-foreground">Solo ves datos de cuenta. Lo que cada usuario guarda es privado.</p>
+          </div>
+
+          <div role="tablist" aria-label="Secciones de admin" class="inline-flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground">
+            <a href="#metricas" role="tab" aria-selected="false" class="inline-flex h-7 items-center justify-center rounded-md px-3 text-sm font-medium">Métricas</a>
+            <button type="button" role="tab" aria-selected="true" class="inline-flex h-7 items-center justify-center rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Usuarios</button>
+          </div>
+
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <div class="relative sm:max-w-xs sm:flex-1">
+              <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"></i>
+              <label for="q" class="sr-only">Buscar por email</label>
+              <input id="q" type="search" placeholder="Buscar por email" class="h-9 w-full rounded-md border border-input bg-transparent px-3 pl-9 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div class="relative sm:w-48">
+              <label for="f-estado" class="sr-only">Filtrar por estado</label>
+              <select id="f-estado" class="h-9 w-full appearance-none rounded-md border border-input bg-transparent px-3 pr-9 text-sm">
+                <option>Todos</option>
+                <option>Activos</option>
+                <option>Bloqueados</option>
+                <option>Sin verificar</option>
+              </select>
+              <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-2.5 size-4 text-muted-foreground"></i>
+            </div>
+          </div>
+
+          <div class="hidden overflow-hidden rounded-xl border border-border bg-card text-card-foreground lg:block">
+            <table class="w-full text-sm">
+              <thead class="border-b border-border bg-muted text-left text-muted-foreground">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-medium">Email</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Alta</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Último acceso</th>
+                  <th scope="col" class="px-4 py-3 text-right font-medium">Inmuebles</th>
+                  <th scope="col" class="px-4 py-3 text-right font-medium">Movimientos</th>
+                  <th scope="col" class="px-4 py-3 font-medium"><span class="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr>
+                  <td class="px-4 py-3">
+                    <p class="font-medium">marta@ejemplo.es</p>
+                    <p class="mt-1 flex gap-1.5"><span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Verificado</span></p>
+                  </td>
+                  <td class="px-4 py-3 text-muted-foreground">3 mar 2026</td>
+                  <td class="px-4 py-3 text-muted-foreground">Hoy, 9:12</td>
+                  <td class="px-4 py-3 text-right">4</td>
+                  <td class="px-4 py-3 text-right">312</td>
+                  <td class="px-4 py-3 text-right"><a href="#acciones" aria-label="Acciones de marta@ejemplo.es" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground"><i data-lucide="ellipsis" class="size-4"></i></a></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3">
+                    <p class="font-medium">luis.p@correo.es</p>
+                    <p class="mt-1 flex gap-1.5"><span class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Sin verificar</span></p>
+                  </td>
+                  <td class="px-4 py-3 text-muted-foreground">8 nov 2026</td>
+                  <td class="px-4 py-3 text-muted-foreground">Nunca</td>
+                  <td class="px-4 py-3 text-right">0</td>
+                  <td class="px-4 py-3 text-right">0</td>
+                  <td class="px-4 py-3 text-right"><a href="#acciones" aria-label="Acciones de luis.p@correo.es" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground"><i data-lucide="ellipsis" class="size-4"></i></a></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3">
+                    <p class="font-medium">spam99@correo.es</p>
+                    <p class="mt-1 flex gap-1.5"><span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Verificado</span><span class="inline-flex items-center rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-destructive-foreground">Bloqueado</span></p>
+                  </td>
+                  <td class="px-4 py-3 text-muted-foreground">2 oct 2026</td>
+                  <td class="px-4 py-3 text-muted-foreground">5 oct 2026</td>
+                  <td class="px-4 py-3 text-right">1</td>
+                  <td class="px-4 py-3 text-right">0</td>
+                  <td class="px-4 py-3 text-right"><a href="#acciones" aria-label="Acciones de spam99@correo.es" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground"><i data-lucide="ellipsis" class="size-4"></i></a></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3">
+                    <p class="font-medium">admin@ejemplo.es <span class="font-normal text-muted-foreground">(tú)</span></p>
+                    <p class="mt-1 flex gap-1.5"><span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Verificado</span><span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Admin</span></p>
+                  </td>
+                  <td class="px-4 py-3 text-muted-foreground">1 ene 2026</td>
+                  <td class="px-4 py-3 text-muted-foreground">Ahora</td>
+                  <td class="px-4 py-3 text-right">2</td>
+                  <td class="px-4 py-3 text-right">87</td>
+                  <td class="px-4 py-3 text-right"><span class="text-xs text-muted-foreground">Sin acciones</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground lg:hidden">
+            <li class="flex items-start justify-between gap-2 p-4">
+              <div class="min-w-0">
+                <p class="break-all font-medium">marta@ejemplo.es</p>
+                <p class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Verificado</span></p>
+                <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <div><dt class="inline">Alta:</dt> <dd class="inline">3 mar 2026</dd></div>
+                  <div><dt class="inline">Acceso:</dt> <dd class="inline">hoy, 9:12</dd></div>
+                  <div><dt class="inline">Inmuebles:</dt> <dd class="inline">4</dd></div>
+                  <div><dt class="inline">Movimientos:</dt> <dd class="inline">312</dd></div>
+                </dl>
+              </div>
+              <a href="#acciones" aria-label="Acciones de marta@ejemplo.es" class="inline-flex size-9 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground"><i data-lucide="ellipsis" class="size-4"></i></a>
+            </li>
+            <li class="flex items-start justify-between gap-2 p-4">
+              <div class="min-w-0">
+                <p class="break-all font-medium">spam99@correo.es</p>
+                <p class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Verificado</span><span class="inline-flex items-center rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-destructive-foreground">Bloqueado</span></p>
+                <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <div><dt class="inline">Alta:</dt> <dd class="inline">2 oct 2026</dd></div>
+                  <div><dt class="inline">Acceso:</dt> <dd class="inline">5 oct 2026</dd></div>
+                  <div><dt class="inline">Inmuebles:</dt> <dd class="inline">1</dd></div>
+                  <div><dt class="inline">Movimientos:</dt> <dd class="inline">0</dd></div>
+                </dl>
+              </div>
+              <a href="#acciones" aria-label="Acciones de spam99@correo.es" class="inline-flex size-9 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground"><i data-lucide="ellipsis" class="size-4"></i></a>
+            </li>
+            <li class="flex items-start justify-between gap-2 p-4">
+              <div class="min-w-0">
+                <p class="break-all font-medium">admin@ejemplo.es <span class="font-normal text-muted-foreground">(tú)</span></p>
+                <p class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Verificado</span><span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Admin</span></p>
+                <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <div><dt class="inline">Alta:</dt> <dd class="inline">1 ene 2026</dd></div>
+                  <div><dt class="inline">Acceso:</dt> <dd class="inline">ahora</dd></div>
+                  <div><dt class="inline">Inmuebles:</dt> <dd class="inline">2</dd></div>
+                  <div><dt class="inline">Movimientos:</dt> <dd class="inline">87</dd></div>
+                </dl>
+              </div>
+            </li>
+          </ul>
+          <p class="text-xs text-muted-foreground">Las cuentas admin, la tuya incluida, no se bloquean ni se eliminan desde aquí.</p>
+        </main>
+      </section>
+
+      <h2 id="acciones" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Menú de acciones (R-USR-19, R-USR-36)</h2>
+      <section class="mt-3 grid gap-4 rounded-xl border border-border bg-muted p-4 sm:p-6 md:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <p class="mb-2 text-xs text-muted-foreground">Usuario activo</p>
+          <div role="menu" aria-label="Acciones de marta@ejemplo.es" class="grid gap-1 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg">
+            <a href="#bloquear" role="menuitem" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"><i data-lucide="ban" class="size-4"></i> Bloquear</a>
+            <a href="#sesiones" role="menuitem" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"><i data-lucide="log-out" class="size-4"></i> Cerrar sus sesiones</a>
+            <div role="separator" class="my-1 h-px bg-border"></div>
+            <a href="#eliminar" role="menuitem" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-destructive hover:bg-destructive/10"><i data-lucide="trash-2" class="size-4"></i> Eliminar cuenta</a>
+          </div>
+        </div>
+        <div>
+          <p class="mb-2 text-xs text-muted-foreground">Otra cuenta admin</p>
+          <div role="menu" aria-label="Acciones de ana@ejemplo.es" class="grid gap-1 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg">
+            <span role="menuitem" aria-disabled="true" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground opacity-50"><i data-lucide="ban" class="size-4"></i> Bloquear</span>
+            <a href="#sesiones" role="menuitem" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"><i data-lucide="log-out" class="size-4"></i> Cerrar sus sesiones</a>
+            <div role="separator" class="my-1 h-px bg-border"></div>
+            <span role="menuitem" aria-disabled="true" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground opacity-50"><i data-lucide="trash-2" class="size-4"></i> Eliminar cuenta</span>
+            <p class="px-3 pb-2 text-xs text-muted-foreground">Es admin: no se bloquea ni se elimina desde aquí.</p>
+          </div>
+        </div>
+        <div>
+          <p class="mb-2 text-xs text-muted-foreground">Usuario bloqueado</p>
+          <div role="menu" aria-label="Acciones de spam99@correo.es" class="grid gap-1 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg">
+            <a href="#desbloquear" role="menuitem" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"><i data-lucide="lock-open" class="size-4"></i> Desbloquear</a>
+            <a href="#sesiones" role="menuitem" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"><i data-lucide="log-out" class="size-4"></i> Cerrar sus sesiones</a>
+            <div role="separator" class="my-1 h-px bg-border"></div>
+            <a href="#eliminar" role="menuitem" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-destructive hover:bg-destructive/10"><i data-lucide="trash-2" class="size-4"></i> Eliminar cuenta</a>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="bloquear" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Bloquear (R-USR-20 a R-USR-22, R-USR-39)</h2>
+      <section class="mt-3 grid gap-4 rounded-xl border border-border bg-muted p-4 sm:p-6 lg:grid-cols-2">
+        <div role="dialog" aria-labelledby="bl-t" aria-describedby="bl-d" class="grid content-start gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div>
+            <h3 id="bl-t" class="font-display text-xl font-semibold">Bloquear marta@ejemplo.es</h3>
+            <p id="bl-d" class="mt-1 text-sm text-muted-foreground">Cerramos sus sesiones y no podrá entrar, ni con contraseña ni con Google, hasta que la desbloquees. Sus datos no se tocan.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="bl-m" class="text-sm font-medium">Motivo</label>
+            <textarea id="bl-m" rows="2" placeholder="Alta con datos falsos" aria-describedby="bl-m-h" class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground"></textarea>
+            <p id="bl-m-h" class="text-xs text-muted-foreground">Solo lo ven los admins.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"><i data-lucide="ban" class="size-4"></i> Bloquear</button>
+          </div>
+        </div>
+        <div class="grid content-start gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <p class="text-sm font-medium">Sin motivo</p>
+          <div class="grid gap-1.5">
+            <label for="bl-e" class="text-sm font-medium">Motivo</label>
+            <textarea id="bl-e" rows="2" aria-invalid="true" aria-describedby="bl-e-m" class="w-full rounded-md border border-destructive bg-transparent px-3 py-2 text-sm ring-2 ring-destructive/20"></textarea>
+            <p id="bl-e-m" class="text-sm text-destructive">Escribe el motivo del bloqueo.</p>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="desbloquear" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Desbloquear (R-USR-23)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-muted p-4 sm:p-6">
+        <div role="alertdialog" aria-labelledby="db-t" aria-describedby="db-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div>
+            <h3 id="db-t" class="font-display text-xl font-semibold">¿Desbloquear spam99@correo.es?</h3>
+            <p id="db-d" class="mt-1 text-sm text-muted-foreground">Podrá volver a entrar con todos sus datos.</p>
+          </div>
+          <div class="rounded-md bg-muted px-3 py-2 text-sm">
+            <p class="text-xs text-muted-foreground">Motivo del bloqueo, se borra al desbloquear</p>
+            <p class="mt-0.5">Altas masivas desde la misma IP.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="lock-open" class="size-4"></i> Desbloquear</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="sesiones" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Cerrar sesiones (R-USR-19)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-muted p-4 sm:p-6">
+        <div role="alertdialog" aria-labelledby="se-t" aria-describedby="se-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div>
+            <h3 id="se-t" class="font-display text-xl font-semibold">¿Cerrar las sesiones de marta@ejemplo.es?</h3>
+            <p id="se-d" class="mt-1 text-sm text-muted-foreground">Tendrá que volver a entrar en todos sus dispositivos. Puede hacerlo enseguida.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="log-out" class="size-4"></i> Cerrar sesiones</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="eliminar" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Eliminar cuenta (R-USR-25, R-USR-26, R-USR-43)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-muted p-4 sm:p-6">
+        <div role="alertdialog" aria-labelledby="el-t" aria-describedby="el-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div>
+            <h3 id="el-t" class="font-display text-xl font-semibold">¿Eliminar marta@ejemplo.es?</h3>
+            <p id="el-d" class="mt-1 text-sm text-muted-foreground">Se borran ahora mismo la cuenta y todos sus datos: 4 inmuebles y 312 movimientos, más contratos, contactos, inquilinos y categorías. Sin plazo de 30 días y sin vuelta atrás.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"><i data-lucide="trash-2" class="size-4"></i> Eliminar ya</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="metricas" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Métricas (R-USR-18)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-background p-4 sm:p-6">
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+            <p class="text-sm text-muted-foreground">Usuarios totales</p>
+            <p class="mt-1 font-display text-3xl font-semibold">248</p>
+          </div>
+          <div class="rounded-xl border border-border bg-card p-4 text-card-foreground">
+            <p class="text-sm text-muted-foreground">Usuarios activos</p>
+            <p class="mt-1 font-display text-3xl font-semibold">131</p>
+          </div>
+          <div class="col-span-2 rounded-xl border border-border bg-card p-4 text-card-foreground lg:col-span-1">
+            <p class="text-sm text-muted-foreground">Inmuebles totales</p>
+            <p class="mt-1 font-display text-3xl font-semibold">612</p>
+          </div>
+        </div>
+        <div class="mt-3 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+          <p class="font-display text-lg font-semibold">Altas por semana</p>
+          <p class="text-sm text-muted-foreground">Últimas 6 semanas</p>
+          <ul class="mt-4 grid gap-3 text-sm">
+            <li><div class="flex justify-between gap-3"><span>6 nov 2026</span><span class="font-medium">18</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-full rounded-full bg-primary"></div></div></li>
+            <li><div class="flex justify-between gap-3"><span>30 oct 2026</span><span class="font-medium">12</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-2/3 rounded-full bg-primary"></div></div></li>
+            <li><div class="flex justify-between gap-3"><span>23 oct 2026</span><span class="font-medium">9</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-1/2 rounded-full bg-primary"></div></div></li>
+            <li><div class="flex justify-between gap-3"><span>16 oct 2026</span><span class="font-medium">14</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-3/4 rounded-full bg-primary"></div></div></li>
+            <li><div class="flex justify-between gap-3"><span>9 oct 2026</span><span class="font-medium">6</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-1/3 rounded-full bg-primary"></div></div></li>
+            <li><div class="flex justify-between gap-3"><span>2 oct 2026</span><span class="font-medium">4</span></div><div class="mt-1 h-2 rounded-full bg-muted"><div class="h-2 w-1/5 rounded-full bg-primary"></div></div></li>
+          </ul>
+          <p class="mt-4 text-xs text-muted-foreground">Solo contadores. Sin datos de ningún usuario.</p>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Acceso denegado (R-USR-16)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card p-6 text-card-foreground">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="shield-x" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">No tienes acceso a esta página</p>
+          <p class="mt-1 text-sm text-muted-foreground">Es solo para administradores de portal-pisos.</p>
+          <a href="panel.html" class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Volver al panel</a>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alta y edición de contrato de servicio - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Alta y edición de contrato de servicio.
+    Reglas: R-SRV-02, R-SRV-06, R-SRV-07, R-SRV-08, R-SRV-09, R-SRV-11,
+    R-SRV-12, R-SRV-13, R-SRV-14, R-SRV-15, R-SRV-18, R-SRV-20, R-SRV-23,
+    R-SRV-24, R-SRV-25, R-SRV-26, R-SRV-27, R-SRV-28, R-SRV-29, R-SRV-30,
+    R-SRV-31, R-SRV-34, R-ALQ-29.
+    - Se abre desde la pestaña Servicios de un inmueble: el inmueble va fijo y
+      no se puede cambiar después (R-SRV-06, R-SRV-29). No hay campo de dueño
+      (R-SRV-02).
+    - Obligatorios: serviceType (R-SRV-07), provider (R-SRV-23) y holder
+      (R-SRV-08). Con holder = tenant, el inquilino (R-SRV-25); con
+      holder = other, el nombre del titular (R-SRV-26).
+    - El selector de inquilino solo ofrece inquilinos sin archivar
+      (R-SRV-25, R-ALQ-29). El de contacto, solo contactos propios (R-SRV-24).
+    - referenceAmount > 0, 2 decimales como máximo (R-SRV-11); periodicity de
+      la lista (R-SRV-12); los dos son independientes (R-SRV-27) e
+      informativos: no crean movimientos (R-SRV-14).
+    - endDate >= startDate (R-SRV-15). renewalDate, o endDate si no hay,
+      marca el aviso (R-SRV-34).
+    - documentUrl: URL absoluta http o https (R-SRV-13).
+    - Texto sin espacios en los extremos; opcional vacío = sin valor (R-SRV-09).
+    - Varios contratos vigentes del mismo tipo son válidos (R-SRV-28): no hay
+      aviso de duplicado.
+    - Edición: se corrigen provider y titular (R-SRV-30). Un cambio real de
+      compañía o titular es baja + alta (R-SRV-18), ver servicios.html.
+    - Inmueble archivado: no se crea ni se edita (R-SRV-20, R-SRV-31).
+  -->
+  <body>
+    <div class="mx-auto max-w-5xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Alta y edición de contrato de servicio</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Un formulario para crear y corregir un contrato. El titular decide qué datos extra se piden.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-SRV-02, R-SRV-06 a R-SRV-09, R-SRV-11 a R-SRV-15, R-SRV-18, R-SRV-20, R-SRV-23 a R-SRV-31, R-SRV-34</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Alta</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground">
+        <div class="border-b border-border p-4 sm:p-6">
+          <a href="servicios.html" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><i data-lucide="arrow-left" class="size-4"></i> Piso Centro · Servicios</a>
+          <h3 class="mt-2 font-display text-2xl font-semibold">Nuevo contrato de servicio</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Para <span class="font-medium text-foreground">Piso Centro</span>. Con el tipo, el proveedor y el titular basta.</p>
+        </div>
+        <form class="space-y-8 p-4 sm:p-6" onsubmit="return false">
+          <fieldset class="grid gap-4 sm:grid-cols-2">
+            <legend class="font-display text-lg font-semibold">Qué es</legend>
+            <div class="grid gap-1.5">
+              <label for="a-tipo" class="text-sm font-medium">Tipo de servicio</label>
+              <div class="relative">
+                <select id="a-tipo" class="h-9 w-full appearance-none rounded-md border border-input bg-transparent px-3 pr-9 text-sm">
+                  <option>Agua</option>
+                  <option selected>Luz</option>
+                  <option>Gas</option>
+                  <option>TV</option>
+                  <option>Internet</option>
+                  <option>Seguro</option>
+                  <option>Comunidad</option>
+                  <option>Otro</option>
+                </select>
+                <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-2.5 size-4 text-muted-foreground"></i>
+              </div>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-prov" class="text-sm font-medium">Proveedor</label>
+              <input id="a-prov" type="text" placeholder="Iberdrola" aria-describedby="a-prov-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="a-prov-h" class="text-xs text-muted-foreground">Compañía, aseguradora o administrador de fincas.</p>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-num" class="text-sm font-medium">Número de contrato o póliza <span class="font-normal text-muted-foreground">(opcional)</span></label>
+              <input id="a-num" type="text" placeholder="ES0021000012345678" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-contacto" class="text-sm font-medium">Contacto <span class="font-normal text-muted-foreground">(opcional)</span></label>
+              <div class="relative">
+                <select id="a-contacto" aria-describedby="a-contacto-h" class="h-9 w-full appearance-none rounded-md border border-input bg-transparent px-3 pr-9 text-sm">
+                  <option>Sin contacto</option>
+                  <option>Fincas Arganzuela (administrador de fincas)</option>
+                  <option>Juan Fontanero (fontanero)</option>
+                </select>
+                <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-2.5 size-4 text-muted-foreground"></i>
+              </div>
+              <p id="a-contacto-h" class="text-xs text-muted-foreground">De tu <a href="contactos.html" class="underline underline-offset-4 hover:text-foreground">agenda</a>. Por ejemplo, el administrador de la comunidad.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="grid gap-4">
+            <legend class="font-display text-lg font-semibold">A nombre de quién está</legend>
+            <div role="radiogroup" aria-label="Titular" class="grid gap-2 sm:grid-cols-3">
+              <label class="flex items-start gap-3 rounded-lg border border-input p-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-accent has-[:checked]:text-accent-foreground">
+                <input type="radio" name="a-holder" checked class="mt-0.5 size-4 accent-primary" />
+                <span><span class="font-medium">A mi nombre</span><span class="block text-xs opacity-80">Lo pagas tú.</span></span>
+              </label>
+              <label class="flex items-start gap-3 rounded-lg border border-input p-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-accent has-[:checked]:text-accent-foreground">
+                <input type="radio" name="a-holder" class="mt-0.5 size-4 accent-primary" />
+                <span><span class="font-medium">Del inquilino</span><span class="block text-xs opacity-80">Lo paga él directamente.</span></span>
+              </label>
+              <label class="flex items-start gap-3 rounded-lg border border-input p-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-accent has-[:checked]:text-accent-foreground">
+                <input type="radio" name="a-holder" class="mt-0.5 size-4 accent-primary" />
+                <span><span class="font-medium">De otra persona</span><span class="block text-xs opacity-80">Un familiar, el antiguo dueño...</span></span>
+              </label>
+            </div>
+            <p class="text-xs text-muted-foreground">Al elegir "Del inquilino" se pide cuál; con "De otra persona", su nombre. Ver los estados abajo.</p>
+          </fieldset>
+
+          <fieldset class="grid gap-4 sm:grid-cols-2">
+            <legend class="font-display text-lg font-semibold">Importe <span class="font-sans text-sm font-normal text-muted-foreground">(opcional)</span></legend>
+            <div class="grid gap-1.5">
+              <label for="a-imp" class="text-sm font-medium">Importe de referencia</label>
+              <div class="relative">
+                <input id="a-imp" type="text" inputmode="decimal" placeholder="45,90" aria-describedby="a-imp-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground pr-8" />
+                <span class="pointer-events-none absolute right-3 top-2 text-sm text-muted-foreground">€</span>
+              </div>
+              <p id="a-imp-h" class="text-xs text-muted-foreground">Solo para tu referencia: no crea gastos ni suma en los resúmenes.</p>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-per" class="text-sm font-medium">Periodicidad</label>
+              <div class="relative">
+                <select id="a-per" class="h-9 w-full appearance-none rounded-md border border-input bg-transparent px-3 pr-9 text-sm">
+                  <option>Sin indicar</option>
+                  <option>Mensual</option>
+                  <option selected>Bimestral</option>
+                  <option>Trimestral</option>
+                  <option>Semestral</option>
+                  <option>Anual</option>
+                </select>
+                <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-2.5 size-4 text-muted-foreground"></i>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="grid gap-4 sm:grid-cols-3">
+            <legend class="font-display text-lg font-semibold">Fechas <span class="font-sans text-sm font-normal text-muted-foreground">(opcional)</span></legend>
+            <div class="grid gap-1.5">
+              <label for="a-alta" class="text-sm font-medium">Fecha de alta</label>
+              <input id="a-alta" type="date" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-baja" class="text-sm font-medium">Fecha de baja</label>
+              <input id="a-baja" type="date" aria-describedby="a-baja-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="a-baja-h" class="text-xs text-muted-foreground">Vacía mientras siga activo.</p>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-renov" class="text-sm font-medium">Fecha de renovación</label>
+              <input id="a-renov" type="date" aria-describedby="a-renov-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="a-renov-h" class="text-xs text-muted-foreground">Te avisamos en la app antes de esta fecha.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="grid gap-4 sm:grid-cols-2">
+            <legend class="font-display text-lg font-semibold">Documento y notas <span class="font-sans text-sm font-normal text-muted-foreground">(opcional)</span></legend>
+            <div class="grid gap-1.5">
+              <label for="a-doc" class="text-sm font-medium">Enlace al contrato o póliza</label>
+              <input id="a-doc" type="url" placeholder="https://drive.google.com/..." aria-describedby="a-doc-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+              <p id="a-doc-h" class="text-xs text-muted-foreground">Un enlace a tu nube. No lo abrimos ni comprobamos.</p>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="a-notas" class="text-sm font-medium">Notas</label>
+              <textarea id="a-notas" rows="2" placeholder="Tarifa 2.0TD, potencia 4,6 kW" class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground"></textarea>
+            </div>
+          </fieldset>
+
+          <div class="flex flex-col-reverse gap-2 border-t border-border pt-6 sm:flex-row sm:justify-end">
+            <a href="servicios.html" class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-6 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</a>
+            <button type="submit" class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90">Guardar contrato</button>
+          </div>
+        </form>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Titular: inquilino u otra persona (R-SRV-25, R-SRV-26, R-ALQ-29)</h2>
+      <section class="mt-3 grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-border bg-card text-card-foreground grid gap-3 p-4 sm:p-6">
+          <p class="flex items-center gap-2 text-sm font-medium"><i data-lucide="user" class="size-4 text-primary"></i> Del inquilino</p>
+          <div class="grid gap-1.5">
+            <label for="t-inq" class="text-sm font-medium">Inquilino</label>
+            <div class="relative">
+              <select id="t-inq" aria-describedby="t-inq-h" class="h-9 w-full appearance-none rounded-md border border-input bg-transparent px-3 pr-9 text-sm">
+                <option>Elige un inquilino</option>
+                <option selected>Lucía Martín Rojo</option>
+                <option>Pedro Sanz Gil</option>
+              </select>
+              <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-2.5 size-4 text-muted-foreground"></i>
+            </div>
+            <p id="t-inq-h" class="text-xs text-muted-foreground">Solo salen los inquilinos activos. ¿No está? <a href="inquilinos.html" class="underline underline-offset-4 hover:text-foreground">Añádelo o desarchívalo</a>.</p>
+          </div>
+        </div>
+        <div class="rounded-xl border border-border bg-card text-card-foreground grid gap-3 p-4 sm:p-6">
+          <p class="flex items-center gap-2 text-sm font-medium"><i data-lucide="user-round-pen" class="size-4 text-primary"></i> De otra persona</p>
+          <div class="grid gap-1.5">
+            <label for="t-otro" class="text-sm font-medium">Nombre del titular</label>
+            <input id="t-otro" type="text" placeholder="Carmen López" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Errores de validación (R-SRV-11, R-SRV-13, R-SRV-15, R-SRV-23, R-SRV-25, R-SRV-26)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-6">
+        <div role="alert" class="flex items-start gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+          <i data-lucide="circle-alert" class="mt-0.5 size-4 shrink-0"></i>
+          <div>Revisa los campos marcados para guardar.</div>
+        </div>
+        <p class="mt-3 text-xs text-muted-foreground">Muestrario de errores: el de inquilino sale con el titular "Del inquilino" y el de nombre, con "De otra persona"; nunca los dos a la vez.</p>
+        <form class="mt-6 grid gap-4 md:grid-cols-2" onsubmit="return false">
+          <div class="grid gap-1.5">
+            <label for="e-prov" class="text-sm font-medium">Proveedor</label>
+            <input id="e-prov" type="text" value="  " aria-invalid="true" aria-describedby="e-prov-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-prov-m" class="text-sm text-destructive">Indica la compañía o quien te da el servicio.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-inq" class="text-sm font-medium">Inquilino</label>
+            <div class="relative">
+              <select id="e-inq" aria-invalid="true" aria-describedby="e-inq-m" class="h-9 w-full appearance-none rounded-md border border-destructive bg-transparent px-3 pr-9 text-sm ring-2 ring-destructive/20">
+                <option>Elige un inquilino</option>
+              </select>
+              <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-2.5 size-4 text-muted-foreground"></i>
+            </div>
+            <p id="e-inq-m" class="text-sm text-destructive">Elige qué inquilino es el titular, o cambia el titular.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-otro" class="text-sm font-medium">Nombre del titular</label>
+            <input id="e-otro" type="text" value="" aria-invalid="true" aria-describedby="e-otro-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-otro-m" class="text-sm text-destructive">Escribe a nombre de quién está el contrato.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-imp" class="text-sm font-medium">Importe de referencia <span class="font-normal text-muted-foreground">(opcional)</span></label>
+            <input id="e-imp" type="text" value="12,345" aria-invalid="true" aria-describedby="e-imp-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-imp-m" class="text-sm text-destructive">Pon un importe mayor que 0 y con 2 decimales como mucho, por ejemplo 12,35.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-baja" class="text-sm font-medium">Fecha de baja <span class="font-normal text-muted-foreground">(opcional)</span></label>
+            <input id="e-baja" type="text" value="01/01/2024" aria-invalid="true" aria-describedby="e-baja-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-baja-m" class="text-sm text-destructive">La baja no puede ser anterior al alta (15/03/2024).</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-doc" class="text-sm font-medium">Enlace al contrato o póliza <span class="font-normal text-muted-foreground">(opcional)</span></label>
+            <input id="e-doc" type="text" value="javascript:alert(1)" aria-invalid="true" aria-describedby="e-doc-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-doc-m" class="text-sm text-destructive">El enlace tiene que empezar por https:// o http://.</p>
+          </div>
+        </form>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Edición: corregir un error (R-SRV-29, R-SRV-30, R-SRV-18)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground">
+        <div class="border-b border-border p-4 sm:p-6">
+          <a href="servicios.html" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><i data-lucide="arrow-left" class="size-4"></i> Piso Centro · Servicios</a>
+          <h3 class="mt-2 font-display text-2xl font-semibold">Editar luz · Iberdrola</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Inmueble: Piso Centro. No se puede mover a otro inmueble.</p>
+        </div>
+        <form class="grid gap-4 p-4 sm:grid-cols-2 sm:p-6" onsubmit="return false">
+          <div role="note" class="flex items-start gap-2 rounded-lg border border-border bg-muted p-3 text-sm sm:col-span-2">
+            <i data-lucide="info" class="mt-0.5 size-4 shrink-0 text-muted-foreground"></i>
+            <p>Aquí corriges datos mal apuntados. Si has cambiado de compañía o de titular de verdad, <a href="servicios.html#baja" class="font-medium underline underline-offset-4">da de baja este contrato y crea uno nuevo</a>: así los gastos antiguos siguen con el contrato antiguo.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="m-prov" class="text-sm font-medium">Proveedor</label>
+            <input id="m-prov" type="text" value="Iberdrola" class="h-9 w-full rounded-md border border-ring bg-transparent px-3 text-sm ring-2 ring-ring/50" />
+          </div>
+          <div class="grid gap-1.5">
+            <label for="m-num" class="text-sm font-medium">Número de contrato o póliza <span class="font-normal text-muted-foreground">(opcional)</span></label>
+            <input id="m-num" type="text" value="ES0021000012345678" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+          </div>
+          <p class="text-sm text-muted-foreground sm:col-span-2">(El resto de campos, como en el alta. Corregir no cambia los gastos ya enlazados.)</p>
+          <div class="flex flex-col-reverse gap-2 border-t border-border pt-6 sm:flex-row sm:justify-end sm:col-span-2">
+            <a href="servicios.html" class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-6 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</a>
+            <button type="submit" class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90">Guardar cambios</button>
+          </div>
+        </form>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Inmueble archivado (R-SRV-20, R-SRV-31)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-6">
+        <div role="status" class="flex flex-col gap-3 rounded-lg border border-border bg-muted p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-2">
+            <i data-lucide="archive" class="mt-0.5 size-4 shrink-0 text-muted-foreground"></i>
+            <p>Bajo Norte está archivado: no puedes añadir ni editar sus contratos. Desarchívalo para cambiarlos.</p>
+          </div>
+          <a href="inmueble-ficha.html#archivado" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 shrink-0"><i data-lucide="archive-restore" class="size-4"></i> Ir al inmueble</a>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>

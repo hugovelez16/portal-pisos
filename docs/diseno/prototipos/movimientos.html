@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Movimientos - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Movimientos: lista con filtros, alta rápida en móvil, alta y edición,
+    duplicar, exportar a CSV, borrar y solo lectura.
+    Reglas: R-MOV-04, R-MOV-05, R-MOV-07, R-MOV-09, R-MOV-10, R-MOV-12,
+    R-MOV-13, R-MOV-14, R-MOV-15, R-MOV-26, R-MOV-27, R-MOV-28, R-MOV-32,
+    R-MOV-34, R-MOV-37, R-MOV-41, R-INM-22, R-INM-23.
+    - Obligatorios: inmueble, tipo, fecha, importe y categoría (R-MOV-05). La
+      fecha admite días futuros.
+    - Importe en EUR mayor que 0 y con 2 decimales como máximo; el signo lo da
+      el tipo (R-MOV-07).
+    - Categoría del mismo tipo que el movimiento (R-MOV-37). Las propias
+      archivadas no se ofrecen para movimientos nuevos (R-MOV-41).
+    - Un solo contrato enlazado, de servicio o de alquiler, y del mismo
+      inmueble (R-MOV-09, R-MOV-10). Un ingreso con contrato de alquiler es un
+      cobro y se apunta en su pantalla (R-MOV-15, cobro-form.html).
+    - Justificante: URL http o https (R-MOV-12). Notas sin espacios sobrantes
+      (R-MOV-13).
+    - Duplicar copia todo salvo el id y se valida como un alta (R-MOV-26,
+      R-MOV-27). Un cobro duplicado pierde el enlace a sus facturas
+      (R-MOV-28).
+    - CSV: exactamente el filtro activo, columnas fijas, `;`, coma decimal,
+      UTF-8 con BOM (R-MOV-32).
+    - Borrar un gasto enlazado en cobros: se avisa y las líneas quedan sin
+      enlace (R-MOV-34).
+    - Inmueble archivado: solo lectura; ni alta ni duplicado (R-MOV-14,
+      R-MOV-27, R-INM-23). Se desarchiva para corregir (R-INM-22).
+    - Movimiento de otro usuario: se ve como inexistente (R-MOV-04).
+  -->
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Movimientos</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Ingresos y gastos de todos los pisos: filtrar, apuntar rápido desde el móvil, duplicar y exportar.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-MOV-04, R-MOV-05, R-MOV-07, R-MOV-09, R-MOV-10, R-MOV-12 a R-MOV-15, R-MOV-26 a R-MOV-28, R-MOV-32, R-MOV-34, R-MOV-37, R-MOV-41</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Lista con filtros</h2>
+      <section class="mt-3 overflow-hidden rounded-xl border border-border bg-background md:flex">
+        <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 md:flex">
+          <span class="px-2 pb-4 font-display text-xl italic text-primary">portal-pisos</span>
+          <a href="panel.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="layout-dashboard" class="size-4"></i> Panel</a>
+          <a href="inmuebles.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="house" class="size-4"></i> Inmuebles</a>
+          <a href="contactos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="contact" class="size-4"></i> Contactos</a>
+          <a href="inquilinos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="users" class="size-4"></i> Inquilinos</a>
+          <a href="movimientos.html" aria-current="page" class="flex items-center gap-2 rounded-md bg-accent px-2 py-2 text-sm font-medium text-accent-foreground"><i data-lucide="receipt" class="size-4"></i> Movimientos</a>
+          <a href="resumen.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="chart-column" class="size-4"></i> Resumen</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="settings" class="size-4"></i> Ajustes</a>
+        </aside>
+        <div class="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
+          <span class="font-display text-xl italic text-primary">portal-pisos</span>
+          <button type="button" aria-label="Menú" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="menu" class="size-5"></i></button>
+        </div>
+        <main class="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-display text-3xl font-semibold">Movimientos</h3>
+            <div class="flex flex-wrap gap-2">
+              <a href="#exportar" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="download" class="size-4"></i> Exportar CSV</a>
+              <a href="cobro-form.html" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="hand-coins" class="size-4"></i> Cobro de alquiler</a>
+              <a href="#alta" class="hidden h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 md:inline-flex"><i data-lucide="plus" class="size-4"></i> Nuevo movimiento</a>
+            </div>
+          </div>
+
+          <form class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Filtros">
+            <div class="grid gap-1.5">
+              <label for="f-inm" class="text-sm font-medium">Inmueble</label>
+              <select id="f-inm" class="h-9 w-full rounded-md border border-input bg-card px-3 text-sm">
+                <option>Todos los inmuebles</option>
+                <option selected>Piso Centro</option>
+                <option>Ático Retiro</option>
+                <option>Bajo Norte (archivado)</option>
+              </select>
+            </div>
+            <div class="grid gap-1.5 lg:col-span-2">
+              <span id="f-tipo" class="text-sm font-medium">Tipo</span>
+              <div role="radiogroup" aria-labelledby="f-tipo" class="inline-flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground">
+                <button type="button" role="radio" aria-checked="true" class="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Todos</button>
+                <button type="button" role="radio" aria-checked="false" class="inline-flex h-7 flex-1 items-center justify-center rounded-md px-3 text-sm font-medium">Ingresos</button>
+                <button type="button" role="radio" aria-checked="false" class="inline-flex h-7 flex-1 items-center justify-center rounded-md px-3 text-sm font-medium">Gastos</button>
+              </div>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="f-cat" class="text-sm font-medium">Categoría</label>
+              <select id="f-cat" class="h-9 w-full rounded-md border border-input bg-card px-3 text-sm">
+                <option selected>Todas</option>
+                <option>Alquiler</option>
+                <option>Luz</option>
+                <option>Agua</option>
+                <option>Comunidad</option>
+                <option>Jardín (propia)</option>
+              </select>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="f-per" class="text-sm font-medium">Periodo</label>
+              <select id="f-per" class="h-9 w-full rounded-md border border-input bg-card px-3 text-sm">
+                <option>Este mes</option>
+                <option selected>2026</option>
+                <option>2025</option>
+                <option>Entre fechas...</option>
+              </select>
+            </div>
+          </form>
+
+          <dl class="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-border bg-card p-3 text-sm">
+            <div><dt class="text-muted-foreground">Ingresos</dt><dd class="font-display text-lg font-semibold text-success">+7.961,00 €</dd></div>
+            <div><dt class="text-muted-foreground">Gastos</dt><dd class="font-display text-lg font-semibold">-1.581,70 €</dd></div>
+            <div><dt class="text-muted-foreground">Neto</dt><dd class="font-display text-lg font-semibold">6.379,30 €</dd></div>
+          </dl>
+          <p class="mt-2 text-xs text-muted-foreground">32 movimientos de Piso Centro en 2026. Los totales y el CSV usan este filtro.</p>
+
+          <div class="relative mt-4 hidden overflow-x-auto rounded-xl border border-border bg-card text-card-foreground md:block">
+            <table class="w-full text-sm">
+              <thead class="border-b border-border text-left text-muted-foreground">
+                <tr>
+                  <th class="px-4 py-2 font-medium">Fecha</th>
+                  <th class="px-4 py-2 font-medium">Categoría</th>
+                  <th class="px-4 py-2 font-medium">Inmueble</th>
+                  <th class="px-4 py-2 font-medium">Contrato</th>
+                  <th class="px-4 py-2 text-right font-medium">Importe</th>
+                  <th class="px-4 py-2"><span class="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr>
+                  <td class="px-4 py-3 whitespace-nowrap">01/12/2026</td>
+                  <td class="px-4 py-3"><span class="font-medium">Seguro</span> <span class="ml-1 inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Futuro</span><span class="block text-xs text-muted-foreground">Renovación anual, apuntada por adelantado</span></td>
+                  <td class="px-4 py-3">Piso Centro</td>
+                  <td class="px-4 py-3">Seguro · Mapfre Hogar</td>
+                  <td class="px-4 py-3 text-right font-medium whitespace-nowrap">-210,00 €</td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <a href="#duplicar" aria-label="Duplicar gasto de seguro del 01/12/2026" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="copy" class="size-4"></i></a>
+                    <button type="button" aria-label="Más acciones: editar o borrar" aria-haspopup="menu" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="ellipsis" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 whitespace-nowrap">01/11/2026</td>
+                  <td class="px-4 py-3"><span class="font-medium">Alquiler</span> <span class="ml-1 inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">Cobro</span><span class="block text-xs text-muted-foreground">Renta 700,00 + luz 45,00 + agua 18,00</span></td>
+                  <td class="px-4 py-3">Piso Centro</td>
+                  <td class="px-4 py-3">Lucía Martín</td>
+                  <td class="px-4 py-3 text-right font-medium whitespace-nowrap text-success">+763,00 €</td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <a href="#duplicar-cobro" aria-label="Duplicar cobro del 01/11/2026" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="copy" class="size-4"></i></a>
+                    <a href="cobro-form.html" aria-label="Editar cobro del 01/11/2026" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="pencil" class="size-4"></i></a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 whitespace-nowrap">28/10/2026</td>
+                  <td class="px-4 py-3"><span class="font-medium">Luz</span><span class="block text-xs text-muted-foreground">Factura sep-oct · repercutida en 1 cobro</span></td>
+                  <td class="px-4 py-3">Piso Centro</td>
+                  <td class="px-4 py-3">Luz · Iberdrola</td>
+                  <td class="px-4 py-3 text-right font-medium whitespace-nowrap">-52,00 €</td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <a href="#duplicar" aria-label="Duplicar gasto de luz del 28/10/2026" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="copy" class="size-4"></i></a>
+                    <button type="button" aria-label="Más acciones: editar o borrar" aria-haspopup="menu" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="ellipsis" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 whitespace-nowrap">05/10/2026</td>
+                  <td class="px-4 py-3"><span class="font-medium">Comunidad</span></td>
+                  <td class="px-4 py-3">Piso Centro</td>
+                  <td class="px-4 py-3">Comunidad · Fincas Arganzuela</td>
+                  <td class="px-4 py-3 text-right font-medium whitespace-nowrap">-60,00 €</td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <a href="#duplicar" aria-label="Duplicar gasto de comunidad del 05/10/2026" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="copy" class="size-4"></i></a>
+                    <button type="button" aria-label="Más acciones: editar o borrar" aria-haspopup="menu" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="ellipsis" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 whitespace-nowrap">14/09/2026</td>
+                  <td class="px-4 py-3"><span class="font-medium">Reparaciones</span><span class="block text-xs text-muted-foreground">Cambio de grifo de la cocina</span></td>
+                  <td class="px-4 py-3">Piso Centro</td>
+                  <td class="px-4 py-3 text-muted-foreground">-</td>
+                  <td class="px-4 py-3 text-right font-medium whitespace-nowrap">-85,40 €</td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <a href="#duplicar" aria-label="Duplicar gasto de reparaciones del 14/09/2026" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="copy" class="size-4"></i></a>
+                    <button type="button" aria-label="Más acciones: editar o borrar" aria-haspopup="menu" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="ellipsis" class="size-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="mt-4 divide-y divide-border rounded-xl border border-border bg-card text-card-foreground md:hidden">
+            <li class="flex items-start justify-between gap-3 p-4">
+              <div class="min-w-0">
+                <p class="font-medium">Alquiler <span class="ml-1 inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">Cobro</span></p>
+                <p class="truncate text-sm text-muted-foreground">01/11/2026 · Piso Centro · Lucía Martín</p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                <span class="font-medium whitespace-nowrap text-success">+763,00 €</span>
+                <a href="#duplicar-cobro" aria-label="Duplicar cobro del 01/11/2026" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="copy" class="size-4"></i></a>
+              </div>
+            </li>
+            <li class="flex items-start justify-between gap-3 p-4">
+              <div class="min-w-0">
+                <p class="font-medium">Luz</p>
+                <p class="truncate text-sm text-muted-foreground">28/10/2026 · Piso Centro · Iberdrola</p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                <span class="font-medium whitespace-nowrap">-52,00 €</span>
+                <a href="#duplicar" aria-label="Duplicar gasto de luz del 28/10/2026" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="copy" class="size-4"></i></a>
+              </div>
+            </li>
+            <li class="flex items-start justify-between gap-3 p-4">
+              <div class="min-w-0">
+                <p class="font-medium">Comunidad</p>
+                <p class="truncate text-sm text-muted-foreground">05/10/2026 · Piso Centro</p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                <span class="font-medium whitespace-nowrap">-60,00 €</span>
+                <a href="#duplicar" aria-label="Duplicar gasto de comunidad del 05/10/2026" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="copy" class="size-4"></i></a>
+              </div>
+            </li>
+          </ul>
+          <div class="sticky bottom-4 mt-4 flex justify-end md:hidden">
+            <a href="#alta-rapida" aria-label="Apunte rápido" class="inline-flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"><i data-lucide="plus" class="size-6"></i></a>
+          </div>
+        </main>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Sin resultados con el filtro</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-6">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="search-x" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">Nada con estos filtros</p>
+          <p class="mt-1 text-sm text-muted-foreground">No hay gastos de agua en Ático Retiro en 2026. Prueba con otro periodo o quita algún filtro.</p>
+          <button type="button" class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="filter-x" class="size-4"></i> Quitar filtros</button>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Sin movimientos</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-6">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="receipt" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">Aún no hay movimientos</p>
+          <p class="mt-1 text-sm text-muted-foreground">Apunta la primera factura o el primer cobro y aquí irán sumando.</p>
+          <a href="#alta" class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="plus" class="size-4"></i> Nuevo movimiento</a>
+        </div>
+      </section>
+
+      <h2 id="alta-rapida" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Alta rápida en móvil (R-MOV-05, R-MOV-07, R-MOV-37)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="dialog" aria-labelledby="ar-t" class="mx-auto grid max-w-sm gap-4 rounded-t-xl rounded-b-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg">
+          <span class="mx-auto h-1 w-10 rounded-full bg-muted" aria-hidden="true"></span>
+          <h3 id="ar-t" class="font-display text-xl font-semibold">Apunte rápido</h3>
+          <div role="radiogroup" aria-label="Tipo" class="flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground">
+            <button type="button" role="radio" aria-checked="true" class="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Gasto</button>
+            <button type="button" role="radio" aria-checked="false" class="inline-flex h-7 flex-1 items-center justify-center rounded-md px-3 text-sm font-medium">Ingreso</button>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="ar-imp" class="text-sm font-medium">Importe</label>
+            <div class="relative">
+              <input id="ar-imp" type="text" inputmode="decimal" value="52,00" class="h-12 w-full rounded-md border border-input bg-transparent px-3 pr-10 font-display text-2xl font-semibold" />
+              <span class="absolute inset-y-0 right-3 flex items-center text-muted-foreground">€</span>
+            </div>
+          </div>
+          <fieldset class="grid gap-1.5">
+            <legend class="text-sm font-medium">Categoría</legend>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" aria-pressed="true" class="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3 text-sm font-medium text-primary-foreground"><i data-lucide="zap" class="size-4"></i> Luz</button>
+              <button type="button" aria-pressed="false" class="inline-flex h-8 items-center gap-1 rounded-full border border-input px-3 text-sm"><i data-lucide="droplet" class="size-4"></i> Agua</button>
+              <button type="button" aria-pressed="false" class="inline-flex h-8 items-center gap-1 rounded-full border border-input px-3 text-sm"><i data-lucide="building-2" class="size-4"></i> Comunidad</button>
+              <button type="button" aria-pressed="false" class="inline-flex h-8 items-center gap-1 rounded-full border border-input px-3 text-sm"><i data-lucide="wrench" class="size-4"></i> Reparaciones</button>
+              <button type="button" class="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-input px-3 text-sm text-muted-foreground">Más...</button>
+            </div>
+            <p class="text-xs text-muted-foreground">Solo categorías de gasto. Al marcar Ingreso cambian a las de ingreso.</p>
+          </fieldset>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="grid gap-1.5">
+              <label for="ar-inm" class="text-sm font-medium">Inmueble</label>
+              <select id="ar-inm" class="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"><option>Piso Centro</option><option>Ático Retiro</option></select>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="ar-fec" class="text-sm font-medium">Fecha</label>
+              <input id="ar-fec" type="date" value="2026-11-11" class="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm" />
+            </div>
+          </div>
+          <p class="text-xs text-muted-foreground">Recuerda el último inmueble usado. Los archivados no salen.</p>
+          <div class="grid gap-2">
+            <button type="button" class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="check" class="size-4"></i> Guardar</button>
+            <a href="#alta" class="inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium text-primary underline-offset-4 hover:underline">Más datos: contrato, justificante y notas</a>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="alta" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Alta y edición (R-MOV-05, R-MOV-09, R-MOV-10, R-MOV-12, R-MOV-13, R-MOV-15)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-6">
+        <h3 class="font-display text-2xl font-semibold">Nuevo movimiento</h3>
+        <p class="mt-1 text-sm text-muted-foreground">Los campos con <span aria-hidden="true">*</span> son obligatorios.</p>
+        <form class="mt-6 grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="grid gap-1.5">
+            <label for="m-inm" class="text-sm font-medium">Inmueble <span aria-hidden="true">*</span></label>
+            <select id="m-inm" required class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"><option>Piso Centro</option><option>Ático Retiro</option></select>
+          </div>
+          <div class="grid gap-1.5">
+            <span id="m-tipo" class="text-sm font-medium">Tipo <span aria-hidden="true">*</span></span>
+            <div role="radiogroup" aria-labelledby="m-tipo" class="flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground">
+              <button type="button" role="radio" aria-checked="true" class="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Gasto</button>
+              <button type="button" role="radio" aria-checked="false" class="inline-flex h-7 flex-1 items-center justify-center rounded-md px-3 text-sm font-medium">Ingreso</button>
+            </div>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="m-fec" class="text-sm font-medium">Fecha <span aria-hidden="true">*</span></label>
+            <input id="m-fec" type="date" required value="2026-10-28" aria-describedby="m-fec-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+            <p id="m-fec-h" class="text-xs text-muted-foreground">Puede ser futura, por ejemplo un seguro que pagas el mes que viene.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="m-imp" class="text-sm font-medium">Importe <span aria-hidden="true">*</span></label>
+            <div class="relative">
+              <input id="m-imp" type="text" inputmode="decimal" required value="52,00" aria-describedby="m-imp-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 pr-8 text-sm" />
+              <span class="absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">€</span>
+            </div>
+            <p id="m-imp-h" class="text-xs text-muted-foreground">Sin signo: el tipo dice si suma o resta.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="m-cat" class="text-sm font-medium">Categoría <span aria-hidden="true">*</span></label>
+            <select id="m-cat" required class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm">
+              <optgroup label="Base">
+                <option selected>Luz</option><option>Agua</option><option>Gas</option><option>Comunidad</option><option>Seguro</option><option>IBI</option><option>Hipoteca</option><option>Reparaciones</option><option>Limpieza</option><option>Butano</option><option>Otros</option>
+              </optgroup>
+              <optgroup label="Tuyas">
+                <option>Jardín</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="m-con" class="text-sm font-medium">Contrato enlazado</label>
+            <select id="m-con" aria-describedby="m-con-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm">
+              <option>Ninguno</option>
+              <optgroup label="Servicios de Piso Centro">
+                <option selected>Luz · Iberdrola</option>
+                <option>Luz · Endesa (de baja)</option>
+                <option>Comunidad · Fincas Arganzuela</option>
+              </optgroup>
+              <optgroup label="Alquileres de Piso Centro">
+                <option>Lucía Martín (vigente)</option>
+              </optgroup>
+            </select>
+            <p id="m-con-h" class="text-xs text-muted-foreground">Uno solo, del mismo inmueble. Un gasto puede ir a un alquiler (por ejemplo, una reparación de ese contrato); un ingreso con contrato de alquiler se apunta como <a href="cobro-form.html" class="text-primary underline-offset-4 hover:underline">cobro de alquiler</a>.</p>
+          </div>
+          <div class="grid gap-1.5 sm:col-span-2">
+            <label for="m-url" class="text-sm font-medium">Justificante</label>
+            <input id="m-url" type="url" placeholder="https://drive.google.com/..." aria-describedby="m-url-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            <p id="m-url-h" class="text-xs text-muted-foreground">Enlace a la factura en tu nube. La app no abre ni comprueba el fichero.</p>
+          </div>
+          <div class="grid gap-1.5 sm:col-span-2">
+            <label for="m-not" class="text-sm font-medium">Notas</label>
+            <textarea id="m-not" rows="3" placeholder="Opcional" class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground"></textarea>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:col-span-2 sm:flex-row sm:justify-end">
+            <a href="#" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</a>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Guardar y otro</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="check" class="size-4"></i> Guardar</button>
+          </div>
+        </form>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Errores de validación (R-MOV-05, R-MOV-07, R-MOV-12, R-MOV-37)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-6">
+        <div role="alert" class="flex items-start gap-2 rounded-lg border border-destructive/50 p-4 text-sm text-destructive">
+          <i data-lucide="circle-alert" class="mt-0.5 size-4 shrink-0"></i>
+          <p>Revisa los 4 campos marcados para guardar el movimiento.</p>
+        </div>
+        <div class="mt-4 grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="grid gap-1.5">
+            <label for="e-fec" class="text-sm font-medium">Fecha <span aria-hidden="true">*</span></label>
+            <input id="e-fec" type="text" value="" aria-invalid="true" aria-describedby="e-fec-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-fec-m" class="text-sm text-destructive">Pon la fecha del apunte.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-imp" class="text-sm font-medium">Importe <span aria-hidden="true">*</span></label>
+            <input id="e-imp" type="text" value="10,555" aria-invalid="true" aria-describedby="e-imp-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-imp-m" class="text-sm text-destructive">Usa como mucho 2 decimales, por ejemplo 10,55.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-imp0" class="text-sm font-medium">Importe <span aria-hidden="true">*</span></label>
+            <input id="e-imp0" type="text" value="-50" aria-invalid="true" aria-describedby="e-imp0-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-imp0-m" class="text-sm text-destructive">El importe tiene que ser mayor que 0. Para un gasto, marca Gasto en el tipo.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="e-cat" class="text-sm font-medium">Categoría <span aria-hidden="true">*</span></label>
+            <select id="e-cat" aria-invalid="true" aria-describedby="e-cat-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20"><option>Alquiler</option></select>
+            <p id="e-cat-m" class="text-sm text-destructive">Alquiler es una categoría de ingreso. Elige una de gasto.</p>
+          </div>
+          <div class="grid gap-1.5 sm:col-span-2">
+            <label for="e-url" class="text-sm font-medium">Justificante</label>
+            <input id="e-url" type="text" value="javascript:alert(1)" aria-invalid="true" aria-describedby="e-url-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+            <p id="e-url-m" class="text-sm text-destructive">El enlace tiene que empezar por http:// o https://.</p>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="duplicar" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Duplicar (R-MOV-26, R-MOV-27)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="dialog" aria-labelledby="dup-t" aria-describedby="dup-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="dup-t" class="font-display text-xl font-semibold">Duplicar Luz · 52,00 €</h3>
+            <p id="dup-d" class="text-sm text-muted-foreground">Se copian todos los datos. Cambia lo que haga falta antes de guardar; se revisa como un alta nueva.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="grid gap-1.5">
+              <label for="dup-f" class="text-sm font-medium">Fecha <span aria-hidden="true">*</span></label>
+              <input id="dup-f" type="date" value="2026-12-28" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="dup-i" class="text-sm font-medium">Importe <span aria-hidden="true">*</span></label>
+              <input id="dup-i" type="text" inputmode="decimal" value="52,00" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" />
+            </div>
+          </div>
+          <dl class="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg bg-muted p-3 text-sm">
+            <div><dt class="text-muted-foreground">Inmueble</dt><dd class="font-medium">Piso Centro</dd></div>
+            <div><dt class="text-muted-foreground">Categoría</dt><dd class="font-medium">Luz</dd></div>
+            <div><dt class="text-muted-foreground">Contrato</dt><dd class="font-medium">Luz · Iberdrola</dd></div>
+            <div><dt class="text-muted-foreground">Justificante</dt><dd class="font-medium">Copiado</dd></div>
+          </dl>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <a href="#alta" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Editar todo</a>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="copy" class="size-4"></i> Guardar copia</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="duplicar-cobro" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Duplicar un cobro (R-MOV-28)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="dialog" aria-labelledby="dupc-t" aria-describedby="dupc-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="dupc-t" class="font-display text-xl font-semibold">Duplicar cobro de noviembre</h3>
+            <p id="dupc-d" class="text-sm text-muted-foreground">Se copian las líneas. Las facturas enlazadas no se copian: enlaza las del mes nuevo si quieres comparar.</p>
+          </div>
+          <ul class="divide-y divide-border rounded-lg border border-border text-sm">
+            <li class="flex justify-between gap-3 px-3 py-2"><span>Renta base</span><span class="font-medium">700,00 €</span></li>
+            <li class="flex justify-between gap-3 px-3 py-2"><span>Luz repercutida <span class="block text-xs text-muted-foreground">Sin factura enlazada</span></span><span class="font-medium">45,00 €</span></li>
+            <li class="flex justify-between gap-3 px-3 py-2"><span>Agua repercutida <span class="block text-xs text-muted-foreground">Sin factura enlazada</span></span><span class="font-medium">18,00 €</span></li>
+          </ul>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <a href="cobro-form.html" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="copy" class="size-4"></i> Abrir la copia</a>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="exportar" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Exportar a CSV (R-MOV-32)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="dialog" aria-labelledby="csv-t" aria-describedby="csv-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="csv-t" class="font-display text-xl font-semibold">Exportar 32 movimientos</h3>
+            <p id="csv-d" class="text-sm text-muted-foreground">Los mismos que ves con el filtro: Piso Centro, todos los tipos, todas las categorías, 2026.</p>
+          </div>
+          <dl class="grid gap-2 rounded-lg bg-muted p-3 text-sm">
+            <div><dt class="text-muted-foreground">Columnas</dt><dd>fecha, inmueble, tipo, categoría, importe, contrato enlazado, justificante y notas</dd></div>
+            <div><dt class="text-muted-foreground">Formato</dt><dd>Separador <code class="rounded-sm bg-background px-1">;</code> y coma decimal (<code class="rounded-sm bg-background px-1">1234,50</code>). Se abre bien en Excel y LibreOffice.</dd></div>
+            <div><dt class="text-muted-foreground">Fichero</dt><dd><code class="rounded-sm bg-background px-1">movimientos-piso-centro-2026.csv</code></dd></div>
+          </dl>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="download" class="size-4"></i> Descargar CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Borrar un gasto enlazado en cobros (R-MOV-34)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="alertdialog" aria-labelledby="del-t" aria-describedby="del-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="flex items-start gap-3">
+            <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-warning/10 text-warning"><i data-lucide="triangle-alert" class="size-5"></i></span>
+            <div class="grid gap-1.5">
+              <h3 id="del-t" class="font-display text-xl font-semibold">¿Borrar la factura de agua?</h3>
+              <p id="del-d" class="text-sm text-muted-foreground">Está enlazada en 2 cobros (septiembre y noviembre). Los cobros no cambian, pero sus líneas de agua quedan sin factura y dejarás de ver la comparativa. No se puede deshacer.</p>
+            </div>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"><i data-lucide="trash-2" class="size-4"></i> Borrar</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Inmueble archivado: solo lectura (R-MOV-14, R-MOV-27, R-INM-22, R-INM-23)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-background p-4 sm:p-6">
+        <div role="status" class="flex flex-col gap-3 rounded-lg border border-border bg-muted p-4 text-sm sm:flex-row sm:items-start sm:justify-between">
+          <div class="flex items-start gap-2">
+            <i data-lucide="archive" class="mt-0.5 size-4 shrink-0 text-muted-foreground"></i>
+            <p>Bajo Norte está archivado. Sus movimientos se ven, cuentan en los resúmenes y se exportan, pero no se añaden, editan, duplican ni borran.</p>
+          </div>
+          <a href="inmuebles.html" class="inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"><i data-lucide="archive-restore" class="size-4"></i> Desarchivar</a>
+        </div>
+        <ul class="mt-4 divide-y divide-border rounded-xl border border-border bg-card text-card-foreground">
+          <li class="flex items-center justify-between gap-3 p-4">
+            <div class="min-w-0">
+              <p class="font-medium">IBI</p>
+              <p class="truncate text-sm text-muted-foreground">30/05/2026 · Bajo Norte · Sin acciones</p>
+            </div>
+            <span class="font-medium whitespace-nowrap">-312,00 €</span>
+          </li>
+        </ul>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">No existe o no es tuyo (R-MOV-04)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-6">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="file-question" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">Este movimiento no existe</p>
+          <p class="mt-1 text-sm text-muted-foreground">Puede que el enlace esté mal o que se haya borrado.</p>
+          <a href="movimientos.html" class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Ver mis movimientos</a>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+name: ${COMPOSE_PROJECT_NAME:-portal-pisos}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data:z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-app}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      target: deps
+    command: npm run dev -- --hostname 0.0.0.0
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      APP_VERSION: dev
+    volumes:
+      - ./:/app:z
+      - app_node_modules:/app/node_modules
+      - app_next:/app/.next
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:1.28-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      # Proxies cuyo X-Forwarded-For se acepta (docs/arquitectura/infra.md): NPM,
+      # extremo del tunel del VPS y redes Docker. Con podman anade su red (10.89.0.0/16).
+      GATEWAY_TRUSTED_PROXIES: ${GATEWAY_TRUSTED_PROXIES:-10.192.168.107/32 127.0.0.0/8 172.16.0.0/12}
+    ports:
+      - "${APP_PORT:-3000}:8080"
+    volumes:
+      - ./gateway/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro,z
+      - ./gateway/proxy-app.conf:/etc/nginx/proxy-app.conf:ro,z
+      - ./gateway/30-trusted-proxies.sh:/docker-entrypoint.d/30-trusted-proxies.sh:ro,z
+
+volumes:
+  postgres_data:
+  app_node_modules:
+  app_next:

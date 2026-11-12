@@ -1,0 +1,2 @@
+ALTER TABLE "user" ADD COLUMN "expiry_notice_days" integer DEFAULT 60 NOT NULL;--> statement-breakpoint
+ALTER TABLE "user" ADD CONSTRAINT "user_expiry_notice_days_check" CHECK ("user"."expiry_notice_days" between 7 and 180);

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alquiler del inmueble - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <script src="tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-popover: var(--popover);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-primary: var(--primary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-secondary: var(--secondary);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-muted: var(--muted);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-destructive: var(--destructive);
+      --color-destructive-foreground: var(--destructive-foreground);
+      --color-success: var(--success);
+      --color-success-foreground: var(--success-foreground);
+      --color-warning: var(--warning);
+      --color-warning-foreground: var(--warning-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      --color-ring: var(--ring);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <!--
+    Pestaña Alquiler de la ficha de inmueble: contratos con sus estados,
+    rescisión, borrado y solo lectura.
+    Reglas: R-ALQ-04, R-ALQ-13, R-ALQ-14, R-ALQ-15, R-ALQ-16, R-ALQ-17,
+    R-ALQ-18, R-ALQ-19, R-ALQ-21, R-ALQ-22, R-ALQ-31, R-ALQ-32, R-ALQ-33,
+    R-ALQ-35, R-ALQ-36.
+    - Fin efectivo: terminationDate si hay; si no, endDate (R-ALQ-31).
+    - Vigente: hoy entre startDate y el fin efectivo, ambos incluidos
+      (R-ALQ-13). Próximo: startDate posterior a hoy, no vigente (R-ALQ-14).
+      Terminado o rescindido: fin efectivo pasado.
+    - Contratos solapados en el mismo inmueble (habitaciones) son válidos
+      (R-ALQ-32).
+    - Renta siempre mensual (R-ALQ-33). Un único titular por contrato
+      (R-ALQ-17); otros ocupantes en notas.
+    - Suministros repercutidos: tipos de servicio, sin importes (R-ALQ-19,
+      R-ALQ-20). Quién paga cada suministro lo dice el titular del contrato
+      de servicio (R-ALQ-18).
+    - Aviso en la app (R-ALQ-21) en la fecha de fin efectiva, con la
+      antelación del usuario (R-ALQ-36).
+    - Rescindir: terminationDate entre startDate y endDate, incluidas; endDate
+      se conserva (R-ALQ-31).
+    - Borrar: con movimientos o cobros se rechaza; sin ellos se borra
+      (R-ALQ-35).
+    - Inmueble archivado: no se crean contratos (R-ALQ-15), los existentes en
+      solo lectura (R-ALQ-16) y sin avisos (R-ALQ-22).
+    - Contrato de otro usuario: "no existe" (R-ALQ-04).
+  -->
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Prototipos</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Alquiler del inmueble</h1>
+          <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Pestaña Alquiler de la ficha: contratos vigentes y próximos arriba, terminados debajo.</p>
+          <p class="mt-2 text-xs text-muted-foreground">Reglas: R-ALQ-04, R-ALQ-13 a R-ALQ-22, R-ALQ-31 a R-ALQ-33, R-ALQ-35, R-ALQ-36</p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Pestaña Alquiler</h2>
+      <section class="mt-3 overflow-hidden rounded-xl border border-border bg-background md:flex">
+        <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 md:flex">
+          <span class="px-2 pb-4 font-display text-xl italic text-primary">portal-pisos</span>
+          <a href="panel.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="layout-dashboard" class="size-4"></i> Panel</a>
+          <a href="inmuebles.html" aria-current="page" class="flex items-center gap-2 rounded-md bg-accent px-2 py-2 text-sm font-medium text-accent-foreground"><i data-lucide="house" class="size-4"></i> Inmuebles</a>
+          <a href="contactos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="contact" class="size-4"></i> Contactos</a>
+          <a href="inquilinos.html" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="users" class="size-4"></i> Inquilinos</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="receipt" class="size-4"></i> Movimientos</a>
+          <a href="#" class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><i data-lucide="settings" class="size-4"></i> Ajustes</a>
+        </aside>
+        <div class="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
+          <span class="font-display text-xl italic text-primary">portal-pisos</span>
+          <button type="button" aria-label="Menú" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"><i data-lucide="menu" class="size-5"></i></button>
+        </div>
+        <main class="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
+          <a href="inmuebles.html" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><i data-lucide="arrow-left" class="size-4"></i> Inmuebles</a>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <h3 class="font-display text-3xl font-semibold">Piso Centro</h3>
+            <span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Alquilado</span>
+          </div>
+          <p class="mt-1 text-sm text-muted-foreground">Calle Mayor 12, 2.º A · 28013 Madrid, Madrid</p>
+
+          <div role="tablist" class="mt-6 flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground sm:inline-flex">
+            <a href="inmueble-ficha.html" role="tab" aria-selected="false" class="inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium">Datos</a>
+            <a href="servicios.html" role="tab" aria-selected="false" class="inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium">Servicios</a>
+            <a href="contactos.html#pestana" role="tab" aria-selected="false" class="inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium">Contactos</a>
+            <a href="alquiler.html" role="tab" aria-selected="true" class="inline-flex h-7 items-center whitespace-nowrap rounded-md bg-background px-3 text-sm font-medium text-foreground shadow-sm">Alquiler</a>
+            <a href="#" role="tab" aria-selected="false" class="inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium">Movimientos</a>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <h4 class="font-display text-xl font-semibold">Contratos de alquiler</h4>
+            <a href="alquiler-form.html" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="plus" class="size-4"></i> Nuevo contrato</a>
+          </div>
+
+          <ul class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <li class="rounded-xl border border-warning/50 bg-card p-4 text-card-foreground sm:p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="flex flex-wrap items-center gap-2 font-medium">Lucía Martín Rojo <span class="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Vigente</span></p>
+                  <p class="text-sm text-muted-foreground">Habitación 1 · titular del contrato</p>
+                </div>
+                <button type="button" aria-label="Acciones del contrato de Lucía Martín Rojo: editar, rescindir o borrar" aria-haspopup="menu" class="inline-flex size-9 items-center justify-center rounded-md border border-input bg-background hover:bg-accent shrink-0"><i data-lucide="ellipsis" class="size-4"></i></button>
+              </div>
+              <p class="mt-3 font-display text-3xl font-semibold">850,00 € <span class="font-sans text-sm font-normal text-muted-foreground">al mes</span></p>
+              <p class="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-warning"><i data-lucide="bell" class="size-4"></i> Termina el 31/12/2026, en 50 días</p>
+              <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <div><dt class="text-muted-foreground">Desde</dt><dd>01/01/2024</dd></div>
+                <div><dt class="text-muted-foreground">Hasta</dt><dd>31/12/2026</dd></div>
+                <div><dt class="text-muted-foreground">Fianza</dt><dd>1.700,00 €</dd></div>
+                <div><dt class="text-muted-foreground">Contrato firmado</dt><dd><a href="#" class="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">Abrir <i data-lucide="external-link" class="size-3.5"></i></a></dd></div>
+              </dl>
+              <div class="mt-3">
+                <p class="text-sm text-muted-foreground">Le repercutes</p>
+                <ul class="mt-1 flex flex-wrap gap-1.5">
+                  <li class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Agua</li>
+                  <li class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold">Comunidad</li>
+                </ul>
+              </div>
+            </li>
+            <li class="rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="flex flex-wrap items-center gap-2 font-medium">Pedro Sanz Gil <span class="inline-flex items-center rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">Próximo</span></p>
+                  <p class="text-sm text-muted-foreground">Habitación 2 · empieza el 01/01/2027</p>
+                </div>
+                <button type="button" aria-label="Acciones del contrato de Pedro Sanz Gil" aria-haspopup="menu" class="inline-flex size-9 items-center justify-center rounded-md border border-input bg-background hover:bg-accent shrink-0"><i data-lucide="ellipsis" class="size-4"></i></button>
+              </div>
+              <p class="mt-3 font-display text-3xl font-semibold">420,00 € <span class="font-sans text-sm font-normal text-muted-foreground">al mes</span></p>
+              <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <div><dt class="text-muted-foreground">Desde</dt><dd>01/01/2027</dd></div>
+                <div><dt class="text-muted-foreground">Hasta</dt><dd>31/12/2027</dd></div>
+                <div><dt class="text-muted-foreground">Fianza</dt><dd class="text-muted-foreground">-</dd></div>
+                <div><dt class="text-muted-foreground">Repercutes</dt><dd class="text-muted-foreground">Nada</dd></div>
+              </dl>
+              <p class="mt-3 text-xs text-muted-foreground">Se solapa con el de la habitación 1: es válido y los resúmenes suman los dos.</p>
+            </li>
+          </ul>
+
+          <h4 class="mt-8 font-display text-xl font-semibold">Terminados</h4>
+          <div class="relative mt-3 overflow-x-auto rounded-xl border border-border bg-card text-card-foreground">
+            <table class="w-full min-w-lg text-sm">
+              <thead class="border-b border-border text-left text-muted-foreground">
+                <tr><th class="px-4 py-2 font-medium">Inquilino</th><th class="px-4 py-2 font-medium">Periodo</th><th class="px-4 py-2 font-medium">Renta</th><th class="px-4 py-2 font-medium">Estado</th></tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr>
+                  <td class="px-4 py-3 font-medium">Sergio Prieto</td>
+                  <td class="px-4 py-3">01/09/2022 a 31/08/2025 <span class="block text-xs text-muted-foreground">Pactado hasta 31/08/2026</span></td>
+                  <td class="px-4 py-3">780,00 €</td>
+                  <td class="px-4 py-3"><span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Rescindido el 31/08/2025</span></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-medium">Laura Gómez</td>
+                  <td class="px-4 py-3">01/01/2020 a 31/12/2021</td>
+                  <td class="px-4 py-3">720,00 €</td>
+                  <td class="px-4 py-3"><span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Terminado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Sin contratos</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-6">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="key-round" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">Sin alquilar</p>
+          <p class="mt-1 text-sm text-muted-foreground">Cuando lo alquiles, apunta aquí el contrato: inquilino, fechas y renta.</p>
+          <a href="alquiler-form.html" class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="plus" class="size-4"></i> Nuevo contrato</a>
+        </div>
+      </section>
+
+      <h2 id="rescindir" class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Rescindir (R-ALQ-31)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="dialog" aria-labelledby="res-t" aria-describedby="res-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="res-t" class="font-display text-xl font-semibold">Rescindir el contrato de Lucía Martín Rojo</h3>
+            <p id="res-d" class="text-sm text-muted-foreground">Termina antes de lo pactado. Guardamos el fin pactado (31/12/2026) y el contrato deja de estar vigente después de esta fecha.</p>
+          </div>
+          <div class="grid gap-1.5">
+            <label for="res-f" class="text-sm font-medium">Fecha de rescisión</label>
+            <input id="res-f" type="date" value="2026-11-30" aria-describedby="res-h" class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground" />
+            <p id="res-h" class="text-xs text-muted-foreground">Entre el 01/01/2024 y el 31/12/2026.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="calendar-x" class="size-4"></i> Rescindir</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Rescisión fuera de fechas (R-ALQ-31)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-6">
+        <div class="grid gap-1.5 md:max-w-sm">
+          <label for="res-e" class="text-sm font-medium">Fecha de rescisión</label>
+          <input id="res-e" type="text" value="15/01/2027" aria-invalid="true" aria-describedby="res-e-m" class="h-9 w-full rounded-md border border-destructive bg-transparent px-3 text-sm ring-2 ring-destructive/20" />
+          <p id="res-e-m" class="text-sm text-destructive">Tiene que estar entre el inicio (01/01/2024) y el fin pactado (31/12/2026). Para alargar el contrato, edita su fecha de fin.</p>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Borrar sin movimientos (R-ALQ-35)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="alertdialog" aria-labelledby="del-t" aria-describedby="del-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="grid gap-1.5">
+            <h3 id="del-t" class="font-display text-xl font-semibold">¿Borrar el contrato de Pedro Sanz Gil?</h3>
+            <p id="del-d" class="text-sm text-muted-foreground">No tiene cobros ni movimientos. Se borra y no se puede deshacer. El inquilino sigue en tu lista.</p>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"><i data-lucide="trash-2" class="size-4"></i> Borrar</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Borrar rechazado: tiene cobros (R-ALQ-35)</h2>
+      <section class="mt-3 rounded-xl bg-foreground/50 p-4 md:p-8">
+        <div role="alertdialog" aria-labelledby="del-no-t" aria-describedby="del-no-d" class="mx-auto grid max-w-lg gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-lg">
+          <div class="flex items-start gap-3">
+            <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"><i data-lucide="circle-alert" class="size-5"></i></span>
+            <div class="grid gap-1.5">
+              <h3 id="del-no-t" class="font-display text-xl font-semibold">No se puede borrar</h3>
+              <p id="del-no-d" class="text-sm text-muted-foreground">El contrato de Lucía Martín Rojo tiene 34 cobros y movimientos. Si terminó antes de tiempo, rescíndelo; si no, se queda en el histórico al terminar.</p>
+            </div>
+          </div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Cancelar</button>
+            <a href="#rescindir" class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"><i data-lucide="calendar-x" class="size-4"></i> Rescindir</a>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">Inmueble archivado: solo lectura (R-ALQ-15, R-ALQ-16, R-ALQ-22)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-background p-4 sm:p-6">
+        <div role="status" class="flex items-start gap-2 rounded-lg border border-border bg-muted p-4 text-sm">
+          <i data-lucide="archive" class="mt-0.5 size-4 shrink-0 text-muted-foreground"></i>
+          <p>Bajo Norte está archivado. Sus contratos de alquiler se ven, pero no se crean, editan, rescinden ni borran, y no generan avisos.</p>
+        </div>
+        <div class="mt-4 rounded-xl border border-border bg-card text-card-foreground p-4">
+          <p class="flex flex-wrap items-center gap-2 font-medium">Andrés Vidal <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Rescindido</span></p>
+          <p class="text-sm text-muted-foreground">01/09/2022 a 31/08/2025 · 780,00 € al mes · Sin acciones</p>
+        </div>
+      </section>
+
+      <h2 class="mt-10 text-sm font-medium uppercase tracking-wide text-muted-foreground">No existe o no es tuyo (R-ALQ-04)</h2>
+      <section class="mt-3 rounded-xl border border-border bg-card text-card-foreground p-6">
+        <div class="mx-auto flex max-w-sm flex-col items-center text-center">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="file-question" class="size-6"></i></span>
+          <p class="mt-3 font-display text-xl font-semibold">Este contrato no existe</p>
+          <p class="mt-1 text-sm text-muted-foreground">Puede que el enlace esté mal o que se haya borrado.</p>
+          <a href="inmuebles.html" class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">Ver mis inmuebles</a>
+        </div>
+      </section>
+    </div>
+    <script>
+      lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    </script>
+  </body>
+</html>

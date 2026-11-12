@@ -1,0 +1,208 @@
+import { expect, test, type Page } from "@playwright/test";
+import { PASSWORD, createVerifiedUser } from "./helpers";
+
+async function newUser(page: Page, tag: string) {
+  const email = `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  await createVerifiedUser(email, tag);
+  await page.goto("/login", { waitUntil: "networkidle" });
+  await page.getByLabel("Correo electrónico").fill(email);
+  await page.getByLabel("Contraseña").fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/panel$/);
+}
+
+async function newProperty(page: Page, alias: string) {
+  await page.goto("/inmuebles/nuevo", { waitUntil: "networkidle" });
+  await page.getByLabel("Alias").fill(alias);
+  await page.getByLabel("Tipo de vía").fill("Calle");
+  await page.getByLabel("Nombre de la vía").fill("Mayor");
+  await page.getByLabel("Número", { exact: true }).fill("12");
+  await page.getByLabel("Código postal").fill("28013");
+  await page.getByLabel("Municipio").fill("Madrid");
+  await page.getByLabel("Provincia").fill("Madrid");
+  await page.getByRole("button", { name: "Guardar inmueble" }).click();
+  await expect(page.getByRole("heading", { name: alias })).toBeVisible();
+  return new URL(page.url()).pathname;
+}
+
+async function fillTransaction(page: Page, v: { kind: "Gasto" | "Ingreso"; amount: string; date: string; property: string; category: string }) {
+  await page.getByText(v.kind, { exact: true }).first().click();
+  await page.getByLabel("Importe (€)").fill(v.amount);
+  await page.getByLabel("Fecha").fill(v.date);
+  await page.getByLabel("Inmueble").selectOption({ label: v.property });
+  await page.getByLabel("Categoría").selectOption({ label: v.category });
+}
+
+// R-MOV-05, R-MOV-07, R-MOV-26, R-MOV-37, R-MOV-14, R-MOV-41
+test("alta, filtros, edicion, duplicado y borrado de movimientos", async ({ page }) => {
+  await newUser(page, "movs");
+  const path = await newProperty(page, "Piso Centro");
+  await newProperty(page, "Piso Playa");
+
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page.locator("p[role=alert]")).toContainText("Revisa los");
+
+  // R-MOV-07: importe invalido.
+  await fillTransaction(page, { kind: "Gasto", amount: "10,555", date: "2026-11-10", property: "Piso Centro", category: "Luz" });
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page.getByText("El importe debe ser mayor que 0")).toBeVisible();
+
+  // R-MOV-37: con tipo Gasto no se ofrece una categoria de ingreso.
+  await expect(page.getByLabel("Categoría").locator("option", { hasText: "Alquiler" })).toHaveCount(0);
+
+  // El formulario conserva lo escrito tras el error. React reinicia el formulario al terminar la action
+  // (con el mismo valor, asi que toHaveValue no lo detecta): se espera a que el boton vuelva a estar
+  // activo y el campo marcado como invalido antes de escribir, o el reinicio pisa el valor nuevo.
+  await expect(page.getByLabel("Importe (€)")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("button", { name: "Guardar movimiento" })).toBeEnabled();
+  await expect(page.getByLabel("Importe (€)")).toHaveValue("10,555");
+  await page.getByLabel("Importe (€)").fill("52,5");
+  await expect(page.getByLabel("Importe (€)")).toHaveValue("52,5");
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page).toHaveURL(/\/movimientos$/);
+  await expect(page.getByText("-52,50 €")).toBeVisible();
+
+  // R-MOV-05: fecha futura admitida; ingreso en otro inmueble.
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await fillTransaction(page, { kind: "Ingreso", amount: "700", date: "2099-01-05", property: "Piso Playa", category: "Alquiler" });
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page.getByText("+700,00 €")).toBeVisible();
+
+  // Filtros por tipo e inmueble.
+  await page.locator("select[name=tipo]").selectOption("income");
+  await page.getByRole("button", { name: "Filtrar" }).click();
+  await expect(page.getByText("+700,00 €")).toBeVisible();
+  await expect(page.getByText("-52,50 €")).toHaveCount(0);
+  await page.getByRole("link", { name: "Quitar filtros" }).click();
+  await expect(page).toHaveURL(/\/movimientos$/);
+  await page.getByLabel("Hasta").fill("2026-12-31");
+  await page.getByRole("button", { name: "Filtrar" }).click();
+  await expect(page.getByText("+700,00 €")).toHaveCount(0);
+  await expect(page.getByText("-52,50 €")).toBeVisible();
+
+  // Edicion.
+  await page.getByRole("link", { name: /Editar Luz/ }).click();
+  await page.getByLabel("Importe (€)").fill("60");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("-60,00 €")).toBeVisible();
+
+  // R-MOV-26: duplicar copia los campos.
+  await page.getByRole("link", { name: /Duplicar Luz/ }).click();
+  await expect(page.getByLabel("Importe (€)")).toHaveValue("60,00");
+  await page.getByLabel("Fecha").fill("2026-12-10");
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page.getByText("-60,00 €")).toHaveCount(2);
+
+  // Pestana Movimientos de la ficha del inmueble.
+  await page.goto(path, { waitUntil: "networkidle" });
+  await page.getByRole("tab", { name: "Movimientos" }).click();
+  await expect(page.getByText("-60,00 €")).toHaveCount(2);
+
+  // Borrado.
+  await page.goto("/movimientos", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: /Editar Luz/ }).first().click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Borrar" }).click();
+  await expect(page).toHaveURL(/\/movimientos$/);
+  await expect(page.getByText("-60,00 €")).toHaveCount(1);
+});
+
+// R-MOV-14, R-INM-23
+test("un inmueble archivado no admite movimientos nuevos y los suyos son de solo lectura", async ({ page }) => {
+  await newUser(page, "archivo");
+  const path = await newProperty(page, "Piso Archivado");
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await fillTransaction(page, { kind: "Gasto", amount: "30", date: "2026-11-01", property: "Piso Archivado", category: "Agua" });
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page.getByText("-30,00 €")).toBeVisible();
+
+  // R-INM-15: con movimientos no se puede borrar el inmueble.
+  await page.goto(path, { waitUntil: "networkidle" });
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Borrar" }).click();
+  await expect(page.getByText("tiene datos asociados")).toBeVisible();
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Archivar" }).click();
+  await expect(page.getByText("Archivado", { exact: true })).toBeVisible();
+
+  await page.goto("/movimientos", { waitUntil: "networkidle" });
+  await expect(page.getByText("Solo lectura")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Editar Agua/ })).toHaveCount(0);
+});
+
+// R-MOV-22, R-MOV-39, R-MOV-40, R-MOV-41
+test("categorias propias: nombre unico, renombrar, borrar y archivar", async ({ page }) => {
+  await newUser(page, "cats");
+  await newProperty(page, "Piso Uno");
+  await page.goto("/ajustes/categorias", { waitUntil: "networkidle" });
+
+  await page.getByLabel("Nombre", { exact: true }).first().fill("Luz");
+  await page.getByRole("button", { name: "Añadir categoría" }).click();
+  await expect(page.getByText("Ese nombre ya lo usa una categoría base")).toBeVisible();
+
+  await page.getByLabel("Nombre", { exact: true }).first().fill("Jardín");
+  await page.getByRole("button", { name: "Añadir categoría" }).click();
+  await expect(page.getByLabel("Nombre de Jardín")).toBeVisible();
+
+  await page.getByLabel("Nombre", { exact: true }).first().fill("jardín");
+  await page.getByRole("button", { name: "Añadir categoría" }).click();
+  await expect(page.getByText("Ya tienes una categoría con ese nombre")).toBeVisible();
+
+  await page.getByLabel("Nombre de Jardín").fill("Jardinería");
+  await page.getByRole("button", { name: "Renombrar" }).click();
+  await expect(page.getByLabel("Nombre de Jardinería")).toBeVisible();
+
+  // Se usa en un movimiento: ya no se borra, se archiva.
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await fillTransaction(page, { kind: "Gasto", amount: "20", date: "2026-11-02", property: "Piso Uno", category: "Jardinería" });
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page.locator("li", { hasText: "Jardinería" })).toBeVisible();
+
+  await page.goto("/ajustes/categorias", { waitUntil: "networkidle" });
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Archivar Jardinería" }).click();
+  await expect(page.getByText("(archivada)")).toBeVisible();
+
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await expect(page.getByLabel("Categoría").locator("option", { hasText: "Jardinería" })).toHaveCount(0);
+});
+
+// R-MOV-02, R-MOV-03, R-MOV-04, R-MOV-23
+test("un usuario no ve ni modifica los movimientos, inmuebles ni categorias de otro", async ({ browser }) => {
+  const ownerContext = await browser.newContext();
+  const owner = await ownerContext.newPage();
+  await newUser(owner, "duena");
+  await newProperty(owner, "Privado");
+  await owner.goto("/ajustes/categorias", { waitUntil: "networkidle" });
+  await owner.getByLabel("Nombre", { exact: true }).first().fill("Secreta");
+  await owner.getByRole("button", { name: "Añadir categoría" }).click();
+  await expect(owner.getByLabel("Nombre de Secreta")).toBeVisible();
+  await owner.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await fillTransaction(owner, { kind: "Gasto", amount: "99", date: "2026-11-03", property: "Privado", category: "Secreta" });
+  await owner.getByRole("button", { name: "Guardar movimiento" }).click();
+  await owner.getByRole("link", { name: /Editar Secreta/ }).click();
+  await expect(owner).toHaveURL(/\/editar$/);
+  const editPath = new URL(owner.url()).pathname;
+
+  const otherContext = await browser.newContext();
+  const other = await otherContext.newPage();
+  await newUser(other, "intrusa");
+  const response = await other.goto(editPath);
+  expect(response?.status()).toBe(404);
+  await other.goto("/movimientos", { waitUntil: "networkidle" });
+  await expect(other.getByText("-99,00 €")).toHaveCount(0);
+  await other.goto("/ajustes/categorias", { waitUntil: "networkidle" });
+  await expect(other.getByLabel("Nombre de Secreta")).toHaveCount(0);
+
+  await owner.reload();
+  await expect(owner.getByLabel("Importe (€)")).toHaveValue("99,00");
+  await ownerContext.close();
+  await otherContext.close();
+});
+
+test("la zona de movimientos redirige al login sin sesion", async ({ page }) => {
+  await page.goto("/movimientos");
+  await expect(page).toHaveURL(/\/login$/);
+});
