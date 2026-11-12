@@ -8,11 +8,12 @@ import { Label } from "@/components/ui/label";
 import { PASSWORD_MIN_LENGTH } from "@/domain/password";
 import { authClient } from "@/lib/auth-client";
 import { signUpSchema } from "../schema";
+import { ResendVerification } from "./resend-verification";
 
 export function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [done, setDone] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,14 +35,18 @@ export function SignUpForm() {
       setError("No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo");
       return;
     }
-    setDone(true);
+    setSentTo(parsed.data.email);
   }
 
-  if (done) {
+  if (sentTo) {
     return (
-      <p role="status" className="text-sm">
-        Cuenta creada. Te hemos enviado un correo para verificarla; hasta entonces no podrás entrar.
-      </p>
+      <div className="flex flex-col gap-4">
+        <p role="status" className="text-sm">
+          Cuenta creada. Te hemos enviado un correo para verificarla; hasta entonces no podrás entrar.
+        </p>
+        {/* R-USR-49: reenvío desde la pantalla "Enviado". */}
+        <ResendVerification email={sentTo} />
+      </div>
     );
   }
 

@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { admin } from "better-auth/plugins";
 import { adminAc, defaultAc } from "better-auth/plugins/admin/access";
 import { eq } from "drizzle-orm";
+import { VERIFICATION_LINK_TTL_SECONDS } from "@/domain/email-verification";
 import { PASSWORD_MIN_LENGTH } from "@/domain/password";
 import { roleForEmail } from "@/domain/roles";
 import { getConfig } from "@/server/config";
@@ -11,6 +12,7 @@ import { getDb } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
 import { sendEmail } from "@/server/email";
 import { accountLinking } from "./account-linking";
+import { getLinkRegistry } from "./verification-state";
 
 // ADR-0002: el admin solo gestiona cuentas (listar, bloquear, borrar, cerrar sesiones).
 // Sin impersonate ni set-role (R-USR-11, R-USR-15, R-USR-19).
@@ -38,7 +40,12 @@ function createAuth() {
     },
     emailVerification: {
       sendOnSignUp: true, // R-USR-04
-      sendVerificationEmail: async ({ user, url }) => {
+      expiresIn: VERIFICATION_LINK_TTL_SECONDS, // R-USR-48
+      sendVerificationEmail: async ({ user, token }) => {
+        // R-USR-52: el ultimo enlace enviado es el unico vigente.
+        getLinkRegistry().issue(user.email, token);
+        // R-USR-53: el enlace pasa por /verificar, que explica el motivo si no verifica.
+        const url = `${config.BETTER_AUTH_URL}/verificar?token=${encodeURIComponent(token)}`;
         await sendEmail({ to: user.email, subject: "Verifica tu correo", text: url });
       },
     },
