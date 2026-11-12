@@ -82,3 +82,14 @@ export const filtersSchema = z.object({
   hasta: z.string().refine(isValidDate).optional().catch(undefined),
 });
 export type TransactionFilters = z.output<typeof filtersSchema>;
+
+/** Filtros desde el query string (`URLSearchParams` o el objeto de `searchParams`); mismo criterio en lista y CSV. */
+export function parseFilters(raw: Record<string, string | undefined>): TransactionFilters {
+  return filtersSchema.parse({
+    inmueble: raw.inmueble || undefined,
+    categoria: raw.categoria || undefined,
+    tipo: raw.tipo || undefined,
+    desde: raw.desde || undefined,
+    hasta: raw.hasta || undefined,
+  });
+}
