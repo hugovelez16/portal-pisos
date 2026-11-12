@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Reenvío del email de verificación: botón "Reenviar email" en el alta, en el login sin verificar y en la nueva ruta `/verificar`, que muestra el motivo si el enlace está caducado (24 h), ya usado, sustituido por un reenvío o no es válido; límite de 1 reenvío por minuto y 5 por hora por email, exista o no la cuenta, respuesta neutra y solo el último enlace verifica (estado en memoria del proceso, sin cambios de esquema) (#130)
 - Contenedores de prod endurecidos: gateway en `nginx-unprivileged` y backup sin root, `read_only` con `tmpfs`, `cap_drop: [ALL]` y `no-new-privileges` en app, gateway y backup, `X-Forwarded-Proto` solo desde proxies de confianza y `APP_BIND` para fijar la IP de publicación del gateway (#117)
 - Agenda de contactos: alta, edición, borrado y filtro por rol en `/contactos`, roles base sembrados en la migración y roles propios en `/contactos/roles` (se archivan si tienen contactos), y pestaña Contactos de la ficha de inmueble para vincular y desvincular contactos (no con el inmueble archivado); borrar un contacto borra sus vínculos y borrar un inmueble no borra los contactos (#126)
 - `deploy-dev` ya no verifica la versión servida ni usa `APP_URL_DEV` (solo comprueba que Komodo responde al webhook), y `deploy-prod` exige la variable `APP_URL_PROD`: si falta, el job falla con `[ERROR]` en vez de saltarse la verificación de `/api/health`; `infra.md` y la guía de Komodo lo documentan (#115)
