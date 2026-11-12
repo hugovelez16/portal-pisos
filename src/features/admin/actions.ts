@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { canModerateAccount, parseBanReason } from "@/domain/admin";
+import { deleteAccount } from "@/server/account-deletion";
 import { requireAdmin } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
 import { session, user } from "@/server/db/schema";
@@ -56,11 +57,11 @@ export async function unbanAccountAction(targetId: string): Promise<AdminActionS
   return null;
 }
 
-/** R-USR-25, R-USR-43: borrado inmediato; las claves `on delete cascade` borran todos sus datos. */
+/** R-USR-25, R-USR-43: borrado inmediato con el mismo borrado en cascada que la purga (R-USR-42). */
 export async function deleteAccountAction(targetId: string): Promise<AdminActionState> {
   const checked = await moderationTarget(targetId);
   if ("error" in checked) return { message: checked.error };
-  await getDb().delete(user).where(eq(user.id, targetId));
+  await deleteAccount(getDb(), targetId);
   revalidatePath("/admin");
   return null;
 }

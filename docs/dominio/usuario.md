@@ -106,6 +106,11 @@ Las reglas R-USR-01 a R-USR-09, R-USR-37, R-USR-38 y R-USR-48 a R-USR-53
   esa fecha cancela la eliminación y deja `deletionScheduledAt` vacío.
 - **R-USR-42.** Llegada `deletionScheduledAt` sin cancelar, se borra todo
   según R-USR-25.
+  - Cómo se ejecuta (decisión del usuario, 2026-11-12): una tarea de la
+    propia app, registrada en `src/instrumentation.ts`, borra al arrancar y
+    cada hora las cuentas vencidas, con el mismo borrado que `/admin`
+    (R-USR-43). Sin cron ni contenedores nuevos; basta una sola instancia.
+  - Llegada la fecha, iniciar sesión ya no cancela ni deja entrar.
 - **R-USR-43.** La eliminación desde `/admin` es inmediata, sin plazo.
 - **R-USR-44.** Los datos borrados siguen en los backups hasta que esas
   copias rotan según la retención de ADR-0009 (7 diarias y 4 semanales); no

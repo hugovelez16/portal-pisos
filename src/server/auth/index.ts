@@ -11,7 +11,9 @@ import { getConfig } from "@/server/config";
 import { getDb } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
 import { sendEmail } from "@/server/email";
+import { resolveDeletionOnLogin } from "@/server/account-deletion";
 import { accountLinking } from "./account-linking";
+import { DELETION_CANCELLED_COOKIE } from "./deletion-notice";
 import { getLinkRegistry } from "./verification-state";
 
 // ADR-0002: el admin solo gestiona cuentas (listar, bloquear, borrar, cerrar sesiones).
@@ -66,7 +68,14 @@ function createAuth() {
       session: {
         create: {
           // R-USR-35: si ADMIN_EMAILS cambia, el rol guardado se corrige al iniciar sesion.
-          before: async (session) => {
+          before: async (session, ctx) => {
+            // R-USR-41: entrar antes de la fecha cancela el borrado programado y lo avisa en la UI.
+            // R-USR-42: llegada la fecha no se cancela ni se entra; la purga borra la cuenta.
+            const outcome = await resolveDeletionOnLogin(db, session.userId, new Date());
+            if (outcome === "due") return false;
+            if (outcome === "cancelled") {
+              ctx?.setCookie(DELETION_CANCELLED_COOKIE, "1", { path: "/", maxAge: 300, sameSite: "lax", httpOnly: false });
+            }
             const [row] = await db
               .select({ email: schema.user.email, role: schema.user.role })
               .from(schema.user)

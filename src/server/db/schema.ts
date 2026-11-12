@@ -15,6 +15,8 @@ export const user = pgTable("user", {
   banExpires: timestamp("ban_expires"),
   // R-USR-46: antelacion de los avisos de vencimiento, de 7 a 180 dias.
   expiryNoticeDays: integer("expiry_notice_days").notNull().default(60),
+  // R-USR-41: con valor, eliminacion pendiente; la purga borra la cuenta al llegar (R-USR-42).
+  deletionScheduledAt: timestamp("deletion_scheduled_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (table) => [check("user_expiry_notice_days_check", sql`${table.expiryNoticeDays} between 7 and 180`)]);
