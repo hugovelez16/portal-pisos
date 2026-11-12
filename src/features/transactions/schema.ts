@@ -33,6 +33,11 @@ export const transactionSchema = z.object({
       return cents;
     }),
   categoryId: z.uuid("Elige una categoría"),
+  // R-MOV-09, R-MOV-10: contrato de servicio opcional; se comprueba contra el inmueble en la action.
+  serviceContractId: optionalText.refine(
+    (value) => value === null || z.uuid().safeParse(value).success,
+    "Elige un contrato de servicio",
+  ),
   // R-MOV-12, R-MOV-13
   receiptUrl: optionalText.refine(
     (value) => value === null || isValidReceiptUrl(value),

@@ -1,4 +1,5 @@
 import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { listContractOptions } from "@/features/service-contracts/queries";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
 import { category, property } from "@/server/db/schema";
@@ -16,7 +17,7 @@ export function todayInSpain(): string {
 export async function loadFormOptions(keepCategoryId?: string) {
   const actor = await requireUser();
   const db = getDb();
-  const [properties, categories] = await Promise.all([
+  const [properties, categories, contracts] = await Promise.all([
     db
       .select({ id: property.id, alias: property.alias })
       .from(property)
@@ -27,8 +28,10 @@ export async function loadFormOptions(keepCategoryId?: string) {
       .from(category)
       .where(or(isNull(category.ownerId), eq(category.ownerId, actor.id)))
       .orderBy(asc(category.kind), asc(category.name)),
+    listContractOptions(),
   ]);
   return {
+    contracts,
     properties: properties.map((p) => ({ id: p.id, label: p.alias })),
     categories: categories
       .filter((c) => !c.archivedAt || c.id === keepCategoryId)

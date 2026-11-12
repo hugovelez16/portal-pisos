@@ -21,3 +21,19 @@ export const SERVICE_TYPE_LABELS = {
   community: "Comunidad",
   other: "Otros",
 } as const;
+
+/** R-SRV-08 */
+export const HOLDER_LABELS = {
+  owner: "Propietario",
+  tenant: "Inquilino",
+  other: "Otra persona",
+} as const;
+
+/** R-SRV-12 */
+export const PERIODICITY_LABELS = {
+  monthly: "Mensual",
+  bimonthly: "Bimestral",
+  quarterly: "Trimestral",
+  semiannual: "Semestral",
+  annual: "Anual",
+} as const;

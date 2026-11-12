@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { PropertyAssociations } from "@/domain/property";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
+import { countPropertyServiceContracts } from "@/features/service-contracts/queries";
 import { countPropertyLeases } from "@/features/leases/queries";
 import { property, transaction } from "@/server/db/schema";
 
@@ -55,8 +56,7 @@ export async function getProperty(id: string): Promise<Property> {
 
 /**
  * Datos asociados que bloquean archivar (R-INM-24) o borrar (R-INM-14).
- * Los contratos de servicio aun no tienen tabla (issue posterior): hasta entonces no cuentan.
- * Los alquileres (R-INM-24) y los movimientos (R-INM-15) si.
+ * Cuentan los contratos de servicio (R-INM-14), los alquileres (R-INM-24) y los movimientos (R-INM-15).
  */
 export async function getPropertyAssociations(
   propertyId: string,
@@ -68,7 +68,7 @@ export async function getPropertyAssociations(
     .where(and(eq(transaction.propertyId, propertyId), eq(transaction.ownerId, actor.id)));
   const leases = await countPropertyLeases(propertyId);
   return {
-    serviceContracts: 0,
+    serviceContracts: await countPropertyServiceContracts(propertyId),
     leases: leases.total,
     transactions: row?.total ?? 0,
     hasCurrentOrFutureLease: leases.currentOrFuture > 0,
