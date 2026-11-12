@@ -8,13 +8,13 @@ import { LinkContactForm, UnlinkContactButton } from "@/features/contacts/compon
 import { listLinkableContacts, listPropertyContacts } from "@/features/contacts/queries";
 import { LeaseList } from "@/features/leases/components/lease-list";
 import { listLeases, todayIso } from "@/features/leases/queries";
+import { ServiceContractList } from "@/features/service-contracts/components/service-contract-list";
+import { listServiceContracts, todayIso as serviceToday } from "@/features/service-contracts/queries";
 import { TransactionList } from "@/features/transactions/components/transaction-list";
 import { listTransactions } from "@/features/transactions/queries";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
-
-const OTHER_TABS = ["Servicios"];
 
 function Item({ label, value, wide }: { label: string; value: string | null; wide?: boolean }) {
   return (
@@ -39,9 +39,11 @@ export default async function PropertyPage({
   const showTransactions = pestana === "movimientos";
   const showLeases = pestana === "alquiler";
   const showContacts = pestana === "contactos";
-  const showData = !showTransactions && !showLeases && !showContacts;
+  const showServices = pestana === "servicios";
+  const showData = !showTransactions && !showLeases && !showContacts && !showServices;
   const rows = showTransactions ? await listTransactions({ inmueble: p.id }) : [];
   const leases = showLeases ? await listLeases(p.id) : [];
+  const services = showServices ? await listServiceContracts(p.id) : [];
   const linkedContacts = showContacts ? await listPropertyContacts(p.id) : [];
   const linkable = showContacts && !archived ? await listLinkableContacts(p.id) : [];
 
@@ -83,11 +85,14 @@ export default async function PropertyPage({
         >
           Datos
         </Link>
-        {OTHER_TABS.map((tab) => (
-          <span key={tab} role="tab" aria-selected="false" aria-disabled="true" title="Próximamente" className="inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap opacity-60">
-            {tab}
-          </span>
-        ))}
+        <Link
+          role="tab"
+          href={`/inmuebles/${p.id}?pestana=servicios`}
+          aria-selected={showServices}
+          className={cn("inline-flex h-7 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", showServices && "bg-background text-foreground shadow-sm")}
+        >
+          Servicios
+        </Link>
         <Link
           role="tab"
           href={`/inmuebles/${p.id}?pestana=contactos`}
@@ -113,7 +118,23 @@ export default async function PropertyPage({
           Movimientos
         </Link>
       </div>
-      <p className="text-xs text-muted-foreground">Servicios: próximamente.</p>
+
+      {showServices ? (
+        <section className="grid gap-3">
+          {archived ? (
+            <p className="text-sm text-muted-foreground">El inmueble está archivado: sus contratos de servicio son de solo lectura.</p>
+          ) : (
+            <Button asChild size="sm" className="justify-self-start">
+              <Link href={`/inmuebles/${p.id}/servicios/nuevo`}>Añadir contrato de servicio</Link>
+            </Button>
+          )}
+          {services.length === 0 ? (
+            <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Este inmueble aún no tiene contratos de servicio.</p>
+          ) : (
+            <ServiceContractList rows={services} propertyId={p.id} today={serviceToday()} editable={!archived} />
+          )}
+        </section>
+      ) : null}
 
       {showTransactions ? (
         <section className="grid gap-3">
