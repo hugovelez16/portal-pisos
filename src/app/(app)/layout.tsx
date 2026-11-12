@@ -13,6 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       userName={current.name}
       roleLabel={ROLE_LABELS[current.role]}
       isAdmin={canAccessAdminPanel(current)}
+      version={process.env.APP_VERSION || "dev"}
       actions={
         <>
           <ThemeToggle />

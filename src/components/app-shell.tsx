@@ -58,12 +58,14 @@ export function AppShell({
   userName,
   roleLabel,
   isAdmin,
+  version,
   actions,
   children,
 }: {
   userName: string;
   roleLabel: string;
   isAdmin: boolean;
+  version: string;
   actions: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -79,6 +81,12 @@ export function AppShell({
     </div>
   );
 
+  const versionLink = (
+    <Link href="/novedades" className="text-xs text-muted-foreground hover:text-foreground hover:underline">
+      Versión {version}
+    </Link>
+  );
+
   return (
     <div className="min-h-dvh md:flex">
       <aside className="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 md:sticky md:top-0 md:flex md:h-dvh">
@@ -91,6 +99,7 @@ export function AppShell({
         <div className="flex flex-col gap-3 border-t border-border pt-4">
           {user}
           <div className="flex items-center gap-2">{actions}</div>
+          {versionLink}
         </div>
       </aside>
 
@@ -119,6 +128,7 @@ export function AppShell({
               {user}
               <div className="flex items-center gap-2">{actions}</div>
             </div>
+            {versionLink}
           </div>
         ) : null}
       </div>
