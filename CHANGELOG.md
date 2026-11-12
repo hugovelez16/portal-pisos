@@ -72,5 +72,6 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Corregido
 
+- El e2e de movimientos ya no falla de forma intermitente en móvil: tras el error de importe, el test espera a que la action termine y el formulario se reinicie antes de escribir el importe válido, y el reinicio de React ya no lo pisa (reproducido con 16 workers: 21 de 40 fallos antes, 0 de 80 después) (#123)
 - `guardas-git` usa el cwd de la sesión, cubre `bash -lc`, `timeout`, `sudo -u`, `eval` y `xargs`, e ignora el cuerpo de los heredocs; se documentan los límites de `bloquear-env` (#33)
 - La app arranca sin Google OAuth con `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` vacíos, como en `.env.example`: la cadena vacía cuenta como no definida y se mantiene "las dos o ninguna" (#79)
