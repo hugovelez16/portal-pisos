@@ -22,8 +22,8 @@ export function LeaseList({ rows, propertyId, today, editable }: { rows: LeaseRo
         <li key={row.id} className="rounded-xl border bg-card p-4 text-card-foreground">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-display text-lg font-semibold">{row.tenantName}</p>
-              <p className="text-sm text-muted-foreground">
+              <p data-sensitive className="font-display text-lg font-semibold">{row.tenantName}</p>
+              <p data-sensitive className="text-sm text-muted-foreground">
                 {formatDate(row.startDate)} - {formatDate(row.endDate)}
                 {row.terminationDate ? ` · rescindido el ${formatDate(row.terminationDate)}` : ""}
               </p>
@@ -35,11 +35,11 @@ export function LeaseList({ rows, propertyId, today, editable }: { rows: LeaseRo
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <div>
               <dt className="text-muted-foreground">Renta mensual</dt>
-              <dd className="font-medium">{formatCents(row.baseRentCents)}</dd>
+              <dd data-sensitive className="font-medium">{formatCents(row.baseRentCents)}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Fianza</dt>
-              <dd className="font-medium">{row.depositCents === null ? "-" : formatCents(row.depositCents)}</dd>
+              <dd data-sensitive className="font-medium">{row.depositCents === null ? "-" : formatCents(row.depositCents)}</dd>
             </div>
             <div className="col-span-2">
               <dt className="text-muted-foreground">Suministros repercutidos</dt>

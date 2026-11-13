@@ -27,10 +27,25 @@ export default function PrivacidadPage() {
       <Section title="3. Para qué y con qué base">
         <p>
           Para prestarte el servicio de gestión de tus inmuebles. La base es la ejecución del servicio que solicitas al crear la
-          cuenta. No usamos tus datos para publicidad, perfiles ni analítica, y no los cedemos a terceros salvo obligación legal.
+          cuenta. No usamos tus datos para publicidad ni para elaborar perfiles, y no los cedemos a terceros salvo obligación legal
+          y el encargado del apartado 4.
+        </p>
+        <p>
+          Además medimos el uso de la aplicación (páginas visitadas, acciones y grabaciones de sesión) para mejorarla. La base es
+          nuestro interés legítimo en saber qué funciones se usan y cuáles no (artículo 6.1.f del RGPD). Puedes oponerte escribiendo
+          a {LEGAL.email}.
         </p>
       </Section>
       <Section title="4. Quién accede a tus datos">
+        <p>
+          Encargado del tratamiento: PostHog (PostHog Inc., servidores en la Unión Europea), para la analítica y las grabaciones de
+          sesión. Recibe las páginas que visitas y las acciones que haces, tu identificador interno de usuario (nunca tu correo ni
+          tu nombre) y las grabaciones. Las grabaciones enmascaran los datos que registras (importes, direcciones y datos
+          registrales de los inmuebles, nombres, documentos de identidad, correos y teléfonos de inquilinos y contactos y notas)
+          y todo lo que escribes en los formularios; las etiquetas, botones y textos fijos de la pantalla sí se ven. No se graban
+          el panel de administración ni las pantallas de recuperación de contraseña y verificación del correo. PostHog no guarda
+          cookies ni datos en tu navegador.
+        </p>
         <p>
           Solo tú ves el contenido de tu cuenta. El administrador del servicio ve solo metadatos de la cuenta (correo, fecha de
           alta, si está verificada, último acceso y número de inmuebles y movimientos) y nunca el contenido: inmuebles,

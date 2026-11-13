@@ -29,9 +29,9 @@ export function NoticeList({ notices, days }: { notices: Notice[]; days: number 
               <li key={`${notice.kind}-${notice.id}`} className="flex items-start gap-3 px-4 py-3">
                 <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
-                  <Link href={tabHref(notice)} className="text-sm font-medium hover:underline">{notice.label}</Link>
+                  <Link data-sensitive href={tabHref(notice)} className="text-sm font-medium hover:underline">{notice.label}</Link>
                   <p className="text-sm text-muted-foreground">
-                    {notice.propertyAlias} · {notice.kind === "lease" ? "termina" : "vence"} el {formatDate(notice.date)}
+                    <span data-sensitive>{notice.propertyAlias}</span> · {notice.kind === "lease" ? "termina" : "vence"} el {formatDate(notice.date)}
                   </p>
                 </div>
                 <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs font-medium">
