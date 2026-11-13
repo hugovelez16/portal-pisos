@@ -101,6 +101,25 @@ function sample(): AccountExportData {
     rentCollectionLines: [
       { id: "r1", transactionId: "m1", lineType: "baseRent", amountCents: 80000, serviceType: null, sourceExpenseId: null, position: 0 },
     ],
+    recurringTemplates: [
+      {
+        id: "t1",
+        propertyId: "p1",
+        kind: "expense",
+        categoryId: "c1",
+        amountCents: 6050,
+        periodicity: "monthly",
+        dayOfMonth: 31,
+        startDate: "2028-01-31",
+        endDate: null,
+        serviceContractId: null,
+        leaseId: null,
+        notes: "=comunidad",
+        nextDate: "2028-02-29",
+        paused: false,
+        createdAt: created,
+      },
+    ],
     categories: [{ id: "c1", name: "Derramas", kind: "expense", archivedAt: null, createdAt: created }],
     contacts: [
       { id: "k1", name: "Fontanero", roleId: "cr1", roleName: "Fontanería", phone: "600", email: null, notes: null, createdAt: created },
@@ -117,6 +136,15 @@ function file(name: string, data = sample()): string {
 }
 
 describe("buildAccountExport", () => {
+  // R-REC-32: una fila por plantilla recurrente, importe con coma decimal y texto libre protegido.
+  it("incluye las plantillas recurrentes", () => {
+    const lines = file("plantillas-recurrentes.csv").split("\r\n");
+    expect(lines[0]).toContain("periodicidad;día del mes;primera fecha");
+    expect(lines[1]).toContain("t1;p1;expense;c1;60,50;monthly;31;2028-01-31");
+    expect(lines[1]).toContain("2028-02-29;no");
+    expect(lines[1]).not.toContain(";=comunidad");
+  });
+
   // R-USR-29, R-USR-45: un CSV por entidad, más la cuenta
   it("genera un CSV por entidad y otro con la cuenta", () => {
     expect(buildAccountExport(sample()).map((f) => f.name)).toEqual([
@@ -127,6 +155,7 @@ describe("buildAccountExport", () => {
       "contratos-alquiler.csv",
       "movimientos.csv",
       "lineas-cobro.csv",
+      "plantillas-recurrentes.csv",
       "categorias.csv",
       "contactos.csv",
       "roles-contacto.csv",

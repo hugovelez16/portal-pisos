@@ -31,6 +31,8 @@ type Props = {
   submitLabel: string;
   cancelHref: string;
   contractHref: string;
+  /** R-REC-22: campos ocultos de la ocurrencia que se confirma. */
+  hiddenFields?: Record<string, string>;
 };
 
 function Err({ id, message }: { id: string; message?: string }) {
@@ -62,7 +64,17 @@ function difference(line: CollectionLineValues, expenses: SourceExpenseOption[])
     : `Repercutes ${formatCents(cents)} de una factura de ${formatCents(expense.amountCents)}: cobras ${formatCents(-diff)} de más.`;
 }
 
-export function CollectionForm({ action, initial, serviceTypes, expenses, baseRentHint, submitLabel, cancelHref, contractHref }: Props) {
+export function CollectionForm({
+  action,
+  initial,
+  serviceTypes,
+  expenses,
+  baseRentHint,
+  submitLabel,
+  cancelHref,
+  contractHref,
+  hiddenFields = {},
+}: Props) {
   const [state, setState] = useState<CollectionFormState>(null);
   const [pending, startTransition] = useTransition();
   const [values, setValues] = useState<CollectionFormValues>(initial);
@@ -90,6 +102,9 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
 
   return (
     <form onSubmit={submit} className="grid max-w-3xl gap-6" noValidate>
+      {Object.entries(hiddenFields).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       {state?.message ? (
         <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
           {state.message}

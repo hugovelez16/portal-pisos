@@ -2,6 +2,8 @@ import Link from "next/link";
 import { DeletionCancelledBanner } from "@/features/account/components/deletion-cancelled-banner";
 import { monthName, summarize, summarizeByProperty } from "@/domain/summary";
 import { NoticeList } from "@/features/notices/components/notice-list";
+import { PendingList } from "@/features/recurring/components/pending-list";
+import { listPending } from "@/features/recurring/queries";
 import { listNotices } from "@/features/notices/queries";
 import { PropertyTable } from "@/features/summary/components/property-table";
 import { summaryHref } from "@/features/summary/components/period-nav";
@@ -17,7 +19,12 @@ export default async function PanelPage() {
   const today = todayInSpain();
   const year = Number(today.slice(0, 4));
   const month = Number(today.slice(5, 7));
-  const [transactions, properties, { notices, days }] = await Promise.all([listSummaryTransactions(year), listSummaryProperties(), listNotices()]);
+  const [transactions, properties, { notices, days }, pending] = await Promise.all([
+    listSummaryTransactions(year),
+    listSummaryProperties(),
+    listNotices(),
+    listPending(),
+  ]);
   const active = properties.filter((p) => p.archivedAt === null).length;
   const archived = properties.length - active;
 
@@ -49,6 +56,7 @@ export default async function PanelPage() {
         </p>
       </div>
 
+      <PendingList pending={pending} />
       <NoticeList notices={notices} days={days} />
 
       <section className="grid gap-3" aria-label={`${monthName(month)} ${year}`}>

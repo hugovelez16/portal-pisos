@@ -16,6 +16,9 @@ import { findProperty } from "@/features/properties/queries";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
 import { category, rentCollectionLine, transaction } from "@/server/db/schema";
+import { parseOccurrenceFields } from "@/features/recurring/schema";
+import { claimOccurrence } from "@/features/recurring/state";
+import { todayInSpain } from "@/features/transactions/options";
 import { findCollection } from "./queries";
 import { parseCollectionForm, type CollectionInput, type FieldErrors } from "./schema";
 
@@ -23,6 +26,8 @@ export type CollectionFormState = { fieldErrors?: FieldErrors; message?: string 
 
 const ARCHIVED_MESSAGE = "El inmueble está archivado: desarchívalo para cambiar sus movimientos";
 const NO_LEASE_MESSAGE = "El contrato no existe";
+
+class ClaimError extends Error {}
 
 type Prepared = { error: NonNullable<CollectionFormState> } | { categoryId: string; lines: CollectionLine[] };
 
@@ -103,23 +108,35 @@ export async function createCollectionAction(
   const prepared = await prepare(actor.id, propertyId, leaseId, parsed.data);
   if ("error" in prepared) return prepared.error;
 
-  await getDb().transaction(async (tx) => {
-    const [created] = await tx
-      .insert(transaction)
-      .values({
-        ownerId: actor.id,
-        propertyId,
-        kind: "income",
-        date: parsed.data.date,
-        amountCents: collectionTotal(prepared.lines),
-        categoryId: prepared.categoryId,
-        leaseId,
-        receiptUrl: parsed.data.receiptUrl,
-        notes: parsed.data.notes,
-      })
-      .returning({ id: transaction.id });
-    await tx.insert(rentCollectionLine).values(lineValues(created!.id, prepared.lines));
-  });
+  const occurrence = parseOccurrenceFields(formData);
+  try {
+    await getDb().transaction(async (tx) => {
+      // R-REC-22, R-REC-24: confirmar una plantilla de alquiler avanza su `nextDate` con el alta.
+      if (occurrence !== null) {
+        const claim = await claimOccurrence(tx, actor.id, occurrence, todayInSpain());
+        if (!claim.ok) throw new ClaimError(claim.message);
+        if (claim.template.leaseId !== leaseId) throw new ClaimError("La plantilla es de otro contrato");
+      }
+      const [created] = await tx
+        .insert(transaction)
+        .values({
+          ownerId: actor.id,
+          propertyId,
+          kind: "income",
+          date: parsed.data.date,
+          amountCents: collectionTotal(prepared.lines),
+          categoryId: prepared.categoryId,
+          leaseId,
+          receiptUrl: parsed.data.receiptUrl,
+          notes: parsed.data.notes,
+        })
+        .returning({ id: transaction.id });
+      await tx.insert(rentCollectionLine).values(lineValues(created!.id, prepared.lines));
+    });
+  } catch (error) {
+    if (error instanceof ClaimError) return { message: error.message };
+    throw error;
+  }
   redirect(`/inmuebles/${propertyId}?pestana=movimientos`);
 }
 

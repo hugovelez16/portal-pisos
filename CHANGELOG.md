@@ -5,6 +5,10 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+### Añadido
+
+- Apuntes recurrentes: plantillas por inmueble (`/movimientos/recurrentes`: lista, alta, edición, pausa y borrado) que proponen los movimientos periódicos en su fecha, con periodicidades mensual, bimestral, trimestral, semestral y anual, día del mes (último día si el mes es más corto), primera fecha y fin opcional; las pendientes salen en el panel y en `/movimientos`, una por periodo atrasado, y la más antigua se confirma con el formulario de alta prellenado y editable (crea el movimiento y avanza la serie en la misma transacción) u omite; nada se apunta solo; "Hacer recurrente" en los contratos de servicio con importe y periodicidad y en los contratos de alquiler vigentes, cuya plantilla confirma un cobro con una sola línea de renta base vigente; el ZIP de exportación incluye `plantillas-recurrentes.csv`, la cuenta, el inmueble o el contrato borrados se llevan sus plantillas y una categoría usada por una plantilla se archiva en vez de borrarse; reglas `R-REC-01` a `R-REC-32` en `docs/dominio/recurrente.md`, que sustituyen P3b (#21)
+
 ## [0.2.0] - 2026-11-13
 
 ### Añadido

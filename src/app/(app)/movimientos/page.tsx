@@ -1,4 +1,4 @@
-import { Download, Plus } from "lucide-react";
+import { Download, Plus, Repeat } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -7,6 +7,8 @@ import { TransactionList } from "@/features/transactions/components/transaction-
 import { createTransactionAction } from "@/features/transactions/actions";
 import { loadFormOptions, todayInSpain } from "@/features/transactions/options";
 import { listTransactions } from "@/features/transactions/queries";
+import { PendingList } from "@/features/recurring/components/pending-list";
+import { listPending } from "@/features/recurring/queries";
 import { parseFilters } from "@/features/transactions/schema";
 import { listCategories } from "@/features/categories/queries";
 import { listProperties } from "@/features/properties/queries";
@@ -22,11 +24,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const exportParams = new URLSearchParams(Object.entries(filters).filter(([, v]) => Boolean(v)) as [string, string][]);
   const exportQuery = exportParams.size > 0 ? `?${exportParams.toString()}` : "";
   const hasFilters = Object.values(filters).some(Boolean);
-  const [rows, options, allProperties, allCategories] = await Promise.all([
+  const [rows, options, allProperties, allCategories, pending] = await Promise.all([
     listTransactions(filters),
     loadFormOptions(),
     listProperties("active").then(async (active) => [...active, ...(await listProperties("archived"))]),
     listCategories({ includeArchived: true }),
+    listPending(),
   ]);
   const today = todayInSpain();
 
@@ -41,6 +44,11 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
               <Download /> Exportar CSV
             </a>
           </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/movimientos/recurrentes">
+              <Repeat /> Recurrentes
+            </Link>
+          </Button>
           <Button asChild size="sm">
             <Link href="/movimientos/nuevo">
               <Plus /> Añadir
@@ -48,6 +56,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           </Button>
         </div>
       </div>
+
+      <PendingList pending={pending} />
 
       {options.properties.length === 0 ? (
         <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">

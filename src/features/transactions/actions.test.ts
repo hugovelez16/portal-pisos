@@ -4,6 +4,7 @@ const writes = vi.fn();
 const selectResults: unknown[][] = [];
 const findOwnedProperty = vi.fn();
 const findTransaction = vi.fn();
+const claimOccurrence = vi.fn();
 
 function chain(result: () => unknown) {
   const node: Record<string, unknown> = {};
@@ -13,13 +14,14 @@ function chain(result: () => unknown) {
 }
 
 vi.mock("@/server/auth/authorization", () => ({ requireUser: async () => ({ id: "actor", role: "user" }) }));
-vi.mock("@/server/db/client", () => ({
-  getDb: () => ({
-    select: () => chain(() => selectResults.shift() ?? []),
-    insert: () => chain(() => writes("insert")),
-    update: () => chain(() => writes("update")),
-  }),
-}));
+const db = {
+  select: () => chain(() => selectResults.shift() ?? []),
+  insert: () => chain(() => writes("insert")),
+  update: () => chain(() => writes("update")),
+  transaction: (fn: (tx: unknown) => unknown) => fn(db),
+};
+vi.mock("@/server/db/client", () => ({ getDb: () => db }));
+vi.mock("@/features/recurring/state", () => ({ claimOccurrence: (...args: unknown[]) => claimOccurrence(...args) }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`REDIRECT ${url}`);
@@ -78,5 +80,42 @@ describe("enlace de un movimiento con un contrato de servicio", () => {
     selectResults.push([category], [{ propertyId: PROPERTY }]);
     await expect(createTransactionAction(null, form())).rejects.toThrow("REDIRECT /movimientos");
     expect(writes).toHaveBeenCalledWith("insert");
+  });
+});
+
+describe("confirmar una plantilla recurrente", () => {
+  const TEMPLATE = "77777777-7777-4777-8777-777777777777";
+  function confirmForm(): FormData {
+    const data = new FormData();
+    const values = { propertyId: PROPERTY, kind: "expense", date: "2026-11-01", amount: "61", categoryId: CATEGORY };
+    for (const [key, value] of Object.entries(values)) data.set(key, value);
+    data.set("recurringTemplateId", TEMPLATE);
+    data.set("recurringDate", "2026-11-01");
+    return data;
+  }
+
+  // R-REC-21, R-REC-22: el alta y el avance de nextDate van juntos.
+  it("crea el movimiento con lo editado y reclama la ocurrencia", async () => {
+    selectResults.push([category]);
+    claimOccurrence.mockResolvedValue({ ok: true, template: { id: TEMPLATE, leaseId: null } });
+    await expect(createTransactionAction(null, confirmForm())).rejects.toThrow("REDIRECT /movimientos");
+    expect(claimOccurrence).toHaveBeenCalledWith(db, "actor", { templateId: TEMPLATE, date: "2026-11-01" }, expect.any(String));
+    expect(writes).toHaveBeenCalledWith("insert");
+  });
+  // R-REC-22: confirmada en otra pestaña, no se crea nada.
+  it("no crea nada si la ocurrencia ya no esta pendiente", async () => {
+    selectResults.push([category]);
+    claimOccurrence.mockResolvedValue({ ok: false, message: "Esa ocurrencia ya no está pendiente" });
+    const result = await createTransactionAction(null, confirmForm());
+    expect(result?.message).toBe("Esa ocurrencia ya no está pendiente");
+    expect(writes).not.toHaveBeenCalled();
+  });
+  // R-REC-24: la plantilla de alquiler se confirma como cobro.
+  it("rechaza confirmar como movimiento suelto una plantilla de alquiler", async () => {
+    selectResults.push([category]);
+    claimOccurrence.mockResolvedValue({ ok: true, template: { id: TEMPLATE, leaseId: "x" } });
+    const result = await createTransactionAction(null, confirmForm());
+    expect(result?.message).toBe("Esta plantilla se confirma como cobro de alquiler");
+    expect(writes).not.toHaveBeenCalledWith("insert");
   });
 });

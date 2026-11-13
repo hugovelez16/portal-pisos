@@ -71,6 +71,13 @@
       "when": 1794512550657,
       "tag": "0009_small_stingray",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794573508806,
+      "tag": "0010_broken_maverick",
+      "breakpoints": true
     }
   ]
 }
