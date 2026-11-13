@@ -20,6 +20,10 @@ Tailwind 4 por CDN con versión fijada.
   B. Llave y C. Plano). Solo A se aplica; B y C quedan como referencia.
 - `propuestas/logo.html`: los tres símbolos del logo de la #167 (A. Puerta,
   B. Llave y C. Cuaderno), sin texto, en tamaños, temas y monocromo.
+- `propuestas/landing.html`: las tres propuestas de landing de la #180
+  (A. Editorial, B. Producto y C. Ilustrada) a 1280 y 375 px, con las
+  capturas de `public/landing/`. `landing.html?ver=a` abre una a tamaño real.
+  Se eligió A (2026-11-13) y es la que se aplica; B y C quedan como referencia.
 - Cada pantalla nueva es un `.html` que copia la cabecera de `login.html`
   (fuentes, `base.css`, `tema.js`, Tailwind, el bloque `@theme` y Lucide), usa solo tokens (`bg-primary`, `text-muted-foreground`...) y se
   añade como una línea en `index.html` y en "Pantallas previstas".

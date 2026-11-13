@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Landing - portal-pisos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="../base.css" />
+    <script src="../tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+      --font-display: var(--font-heading);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
+      --color-card: var(--card);
+      --color-card-foreground: var(--card-foreground);
+      --color-primary: var(--primary);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-border: var(--border);
+      --color-input: var(--input);
+      }
+    </style>
+    <style>
+      /* Cada vista es un iframe a su ancho real, escalado para caber. */
+      .vista {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--background);
+      }
+      .vista iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        border: 0;
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Propuestas de la #180 (fase 1). Las tres comparten la estructura
+      decidida en la issue: cabecera fija, hero, cómo funciona en 3 pasos,
+      funciones en filas alternas, privacidad, preguntas frecuentes y banda
+      final con el pie. Solo cambia el tratamiento visual.
+
+      Cada propuesta se pinta en dos iframes (1280 y 375 px de ancho real)
+      con el mismo documento, que sigue al tema de esta página. Con
+      ?ver=a (o b, c) la propuesta se abre sola, a tamaño real.
+
+      Capturas: las reales de public/landing (1280 x 800, tema claro, cuenta
+      de demo con datos ficticios, #120). Los recortes son la misma imagen
+      desplazada dentro de una caja con overflow oculto; en la fase 2 se
+      hacen igual con next/image y object-position. No hay captura de los
+      apuntes recurrentes (#21): su hueco queda marcado como pendiente.
+    -->
+    <div class="mx-auto max-w-7xl px-4 py-6 md:py-10">
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a href="index.html" class="text-sm text-muted-foreground hover:text-foreground">Propuestas</a>
+          <h1 class="mt-1 font-display text-3xl font-semibold">Landing (#180)</h1>
+          <p class="mt-1 max-w-3xl text-sm text-muted-foreground">
+            Tres tratamientos visuales para la misma estructura, dentro de la
+            dirección Cuaderno. Cada uno a 1280 y a 375 px; se puede hacer
+            scroll dentro de cada vista y abrirlo a tamaño real. El tema de la
+            página se aplica también a las vistas.
+          </p>
+        </div>
+        <button id="tema-toggle" type="button" aria-pressed="false"
+          class="inline-flex h-9 shrink-0 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+          Tema oscuro
+        </button>
+      </header>
+
+      <nav aria-label="Propuestas" id="indice" class="mt-6 flex flex-wrap gap-2"></nav>
+      <div id="propuestas" class="mt-6 space-y-12"></div>
+    </div>
+
+    <script>
+      var IMG = "../../../../public/landing/";
+
+      /* ---------- Textos comunes (iguales en las tres propuestas) ---------- */
+
+      var T = {
+        marca: "Portal Pisos",
+        cta: "Crear cuenta gratis",
+        entrar: "Entrar",
+        yaTengo: "Ya tengo cuenta",
+        titular: "Tus pisos, sus contratos y sus cuentas, en un solo sitio",
+        sub: "Deja el cuaderno: apunta lo que cuesta y lo que ingresa cada piso y mira cuánto te deja.",
+        confianza: "Gratis. Tus datos solo los ves tú.",
+        pasosTitulo: "Cómo funciona",
+        pasos: [
+          { t: "Registra el piso", d: "Dirección, referencia catastral y los contratos de luz, agua, seguro o comunidad.", i: "house" },
+          { t: "Apunta gastos y cobros", d: "Cada factura y cada cobro del alquiler, con los suministros que repercutes.", i: "receipt" },
+          { t: "Mira cuánto te deja", d: "Ingresos, gastos y neto de cada piso, por mes o por año, y la comparativa entre todos.", i: "chart" },
+        ],
+        funcionesTitulo: "Todo lo de cada piso, sin hojas de cálculo",
+        funciones: [
+          {
+            i: "repeat",
+            t: "Apuntes recurrentes",
+            d: "La comunidad, el seguro o la renta se repiten. Te proponemos el apunte cuando toca y tú lo confirmas.",
+            pendiente: "Captura pendiente: propuesta de apuntes recurrentes del mes. Se genera en la fase 2 con npm run capturas.",
+          },
+          {
+            i: "bell",
+            t: "Avisos de vencimiento",
+            d: "El seguro que renueva o el contrato que termina: te avisamos con antelación, dentro de la app.",
+            img: "panel.webp",
+            recorte: [304, 112, 896, 230],
+            alt: "Avisos del panel: dos pólizas de Seguros Hogar Plus que vencen en 33 y 50 días",
+          },
+          {
+            i: "receipt",
+            t: "Cobro del alquiler con suministros",
+            d: "La renta base y una línea por cada suministro que repercutes, con la factura de origen al lado.",
+            img: "cobro.webp",
+            recorte: [304, 256, 768, 356],
+            alt: "Cobro del alquiler con la renta base de 980 euros, la luz repercutida de 70 euros y el total de 1.050 euros",
+          },
+          {
+            i: "chart",
+            t: "Resumen y comparativa",
+            d: "Qué cuesta y qué ingresa cada piso, mes a mes, y cuál te deja más.",
+            img: "resumen.webp",
+            recorte: [304, 216, 896, 370],
+            alt: "Resumen del año con ingresos, gastos y neto, y la comparativa entre cuatro inmuebles",
+          },
+        ],
+        privacidadTitulo: "Tus datos son tuyos",
+        privacidad: [
+          { i: "shield", t: "Solo los ves tú", d: "Nadie más ve tus pisos ni tus movimientos. El administrador solo ve datos de las cuentas." },
+          { i: "download", t: "Exporta todo en un ZIP", d: "Descarga todos tus datos desde Ajustes cuando quieras." },
+          { i: "trash", t: "Borra la cuenta cuando quieras", d: "Desde Ajustes, con 30 días para arrepentirte." },
+        ],
+        faqTitulo: "Preguntas frecuentes",
+        faq: [
+          { q: "¿Es gratis?", a: "Sí. Creas la cuenta y empiezas a usarla gratis." },
+          { q: "¿Quién ve mis datos?", a: "Solo tú. El administrador de la plataforma solo ve datos de las cuentas, como el email y la fecha de alta, nunca tus pisos ni tus movimientos." },
+          { q: "¿Puedo exportar mis datos?", a: "Sí. Los movimientos, en CSV desde su lista, y todos tus datos, en un ZIP desde Ajustes." },
+          { q: "¿Tengo que instalar algo?", a: "No. Funciona en el navegador del ordenador y del móvil." },
+        ],
+        bandaTitulo: "Empieza a ordenar tus pisos",
+        bandaSub: "Crea tu cuenta y registra el primer piso en unos minutos.",
+      };
+
+      /* ---------- Piezas ---------- */
+
+      var ICONOS = {
+        house: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+        receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+        chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+        repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+        bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+        shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+        download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+        trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+        arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        chevron: '<path d="m6 9 6 6 6-6"/>',
+        moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      };
+
+      function icono(nombre, clases) {
+        return (
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
+          'stroke-linejoin="round" aria-hidden="true" class="' + (clases || "size-5") + '">' + ICONOS[nombre] + "</svg>"
+        );
+      }
+
+      // Símbolo de la #167 (opción B, llave), igual que src/components/logo.tsx.
+      function logo(clases) {
+        return (
+          '<svg viewBox="0 0 32 32" aria-hidden="true" class="' + clases + '"><g fill="none" stroke="currentColor" ' +
+          'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.75 11 8.75l7 7v7.5H4z"/>' +
+          '<path d="M18 19.25h10M24.5 19.25v3.5M28 19.25v2.5"/></g><circle cx="11" cy="17.75" r="1.75" fill="currentColor"/></svg>'
+        );
+      }
+
+      // Solo la imagen principal del hero se carga con prioridad.
+      function img(fichero, alt, prioridad) {
+        return (
+          '<img src="' + IMG + fichero + '" alt="' + alt + '" width="1280" height="800" class="block h-auto w-full" ' +
+          (prioridad ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"') + " />"
+        );
+      }
+
+      // Recorte [x, y, ancho, alto] en píxeles de la captura de 1280 x 800.
+      function recorte(fichero, r, alt, prioridad) {
+        var x = r[0], y = r[1], w = r[2], h = r[3];
+        return (
+          '<div class="relative w-full overflow-hidden" style="aspect-ratio:' + w + "/" + h + '">' +
+          '<img src="' + IMG + fichero + '" alt="' + alt + '" ' +
+          (prioridad ? 'loading="eager" fetchpriority="high" ' : 'loading="lazy" decoding="async" ') +
+          'style="position:absolute;max-width:none;width:' + (1280 / w) * 100 + "%;left:" + (-x / w) * 100 + "%;top:" + (-y / h) * 100 + '%" />' +
+          "</div>"
+        );
+      }
+
+      function pendiente(texto, clases) {
+        return (
+          '<div class="flex aspect-[16/9] w-full items-center justify-center rounded-xl border-2 border-dashed border-input bg-muted p-6 text-center ' +
+          (clases || "") + '"><p class="max-w-xs text-sm text-muted-foreground">' + texto + "</p></div>"
+        );
+      }
+
+      // Marco de navegador hecho con CSS.
+      function navegador(contenido, ruta, clases) {
+        return (
+          '<div class="overflow-hidden rounded-xl border border-border bg-card shadow-xl shadow-foreground/10 ' + (clases || "") + '">' +
+          '<div class="flex items-center gap-2 border-b border-border bg-secondary px-3 py-2">' +
+          '<span class="size-2.5 rounded-full bg-input"></span><span class="size-2.5 rounded-full bg-input"></span>' +
+          '<span class="size-2.5 rounded-full bg-input"></span>' +
+          '<span class="ml-2 hidden min-w-0 flex-1 truncate rounded-md bg-card px-3 py-0.5 text-xs text-muted-foreground sm:block">portal-pisos.es' +
+          ruta + "</span></div>" + contenido + "</div>"
+        );
+      }
+
+      function captura(f) {
+        return f.img ? recorte(f.img, f.recorte, f.alt) : pendiente(f.pendiente, "rounded-none border-0");
+      }
+
+      var BTN = "inline-flex items-center justify-center gap-2 rounded-lg bg-primary font-medium text-primary-foreground shadow-sm hover:opacity-90";
+      var BTN_LG = BTN + " h-12 px-6 text-base";
+      var ENLACE = "font-medium underline decoration-input underline-offset-4 hover:decoration-current";
+
+      function cabecera(extra) {
+        return (
+          '<header class="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur ' + (extra || "") + '">' +
+          '<div class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">' +
+          '<a href="#" class="flex items-center gap-2" aria-label="' + T.marca + ', inicio">' + logo("size-7 shrink-0 text-primary") +
+          '<span class="hidden font-display text-xl font-semibold sm:inline">' + T.marca + "</span></a>" +
+          '<nav aria-label="Acceso" class="flex items-center gap-3">' +
+          '<a href="/login" class="px-1 text-sm font-medium text-muted-foreground hover:text-foreground">' + T.entrar + "</a>" +
+          '<a href="/registro" class="' + BTN + ' h-9 px-3 text-sm sm:px-4">' + T.cta + "</a></nav></div></header>"
+        );
+      }
+
+      function ctas(claseLink) {
+        return (
+          '<div class="flex flex-wrap items-center gap-x-5 gap-y-3">' +
+          '<a href="/registro" class="' + BTN_LG + '">' + T.cta + icono("arrow", "size-4") + "</a>" +
+          '<a href="/login" class="text-sm ' + ENLACE + " " + (claseLink || "") + '">' + T.yaTengo + "</a></div>"
+        );
+      }
+
+      function faqItem(p, clases) {
+        return (
+          '<details class="group ' + clases + '"><summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">' +
+          p.q + icono("chevron", "size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180") + "</summary>" +
+          '<p class="pb-4 text-muted-foreground">' + p.a + "</p></details>"
+        );
+      }
+
+      function pie() {
+        return (
+          '<footer class="mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between">' +
+          '<span class="flex items-center gap-2">' + logo("size-5 text-primary") + T.marca + "</span>" +
+          '<nav aria-label="Legal" class="flex flex-wrap justify-center gap-x-4 gap-y-1">' +
+          '<a href="/aviso-legal" class="hover:text-foreground">Aviso legal</a><a href="/privacidad" class="hover:text-foreground">Privacidad</a>' +
+          '<a href="/cookies" class="hover:text-foreground">Cookies</a></nav>' +
+          '<button type="button" class="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent" aria-label="Cambiar tema">' +
+          icono("moon", "size-4") + "</button></footer>"
+        );
+      }
+
+      /* ---------- A. Editorial ---------- */
+
+      function propuestaA() {
+        var hero =
+          '<section class="relative overflow-hidden">' +
+          '<div class="pautado pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]"></div>' +
+          '<div class="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-12 pb-16 lg:grid-cols-[1fr_1.1fr] lg:pt-20 lg:pb-24">' +
+          '<div class="flex flex-col gap-6">' +
+          '<p class="font-display text-lg text-primary italic">El cuaderno de tus pisos</p>' +
+          '<h1 class="font-display text-4xl leading-[1.08] font-semibold text-balance sm:text-6xl">' + T.titular + "</h1>" +
+          '<p class="max-w-lg text-lg text-muted-foreground">' + T.sub + "</p>" + ctas() +
+          '<p class="text-sm text-muted-foreground">' + T.confianza + "</p></div>" +
+          '<div class="relative pb-16 sm:pb-20">' +
+          navegador(img("panel.webp", "Panel con los avisos de vencimiento, los totales del mes y del año de la cuenta de demo", true), "/panel", "-rotate-1") +
+          '<figure class="absolute right-0 bottom-0 w-[64%] rotate-2 rounded-lg border border-border bg-card p-1.5 shadow-2xl shadow-foreground/20 sm:w-[56%]">' +
+          recorte("cobro.webp", [304, 484, 768, 128], "Total del cobro de noviembre: 1.050 euros con la luz repercutida") +
+          '<figcaption class="px-2 pt-1.5 pb-1 font-display text-sm text-primary italic">El cobro de noviembre, con la luz repercutida</figcaption></figure>' +
+          "</div></div></section>";
+
+        var pasos =
+          '<section aria-labelledby="a-pasos" class="border-y border-border bg-card">' +
+          '<div class="mx-auto w-full max-w-6xl px-4 py-16">' +
+          '<h2 id="a-pasos" class="font-display text-3xl font-semibold sm:text-4xl">' + T.pasosTitulo + "</h2>" +
+          '<ol class="mt-10 grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">' +
+          T.pasos.map(function (p, i) {
+            return (
+              '<li class="flex gap-4 md:flex-col md:px-8 md:first:pl-0 md:last:pr-0">' +
+              '<span class="font-display text-5xl leading-none font-semibold text-primary">' + (i + 1) + "</span>" +
+              '<div><h3 class="text-lg font-semibold">' + p.t + '</h3><p class="mt-1 text-muted-foreground">' + p.d + "</p></div></li>"
+            );
+          }).join("") + "</ol></div></section>";
+
+        var funciones =
+          '<section aria-labelledby="a-funciones" class="mx-auto w-full max-w-6xl px-4 py-20">' +
+          '<h2 id="a-funciones" class="max-w-2xl font-display text-3xl font-semibold sm:text-4xl">' + T.funcionesTitulo + "</h2>" +
+          '<div class="mt-14 flex flex-col gap-20">' +
+          T.funciones.map(function (f, i) {
+            return (
+              '<article class="grid items-center gap-8 md:grid-cols-2 md:gap-14">' +
+              '<div class="' + (i % 2 ? "md:order-last" : "") + '">' +
+              '<p class="font-display text-sm text-primary italic">Nº ' + (i + 1) + "</p>" +
+              '<h3 class="mt-1 font-display text-2xl font-semibold sm:text-3xl">' + f.t + "</h3>" +
+              '<p class="mt-3 max-w-md text-lg text-muted-foreground">' + f.d + "</p></div>" +
+              '<div class="rounded-lg border border-border bg-card p-2 shadow-lg shadow-foreground/5">' + captura(f) + "</div></article>"
+            );
+          }).join("") + "</div></section>";
+
+        var privacidad =
+          '<section aria-labelledby="a-privacidad" class="mx-auto w-full max-w-6xl px-4 pb-20">' +
+          '<div class="pautado rounded-2xl border border-border bg-card p-6 sm:p-10">' +
+          '<h2 id="a-privacidad" class="font-display text-3xl font-semibold sm:text-4xl">' + T.privacidadTitulo + "</h2>" +
+          '<ul class="mt-8 grid gap-8 md:grid-cols-3">' +
+          T.privacidad.map(function (p) {
+            return (
+              '<li class="flex gap-3">' + icono(p.i, "mt-0.5 size-6 shrink-0 text-primary") +
+              '<div><h3 class="font-semibold">' + p.t + '</h3><p class="mt-1 text-muted-foreground">' + p.d + "</p></div></li>"
+            );
+          }).join("") + "</ul></div></section>";
+
+        var faq =
+          '<section aria-labelledby="a-faq" class="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-20 md:grid-cols-[1fr_2fr]">' +
+          '<h2 id="a-faq" class="font-display text-3xl font-semibold sm:text-4xl">' + T.faqTitulo + "</h2>" +
+          '<div class="border-t border-border">' + T.faq.map(function (p) { return faqItem(p, "border-b border-border"); }).join("") + "</div></section>";
+
+        var banda =
+          '<section aria-labelledby="a-banda" class="pautado border-y border-border bg-accent">' +
+          '<div class="mx-auto flex w-full max-w-6xl flex-col items-start gap-5 px-4 py-16 md:flex-row md:items-center md:justify-between">' +
+          '<div><h2 id="a-banda" class="font-display text-3xl font-semibold text-accent-foreground sm:text-4xl">' + T.bandaTitulo + "</h2>" +
+          '<p class="mt-2 text-accent-foreground">' + T.bandaSub + "</p></div>" + ctas("text-accent-foreground") + "</div></section>";
+
+        return cabecera() + "<main>" + hero + pasos + funciones + privacidad + faq + banda + "</main>" + pie();
+      }
+
+      /* ---------- B. Producto ---------- */
+
+      function propuestaB() {
+        var hero =
+          '<section class="relative overflow-hidden">' +
+          '<div class="pointer-events-none absolute inset-x-0 top-0 h-[38rem] bg-[radial-gradient(ellipse_at_top,var(--accent),transparent_70%)]"></div>' +
+          '<div class="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-12 text-center lg:pt-20">' +
+          '<p class="rounded-full border border-border bg-card px-3 py-1 text-sm text-muted-foreground">' + T.confianza + "</p>" +
+          '<h1 class="mt-6 max-w-4xl font-display text-4xl leading-[1.08] font-semibold text-balance sm:text-6xl">' + T.titular + "</h1>" +
+          '<p class="mt-5 max-w-2xl text-lg text-muted-foreground">' + T.sub + "</p>" +
+          '<div class="mt-8 flex justify-center">' + ctas() + "</div></div>" +
+          '<div class="relative mx-auto mt-12 w-full max-w-5xl px-4 pb-16 lg:mt-16">' +
+          navegador(img("panel.webp", "Panel con los avisos de vencimiento, los totales del mes y del año de la cuenta de demo", true), "/panel") +
+          '<div class="absolute -bottom-2 right-0 w-[70%] rounded-xl border border-border bg-card p-2 shadow-2xl shadow-foreground/20 sm:right-[-1rem] sm:w-[48%] lg:right-[-3rem]">' +
+          recorte("cobro.webp", [304, 256, 768, 356], "Cobro del alquiler con la renta base, la luz repercutida y el total de 1.050 euros") + "</div>" +
+          '<div class="absolute top-[18%] left-0 hidden w-[38%] rounded-xl border border-border bg-card p-2 shadow-2xl shadow-foreground/20 md:block lg:left-[-3rem]">' +
+          recorte("panel.webp", [304, 160, 896, 140], "Aviso: Seguros Hogar Plus vence en 33 días") + "</div>" +
+          "</div></section>";
+
+        var pasos =
+          '<section aria-labelledby="b-pasos" class="mx-auto w-full max-w-6xl px-4 py-20">' +
+          '<h2 id="b-pasos" class="text-center font-display text-3xl font-semibold sm:text-4xl">' + T.pasosTitulo + "</h2>" +
+          '<ol class="relative mt-12 grid gap-6 md:grid-cols-3">' +
+          '<div aria-hidden="true" class="absolute top-7 right-[16%] left-[16%] hidden border-t-2 border-dashed border-input md:block"></div>' +
+          T.pasos.map(function (p, i) {
+            return (
+              '<li class="relative flex flex-col items-center rounded-xl border border-border bg-card p-6 text-center">' +
+              '<span class="-mt-12 flex size-14 items-center justify-center rounded-full border-4 border-background bg-primary text-primary-foreground">' +
+              icono(p.i, "size-6") + "</span>" +
+              '<p class="mt-4 text-xs font-medium tracking-wide text-muted-foreground uppercase">Paso ' + (i + 1) + "</p>" +
+              '<h3 class="mt-1 text-lg font-semibold">' + p.t + '</h3><p class="mt-2 text-muted-foreground">' + p.d + "</p></li>"
+            );
+          }).join("") + "</ol></section>";
+
+        var funciones =
+          '<section aria-labelledby="b-funciones" class="border-y border-border bg-card">' +
+          '<div class="mx-auto w-full max-w-6xl px-4 py-20">' +
+          '<h2 id="b-funciones" class="text-center font-display text-3xl font-semibold sm:text-4xl">' + T.funcionesTitulo + "</h2>" +
+          '<div class="mt-16 flex flex-col gap-20">' +
+          T.funciones.map(function (f, i) {
+            return (
+              '<article class="grid items-center gap-8 lg:grid-cols-[2fr_3fr] lg:gap-14">' +
+              '<div class="' + (i % 2 ? "lg:order-last" : "") + '">' +
+              '<span class="inline-flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">' + icono(f.i) + "</span>" +
+              '<h3 class="mt-4 font-display text-2xl font-semibold sm:text-3xl">' + f.t + "</h3>" +
+              '<p class="mt-3 text-lg text-muted-foreground">' + f.d + "</p></div>" +
+              '<div class="rounded-2xl bg-accent p-3 sm:p-6">' + navegador(captura(f), "") + "</div></article>"
+            );
+          }).join("") + "</div></div></section>";
+
+        var privacidad =
+          '<section aria-labelledby="b-privacidad" class="mx-auto w-full max-w-6xl px-4 py-20">' +
+          '<div class="rounded-2xl bg-foreground p-6 text-background sm:p-12">' +
+          '<div class="flex items-center gap-3">' + icono("shield", "size-8") +
+          '<h2 id="b-privacidad" class="font-display text-3xl font-semibold sm:text-4xl">' + T.privacidadTitulo + "</h2></div>" +
+          '<ul class="mt-10 grid gap-8 md:grid-cols-3">' +
+          T.privacidad.map(function (p) {
+            return (
+              '<li class="border-t border-background/25 pt-5">' + icono(p.i, "size-6") +
+              '<h3 class="mt-3 text-lg font-semibold">' + p.t + '</h3><p class="mt-1 opacity-80">' + p.d + "</p></li>"
+            );
+          }).join("") + "</ul></div></section>";
+
+        var faq =
+          '<section aria-labelledby="b-faq" class="mx-auto w-full max-w-4xl px-4 pb-20">' +
+          '<h2 id="b-faq" class="text-center font-display text-3xl font-semibold sm:text-4xl">' + T.faqTitulo + "</h2>" +
+          '<div class="mt-10 grid gap-3 md:grid-cols-2">' +
+          T.faq.map(function (p) { return faqItem(p, "h-fit rounded-xl border border-border bg-card px-5"); }).join("") + "</div></section>";
+
+        var banda =
+          '<section aria-labelledby="b-banda" class="bg-primary text-primary-foreground">' +
+          '<div class="mx-auto flex w-full max-w-6xl flex-col items-center gap-5 px-4 py-16 text-center">' +
+          '<h2 id="b-banda" class="font-display text-3xl font-semibold sm:text-5xl">' + T.bandaTitulo + "</h2>" +
+          '<p class="text-lg opacity-90">' + T.bandaSub + "</p>" +
+          '<div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">' +
+          '<a href="/registro" class="inline-flex h-12 items-center gap-2 rounded-lg bg-primary-foreground px-6 font-medium text-primary shadow-sm hover:opacity-90">' +
+          T.cta + icono("arrow", "size-4") + "</a>" +
+          '<a href="/login" class="text-sm font-medium underline underline-offset-4">' + T.yaTengo + "</a></div></div></section>";
+
+        return cabecera() + "<main>" + hero + pasos + funciones + privacidad + faq + banda + "</main>" + pie();
+      }
+
+      /* ---------- C. Ilustrada ---------- */
+
+      // Ilustración de línea: fachada de un edificio con la llave del logo.
+      function fachada(clases) {
+        return (
+          '<svg viewBox="0 0 400 320" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="' + clases + '">' +
+          '<path d="M20 300h360"/>' +
+          '<path d="M60 300V90l90-50 90 50v210"/><path d="M60 90h180"/>' +
+          '<rect x="85" y="115" width="40" height="40" rx="4"/><rect x="175" y="115" width="40" height="40" rx="4"/>' +
+          '<rect x="85" y="180" width="40" height="40" rx="4"/><rect x="175" y="180" width="40" height="40" rx="4"/>' +
+          '<path d="M130 300v-50a20 20 0 0 1 40 0v50"/>' +
+          '<path d="M240 300V160h110v140"/><path d="M232 160h126"/>' +
+          '<rect x="262" y="185" width="28" height="34" rx="4"/><rect x="308" y="185" width="28" height="34" rx="4"/>' +
+          '<rect x="262" y="240" width="28" height="34" rx="4"/><rect x="308" y="240" width="28" height="34" rx="4"/>' +
+          '<path d="M320 40c10 0 18 8 18 18s-8 18-18 18-18-8-18-18 8-18 18-18z" stroke-dasharray="4 6"/>' +
+          "</svg>"
+        );
+      }
+
+      function propuestaC() {
+        var hero =
+          '<section class="relative overflow-hidden">' +
+          '<div class="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-12 pb-20 lg:grid-cols-2 lg:pt-20">' +
+          '<div class="flex flex-col gap-6">' +
+          '<h1 class="font-display text-4xl leading-[1.08] font-semibold text-balance sm:text-6xl">' + T.titular + "</h1>" +
+          '<p class="max-w-lg text-lg text-muted-foreground">' + T.sub + "</p>" + ctas() +
+          '<ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">' +
+          ["Gratis", "Solo lo ves tú", "En el móvil y el ordenador"].map(function (t) {
+            return '<li class="flex items-center gap-1.5">' + icono("check", "size-4 text-success") + t + "</li>";
+          }).join("") + "</ul></div>" +
+          '<div class="relative">' +
+          '<div aria-hidden="true" class="absolute inset-0 -z-0 rounded-[2.5rem] bg-accent"></div>' +
+          fachada("relative mx-auto w-full max-w-md p-6 text-primary/40") +
+          '<div class="absolute inset-x-4 top-[12%] rotate-[-2deg] overflow-hidden rounded-xl border border-border bg-card shadow-xl shadow-foreground/15 sm:inset-x-10">' +
+          recorte("panel.webp", [304, 112, 896, 230], "Avisos del panel: dos pólizas que vencen en 33 y 50 días", true) + "</div>" +
+          '<div class="absolute right-2 bottom-[8%] w-[62%] rotate-[3deg] overflow-hidden rounded-xl border border-border bg-card shadow-xl shadow-foreground/15 sm:right-6">' +
+          recorte("panel.webp", [304, 540, 896, 95], "Año 2026: ingresos de 35.631 euros, gastos de 13.646 y neto de 21.985") + "</div>" +
+          "</div></div></section>";
+
+        var pasos =
+          '<section aria-labelledby="c-pasos" class="mx-auto w-full max-w-6xl px-4 pb-20">' +
+          '<h2 id="c-pasos" class="font-display text-3xl font-semibold sm:text-4xl">' + T.pasosTitulo + "</h2>" +
+          '<ol class="mt-10 grid gap-8 md:grid-cols-3">' +
+          T.pasos.map(function (p, i) {
+            return (
+              '<li class="flex flex-col items-start gap-4">' +
+              '<span class="relative flex size-24 items-center justify-center rounded-[2rem] bg-accent text-accent-foreground">' +
+              icono(p.i, "size-11") +
+              '<span class="absolute -top-2 -right-2 flex size-8 items-center justify-center rounded-full bg-primary font-display text-sm font-semibold text-primary-foreground">' +
+              (i + 1) + "</span></span>" +
+              '<div><h3 class="text-lg font-semibold">' + p.t + '</h3><p class="mt-1 text-muted-foreground">' + p.d + "</p></div></li>"
+            );
+          }).join("") + "</ol></section>";
+
+        var funciones =
+          '<section aria-labelledby="c-funciones" class="mx-auto w-full max-w-6xl px-4 pb-20">' +
+          '<h2 id="c-funciones" class="font-display text-3xl font-semibold sm:text-4xl">' + T.funcionesTitulo + "</h2>" +
+          '<div class="mt-12 flex flex-col gap-16">' +
+          T.funciones.map(function (f, i) {
+            return (
+              '<article class="grid items-center gap-8 md:grid-cols-2 md:gap-14">' +
+              '<div class="' + (i % 2 ? "md:order-last" : "") + '">' +
+              '<span class="inline-flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">' + icono(f.i, "size-6") + "</span>" +
+              '<h3 class="mt-4 font-display text-2xl font-semibold sm:text-3xl">' + f.t + "</h3>" +
+              '<p class="mt-3 max-w-md text-lg text-muted-foreground">' + f.d + "</p></div>" +
+              '<div class="rounded-[2.5rem] bg-accent p-5 sm:p-10 ' + (i % 2 ? "rounded-tl-lg" : "rounded-tr-lg") + '">' +
+              '<div class="overflow-hidden rounded-xl border border-border bg-card shadow-lg shadow-foreground/10 ' +
+              (i % 2 ? "rotate-1" : "-rotate-1") + '">' + captura(f) + "</div></div></article>"
+            );
+          }).join("") + "</div></section>";
+
+        var privacidad =
+          '<section aria-labelledby="c-privacidad" class="border-y border-border bg-card">' +
+          '<div class="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-20 md:grid-cols-[auto_1fr]">' +
+          '<span class="flex size-32 items-center justify-center rounded-full bg-accent text-primary sm:size-40">' + icono("shield", "size-16 sm:size-20") + "</span>" +
+          '<div><h2 id="c-privacidad" class="font-display text-3xl font-semibold sm:text-4xl">' + T.privacidadTitulo + "</h2>" +
+          '<ul class="mt-6 grid gap-5 sm:grid-cols-3">' +
+          T.privacidad.map(function (p) {
+            return (
+              '<li><span class="flex items-center gap-2 font-semibold">' + icono(p.i, "size-5 text-primary") + p.t + "</span>" +
+              '<p class="mt-1 text-muted-foreground">' + p.d + "</p></li>"
+            );
+          }).join("") + "</ul></div></div></section>";
+
+        var faq =
+          '<section aria-labelledby="c-faq" class="mx-auto w-full max-w-3xl px-4 py-20">' +
+          '<h2 id="c-faq" class="font-display text-3xl font-semibold sm:text-4xl">' + T.faqTitulo + "</h2>" +
+          '<div class="mt-8 flex flex-col gap-3">' +
+          T.faq.map(function (p) { return faqItem(p, "rounded-2xl bg-accent/60 px-5"); }).join("") + "</div></section>";
+
+        var banda =
+          '<section aria-labelledby="c-banda" class="px-4 pb-16">' +
+          '<div class="relative mx-auto flex w-full max-w-6xl flex-col items-start gap-5 overflow-hidden rounded-[2.5rem] bg-accent px-6 py-14 sm:px-12">' +
+          fachada("pointer-events-none absolute -right-10 -bottom-6 hidden w-80 text-primary/30 md:block") +
+          '<h2 id="c-banda" class="relative font-display text-3xl font-semibold text-accent-foreground sm:text-4xl">' + T.bandaTitulo + "</h2>" +
+          '<p class="relative text-accent-foreground">' + T.bandaSub + "</p>" +
+          '<div class="relative">' + ctas("text-accent-foreground") + "</div></div></section>";
+
+        return cabecera() + "<main>" + hero + pasos + funciones + privacidad + faq + banda + "</main>" + pie();
+      }
+
+      /* ---------- Documento de cada vista ---------- */
+
+      var PROPUESTAS = [
+        {
+          id: "a",
+          nombre: "A. Editorial",
+          linea: "El cuaderno llevado a revista: titulares grandes en Fraunces, papel pautado, notas al margen en cursiva y capturas como hojas sueltas, algo giradas.",
+          pinta: propuestaA,
+        },
+        {
+          id: "b",
+          nombre: "B. Producto",
+          linea: "Las capturas mandan: hero centrado con el panel a lo ancho y el cobro y un aviso flotando encima, pasos en tarjetas y un bloque de privacidad en contraste.",
+          pinta: propuestaB,
+        },
+        {
+          id: "c",
+          nombre: "C. Ilustrada",
+          linea: "Más cálida: dibujo de línea de una fachada, iconos grandes en manchas teja y recortes de las capturas sobre fondos redondeados.",
+          pinta: propuestaC,
+        },
+      ];
+
+      var CABEZA =
+        '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap">' +
+        '<link rel="stylesheet" href="../base.css">' +
+        '<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"><\/script>' +
+        '<style type="text/tailwindcss">@theme inline {' +
+        "--font-display: var(--font-heading);" +
+        ["background", "foreground", "card", "card-foreground", "primary", "primary-foreground", "secondary",
+          "secondary-foreground", "muted", "muted-foreground", "accent", "accent-foreground", "success", "warning",
+          "border", "input", "ring"].map(function (c) { return "--color-" + c + ": var(--" + c + ");"; }).join("") +
+        "--radius-lg: 8px; --radius-xl: 12px;}</style>" +
+        "<style>html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased}</style>";
+
+      function documento(p, oscuro) {
+        return (
+          '<!doctype html><html lang="es"' + (oscuro ? ' class="dark"' : "") + "><head>" + CABEZA +
+          "<title>Propuesta " + p.nombre + " - landing</title></head><body>" + p.pinta() + "</body></html>"
+        );
+      }
+
+      function oscuro() {
+        return document.documentElement.classList.contains("dark");
+      }
+
+      /* ---------- Vista a tamaño real: landing.html?ver=a ---------- */
+
+      var ver = new URLSearchParams(location.search).get("ver");
+      var sola = PROPUESTAS.filter(function (p) { return p.id === ver; })[0];
+
+      if (sola) {
+        document.addEventListener("DOMContentLoaded", function () {
+          var html = documento(sola, oscuro());
+          document.open();
+          document.write(html);
+          document.close();
+        });
+      } else {
+        var VISTAS = [
+          { ancho: 1280, alto: 800, etiqueta: "Escritorio, 1280 px" },
+          { ancho: 375, alto: 760, etiqueta: "Móvil, 375 px" },
+        ];
+
+        document.getElementById("indice").innerHTML = PROPUESTAS.map(function (p) {
+          return (
+            '<a href="#' + p.id + '" class="rounded-md border border-input bg-card px-3 py-1.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground">' +
+            p.nombre + "</a>"
+          );
+        }).join("");
+
+        document.getElementById("propuestas").innerHTML = PROPUESTAS.map(function (p) {
+          return (
+            '<section id="' + p.id + '" class="scroll-mt-6 rounded-xl border border-border bg-card p-4 text-card-foreground md:p-6">' +
+            '<div class="flex flex-wrap items-baseline justify-between gap-2">' +
+            '<h2 class="font-display text-2xl font-semibold">' + p.nombre + "</h2>" +
+            '<a href="landing.html?ver=' + p.id + '" class="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">Abrir a tamaño real</a></div>' +
+            '<p class="mt-1 max-w-3xl text-sm text-muted-foreground">' + p.linea + "</p>" +
+            '<div class="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_377px]">' +
+            VISTAS.map(function (v) {
+              return (
+                "<figure>" +
+                '<figcaption class="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">' + v.etiqueta + "</figcaption>" +
+                '<div class="vista" data-propuesta="' + p.id + '" data-ancho="' + v.ancho + '" data-alto="' + v.alto + '">' +
+                '<iframe title="Propuesta ' + p.nombre + ", " + v.etiqueta + '" width="' + v.ancho + '" height="' + v.alto + '"></iframe></div></figure>'
+              );
+            }).join("") + "</div></section>"
+          );
+        }).join("");
+
+        var vistas = Array.prototype.slice.call(document.querySelectorAll(".vista"));
+
+        function escalar() {
+          vistas.forEach(function (caja) {
+            var ancho = Number(caja.dataset.ancho);
+            var alto = Number(caja.dataset.alto);
+            var escala = Math.min(1, caja.clientWidth / ancho);
+            caja.style.height = alto * escala + "px";
+            caja.querySelector("iframe").style.transform = "scale(" + escala + ")";
+          });
+        }
+
+        function pintar() {
+          var tema = oscuro();
+          vistas.forEach(function (caja) {
+            var p = PROPUESTAS.filter(function (x) { return x.id === caja.dataset.propuesta; })[0];
+            caja.querySelector("iframe").srcdoc = documento(p, tema);
+          });
+        }
+
+        pintar();
+        escalar();
+        window.addEventListener("resize", escalar);
+        // tema.js cambia la clase de <html>; las vistas lo siguen.
+        new MutationObserver(pintar).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+      }
+    </script>
+  </body>
+</html>
