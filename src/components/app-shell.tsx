@@ -4,6 +4,7 @@ import { BookUser, ChartColumn, House, LayoutDashboard, Menu, MessageSquarePlus,
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +53,12 @@ function NavLinks({ pathname, isAdmin }: { pathname: string; isAdmin: boolean })
 }
 
 function Brand() {
-  return <span className="font-display text-xl text-primary italic">portal-pisos</span>;
+  return (
+    <span className="flex items-center gap-2 text-primary">
+      <Logo className="size-6 shrink-0" />
+      <span className="font-display text-xl italic">portal-pisos</span>
+    </span>
+  );
 }
 
 export function AppShell({

@@ -13,6 +13,10 @@ export const metadata: Metadata = {
   title: "Portal Pisos",
   description: "Gestión de inmuebles, contratos, inquilinos, gastos e ingresos",
   appleWebApp: { capable: true, title: "Portal Pisos" },
+  // Logo de la #167. La imagen Open Graph sale de src/app/(public)/opengraph-image.png y
+  // necesita la URL publica para ser absoluta.
+  metadataBase: process.env.BETTER_AUTH_URL ? new URL(process.env.BETTER_AUTH_URL) : undefined,
+  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
