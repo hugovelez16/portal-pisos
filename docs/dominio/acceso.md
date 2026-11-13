@@ -53,6 +53,45 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   (R-USR-52) no verifica la cuenta y muestra el motivo y el botón de reenviar
   (R-USR-49).
 
+### Recuperación de contraseña
+
+Desarrolla R-USR-07 y R-USR-38. Decisión del usuario (2026-11-12), versión
+0.1.1.
+
+- **R-USR-54.** El usuario pide la recuperación desde `/recuperar` con su
+  email. La respuesta es la misma exista o no la cuenta (R-USR-07) y solo se
+  envía el email si la cuenta existe.
+- **R-USR-55.** Las peticiones de recuperación tienen un límite de 1 por
+  minuto y 5 por hora para cada `email`, exista o no la cuenta. Superado el
+  límite, no se envía nada y se muestra un mensaje de límite superado.
+- **R-USR-56.** El enlace de recuperación caduca a 1 hora de enviarse y solo
+  sirve una vez.
+- **R-USR-57.** Un enlace caducado, ya usado o no válido no cambia la
+  contraseña y muestra el motivo y la opción de pedir otro enlace.
+- **R-USR-58.** Al guardar la contraseña nueva (mínimo de R-USR-38, repetida
+  igual) se cierran todas las sesiones de la cuenta y se vuelve al login con un
+  aviso.
+- **R-USR-59.** Una cuenta creada solo con Google puede fijar una contraseña
+  por este flujo: la recuperación crea la contraseña y desde entonces se puede
+  entrar de las dos formas (Google o email y contraseña).
+
+### Contraseña desde Ajustes
+
+Desarrolla R-USR-38 y R-USR-59. Decisión del usuario (2026-11-12): sección
+"Acceso" en `/ajustes`, solo para la cuenta de la sesión.
+
+- **R-USR-60.** `/ajustes` muestra las formas de entrada de la cuenta: "Email y
+  contraseña" si tiene contraseña y "Google" si tiene Google vinculado.
+- **R-USR-61.** Una cuenta con contraseña la cambia pidiendo la actual; la
+  contraseña nueva cumple R-USR-38 y se repite igual. Con la actual
+  equivocada no cambia nada.
+- **R-USR-62.** Al cambiar la contraseña se cierran las demás sesiones de la
+  cuenta; la sesión desde la que se cambia sigue abierta.
+- **R-USR-63.** Una cuenta sin contraseña (creada con Google) puede añadir una
+  sin pedir la actual; cumple R-USR-38 y se repite igual. Desde entonces entra
+  con Google o con email y contraseña (como R-USR-59).
+- **R-USR-64.** Desvincular Google no se ofrece en esta versión.
+
 ## Casos límite
 
 | Caso | Resultado | Regla |
@@ -72,6 +111,18 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Pedir reenvío con un email sin cuenta | Misma respuesta; no se envía nada | R-USR-51 |
 | Pedir reenvío con una cuenta ya verificada | Misma respuesta; no se envía nada | R-USR-51 |
 | Pedir reenvío desde el login sin verificar | Se reenvía, sujeto al límite | R-USR-49, R-USR-50 |
+| Pedir recuperación con un email sin cuenta | Misma respuesta; no se envía nada | R-USR-54 |
+| Pedir una segunda recuperación a los 30 s | Se rechaza con el mensaje de límite | R-USR-55 |
+| Abrir el enlace de recuperación a 1 h y 1 min | No cambia la contraseña; muestra "caducado" y pedir otro | R-USR-56, R-USR-57 |
+| Abrir dos veces el mismo enlace de recuperación | El segundo muestra "ya usado" y pedir otro | R-USR-56, R-USR-57 |
+| Contraseña nueva de 9 caracteres o distinta en la repetición | Se rechaza; el enlace sigue vigente | R-USR-38, R-USR-58 |
+| Guardar la contraseña nueva con sesiones abiertas | Todas se cierran y se vuelve al login con aviso | R-USR-58 |
+| Recuperar la contraseña de una cuenta solo de Google | Se crea la contraseña; entra con Google o con email | R-USR-59 |
+| Cambiar la contraseña con la actual mal escrita | Se rechaza; no cambia nada | R-USR-61 |
+| Cambiar la contraseña con 9 caracteres o distinta en la repetición | Se rechaza | R-USR-38, R-USR-61 |
+| Cambiar la contraseña con otra sesión abierta | La otra se cierra; esta sigue | R-USR-62 |
+| Cuenta solo de Google en `/ajustes` | Muestra "Google" y ofrece añadir contraseña | R-USR-60, R-USR-63 |
+| Añadir contraseña a una cuenta solo de Google | Se crea sin pedir la actual; entra de las dos formas | R-USR-63 |
 
 ## Referencias
 

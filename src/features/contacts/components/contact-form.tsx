@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { ContactFormState } from "../actions";
 
@@ -13,9 +14,6 @@ export type ContactFormValues = { name: string; roleId: string; phone: string; e
 export const EMPTY_CONTACT: ContactFormValues = { name: "", roleId: "", phone: "", email: "", notes: "" };
 
 export type RoleOption = { id: string; name: string; archived: boolean };
-
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 type Props = {
   action: (state: ContactFormState, formData: FormData) => Promise<ContactFormState>;
@@ -42,8 +40,7 @@ export function ContactForm({ action, initial, baseRoles, ownRoles, submitLabel,
   // React reinicia el formulario tras cada action; remontar el select hace que tome lo escrito.
   const stateKey = state?.values ? Object.values(state.values).join("|") : "init";
   const text = (name: "name" | "phone" | "email", label: string, extra: React.ComponentProps<"input"> = {}) => (
-    <div className="grid gap-1.5">
-      <Label htmlFor={name}>{label}</Label>
+    <Field id={name} label={label} error={errors[name]}>
       <Input
         id={name}
         name={name}
@@ -52,8 +49,7 @@ export function ContactForm({ action, initial, baseRoles, ownRoles, submitLabel,
         aria-describedby={errors[name] ? `${name}-error` : undefined}
         {...extra}
       />
-      <Err id={`${name}-error`} message={errors[name]} />
-    </div>
+    </Field>
   );
 
   return (
@@ -68,59 +64,38 @@ export function ContactForm({ action, initial, baseRoles, ownRoles, submitLabel,
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FieldRow>
         {text("name", "Nombre", { placeholder: "Juan Fontanero" })}
-        <div className="grid gap-1.5">
-          <Label htmlFor="roleId">
-            Rol u oficio <span className="font-normal text-muted-foreground">(opcional)</span>
-          </Label>
-          <select
+        <Field id="roleId" label="Rol u oficio" optional error={errors.roleId}>
+          <Select
             key={stateKey}
             id="roleId"
             name="roleId"
             defaultValue={values.roleId}
-            className={selectClass}
+            options={[
+              { value: "", label: "Sin rol" },
+              ...baseRoles.map((role) => ({ value: role.id, label: role.name })),
+              ...ownRoles.map((role) => ({ value: role.id, label: role.archived ? `${role.name} (archivado)` : role.name })),
+            ]}
             aria-invalid={errors.roleId ? true : undefined}
             aria-describedby={errors.roleId ? "roleId-error" : undefined}
-          >
-            <option value="">Sin rol</option>
-            <optgroup label="Base">
-              {baseRoles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </optgroup>
-            {ownRoles.length > 0 ? (
-              <optgroup label="Tuyos">
-                {ownRoles.map((role) => (
-                  <option key={role.id} value={role.id}>
-                    {role.archived ? `${role.name} (archivado)` : role.name}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
-          </select>
-          <Err id="roleId-error" message={errors.roleId} />
+          />
           <Link href="/contactos/roles" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
             Gestionar mis roles
           </Link>
-        </div>
-      </div>
+        </Field>
+      </FieldRow>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
+      <fieldset className="grid items-start gap-4 sm:grid-cols-2">
         <legend className="mb-2 text-sm text-muted-foreground">Cómo contactarle (al menos uno). Es tu agenda: no le escribimos ni le llamamos.</legend>
         {text("phone", "Teléfono", { type: "tel", placeholder: "+34 600 123 456" })}
         {text("email", "Email", { type: "email", placeholder: "juan@ejemplo.es" })}
         <Err id="contact-error" message={errors.contact} />
       </fieldset>
 
-      <div className="grid gap-1.5">
-        <Label htmlFor="notes">
-          Notas <span className="font-normal text-muted-foreground">(opcional)</span>
-        </Label>
+      <Field id="notes" label="Notas" optional>
         <Textarea id="notes" name="notes" rows={3} defaultValue={values.notes} />
-      </div>
+      </Field>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>
           {submitLabel}

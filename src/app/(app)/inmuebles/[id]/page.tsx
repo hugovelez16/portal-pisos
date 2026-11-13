@@ -21,7 +21,7 @@ function Item({ label, value, wide }: { label: string; value: string | null; wid
   return (
     <div className={wide ? "col-span-2" : undefined}>
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className={value ? "font-medium break-words" : "text-muted-foreground"}>{value ?? "-"}</dd>
+      <dd data-sensitive className={value ? "font-medium break-words" : "text-muted-foreground"}>{value ?? "-"}</dd>
     </div>
   );
 }
@@ -71,14 +71,14 @@ export default async function PropertyPage({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-3xl font-semibold">{p.alias}</h1>
+            <h1 data-sensitive className="font-display text-3xl font-semibold">{p.alias}</h1>
             {archived ? (
               <span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
                 Archivado
               </span>
             ) : null}
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p data-sensitive className="mt-1 text-sm text-muted-foreground">
             {p.streetType} {p.streetName} {p.streetNumber} · {p.postalCode} {p.municipality}, {p.province}
           </p>
         </div>
@@ -185,9 +185,9 @@ export default async function PropertyPage({
                 <li key={c.id} className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
                     <Link href={`/contactos/${c.id}/editar`} className="font-medium hover:underline">
-                      {c.name}
+                      <span data-sensitive>{c.name}</span>
                     </Link>
-                    <p className="truncate text-sm text-muted-foreground">{[c.roleName, c.phone, c.email].filter(Boolean).join(" · ")}</p>
+                    <p data-sensitive className="truncate text-sm text-muted-foreground">{[c.roleName, c.phone, c.email].filter(Boolean).join(" · ")}</p>
                   </div>
                   {archived ? null : <UnlinkContactButton propertyId={p.id} contactId={c.id} name={c.name} />}
                 </li>
@@ -252,7 +252,7 @@ export default async function PropertyPage({
           </section>
           <section className="rounded-xl border bg-card p-4 text-card-foreground sm:p-6">
             <h2 className="font-semibold">Notas</h2>
-            <p className={`mt-3 text-sm whitespace-pre-wrap ${p.notes ? "" : "text-muted-foreground"}`}>{p.notes ?? "-"}</p>
+            <p data-sensitive className={`mt-3 text-sm whitespace-pre-wrap ${p.notes ? "" : "text-muted-foreground"}`}>{p.notes ?? "-"}</p>
           </section>
         </div>
       </div>

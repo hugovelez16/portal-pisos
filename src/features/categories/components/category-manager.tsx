@@ -1,10 +1,11 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useActionState, useRef } from "react";
+import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, fieldDescribedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { KIND_LABELS } from "@/lib/labels";
 import {
   createCategoryAction,
@@ -15,34 +16,39 @@ import {
 
 type Row = { id: string; name: string; kind: "income" | "expense"; archived: boolean; transactions: number };
 
-function Err({ message }: { message?: string }) {
-  return message ? <p className="text-sm text-destructive">{message}</p> : null;
-}
-
 export function CreateCategoryForm() {
   const ref = useRef<HTMLFormElement>(null);
+  // El desplegable guarda su valor en estado: remontarlo lo devuelve al valor inicial tras crear.
+  const [resetKey, setResetKey] = useState(0);
   const [state, action, pending] = useActionState<CategoryState, FormData>(async (prev, formData) => {
     const result = await createCategoryAction(prev, formData);
-    if (result?.ok) ref.current?.reset();
+    if (result?.ok) {
+      ref.current?.reset();
+      setResetKey((k) => k + 1);
+    }
     return result;
   }, null);
   const errors = state?.fieldErrors ?? {};
   return (
-    <form ref={ref} action={action} noValidate className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-      <div className="grid gap-1.5">
-        <Label htmlFor="cat-name">Nombre</Label>
-        <Input id="cat-name" name="name" placeholder="Jardinería" aria-invalid={errors.name ? true : undefined} />
-        <Err message={errors.name} />
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="cat-kind">Tipo</Label>
-        <select id="cat-kind" name="kind" defaultValue="expense" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
-          <option value="expense">{KIND_LABELS.expense}</option>
-          <option value="income">{KIND_LABELS.income}</option>
-        </select>
-        <Err message={errors.kind} />
-      </div>
-      <Button type="submit" disabled={pending}>Añadir categoría</Button>
+    <form ref={ref} action={action} noValidate className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto_auto] sm:items-start">
+      <Field id="cat-name" label="Nombre" error={errors.name}>
+        <Input id="cat-name" name="name" placeholder="Jardinería" aria-invalid={errors.name ? true : undefined} aria-describedby={fieldDescribedBy("cat-name", { error: errors.name })} />
+      </Field>
+      <Field id="cat-kind" label="Tipo" error={errors.kind}>
+        <Select
+          key={resetKey}
+          id="cat-kind"
+          name="kind"
+          defaultValue="expense"
+          options={[
+            { value: "expense", label: KIND_LABELS.expense },
+            { value: "income", label: KIND_LABELS.income },
+          ]}
+          aria-invalid={errors.kind ? true : undefined}
+          aria-describedby={fieldDescribedBy("cat-kind", { error: errors.kind })}
+        />
+      </Field>
+      <Button type="submit" disabled={pending} className="sm:mt-5">Añadir categoría</Button>
     </form>
   );
 }
@@ -57,7 +63,7 @@ function CategoryRow({ row }: { row: Row }) {
       <div className="flex flex-wrap items-center gap-2">
         {row.archived ? (
           <p className="font-medium">
-            {row.name} <span className="text-xs font-normal text-muted-foreground">(archivada)</span>
+            <span data-sensitive>{row.name}</span> <span className="text-xs font-normal text-muted-foreground">(archivada)</span>
           </p>
         ) : (
           <form action={rename} className="flex flex-1 items-center gap-2" noValidate>

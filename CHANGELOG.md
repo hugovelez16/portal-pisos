@@ -5,6 +5,27 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-13
+
+### Añadido
+
+- Logo de la app: símbolo sin texto (una llave cuyo ojo es una casa, opción B de las tres de `docs/diseno/prototipos/propuestas/logo.html`), en teja que sigue al tema; favicon `public/icon.svg`, iconos de la PWA en `manifest.ts` (`any` en SVG y PNG de 192 y 512, `maskable` con fondo de papel y margen de seguridad), `apple-touch-icon`, imagen Open Graph de la landing y el símbolo junto al nombre en el menú lateral y en la cabecera de la landing; sin cambios en la CSP (#167)
+- Menú de usuario: el bloque de nombre y rol del pie del menú lateral abre un menú (Radix, con teclado, Escape y foco de vuelta al botón, también en móvil) con Ajustes, Enviar comentario, tema (claro, oscuro o sistema) y Salir; "Ajustes", "Enviar comentario" y "Categorías" salen de la lista principal y la gestión de categorías pasa a una sección de `/ajustes` (`/ajustes/categorias` sigue funcionando) (#168)
+- Contraseña desde Ajustes: la nueva sección "Acceso" de `/ajustes` lista las formas de entrada de la cuenta (email y contraseña, Google); con contraseña, se cambia pidiendo la actual (mínimo 10 caracteres, repetida) y se cierran las demás sesiones sin cerrar la actual; una cuenta creada solo con Google puede añadir una contraseña sin pedir la actual y desde entonces entra de las dos formas; no se ofrece desvincular Google; reglas `R-USR-60` a `R-USR-64` en `docs/dominio/acceso.md` (#155)
+- Analítica y grabaciones de sesión con PostHog (UE): se carga solo si el entorno define `NEXT_PUBLIC_POSTHOG_KEY` (se lee en runtime; documentada en `deploy/env/*.env.example`), con `persistence: "memory"` (sin cookies ni almacenamiento local), página vista en cada cambio de ruta y usuario identificado solo con su id interno; las grabaciones cubren landing y app salvo `/admin`, `/recuperar` y `/verificar`, con `maskAllInputs` y el texto de los datos de usuario (importes, direcciones, nombres, contactos, notas) marcado con `data-sensitive`; la CSP permite solo los hosts UE de PostHog y las políticas de privacidad y de cookies lo nombran como encargado, con el interés legítimo como base (#148)
+- Logo de Google: el botón "Continuar con Google" de `/login` y `/registro` muestra el logo "G" oficial a cuatro colores, como SVG en línea (`src/components/icons/google.tsx`, `aria-hidden`; el texto del botón es el nombre accesible) y sin cambios en la CSP (#153)
+- Recuperación de contraseña: "He olvidado mi contraseña" en `/login` lleva a `/recuperar`, que pide el email y responde lo mismo exista o no la cuenta (límite de 1 por minuto y 5 por hora por email, estado en memoria como el reenvío de verificación); el enlace del email abre `/recuperar/nueva`, que pide la contraseña nueva (mínimo 10 caracteres, repetida), caduca a 1 hora, sirve una vez y, si no sirve, muestra el motivo y pide otro; al guardar se cierran todas las sesiones y se vuelve al login con un aviso; una cuenta creada solo con Google puede fijar así una contraseña y entrar de las dos formas; reglas `R-USR-54` a `R-USR-59` en `docs/dominio/acceso.md` (#154)
+
+### Cambiado
+
+- Formularios: componente común `Field` y fila `FieldRow` (`src/components/ui/field.tsx`: etiqueta, control, ayuda y error debajo, filas alineadas por arriba) usados en los formularios con filas de campos, de modo que el texto de ayuda o de error ya no desalinea las cajas (Nombre/Email y Contraseña/Repite en `/ajustes`, inmuebles, servicios, alquileres, cobros, movimientos, contactos, inquilinos y categorías) (#168)
+- Tests sin contraseñas literales (GitGuardian): helper `testPassword()` en `src/test/passwords.ts` que genera una contraseña aleatoria válida (`R-USR-38`) por ejecución, usado en los tests unitarios y e2e; la regla 8 de `AGENTS.md` y el `reviewer` prohíben el literal (#165)
+- Formularios: desplegable propio `Select` (estilo Cuaderno, legible en tema claro y oscuro, con teclado, lector de pantalla y búsqueda a partir de 8 opciones) en lugar de todos los `<select>` y `datalist` nativos; el tipo de vía pasa a una lista cerrada de tipos habituales más "Otro" con texto obligatorio (`R-INM-28`; los inmuebles con un tipo fuera de la lista no cambian en la base y se editan como "Otro") y los campos de los formularios se alinean por la base aunque uno tenga texto de ayuda (#149)
+
+### Corregido
+
+- `/novedades` en prod oculta "En desarrollo": la imagen de prod lleva `APP_VERSION` sin `v` (`0.1.0`), así que ahora se oculta con `NODE_ENV=production` y cualquier versión de release (`X.Y.Z` o `vX.Y.Z`, sin prerelease); el pie del menú muestra las versiones de release como `v0.1.0` (#158)
+
 ## [0.1.0] - 2026-11-12
 
 ### Añadido

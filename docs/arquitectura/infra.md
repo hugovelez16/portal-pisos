@@ -205,6 +205,7 @@ cada stack. Los valores no se versionan.
 | `POSTGRES_USER`, `POSTGRES_DB` | Usuario y base (por defecto `app`) |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Autenticación (obligatorias) |
 | `ADMIN_EMAILS`, `AUTH_RATE_LIMIT`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Como en `.env.example` |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Clave pública de PostHog (UE), opcional; se lee en runtime. Sin ella no se carga |
 | `APP_PORT`, `APP_BIND`, `GATEWAY_TRUSTED_PROXIES` | Puerto, IP de publicación (por defecto `0.0.0.0`) y proxies del gateway |
 | `BACKUP_USER` | Solo prod. uid:gid del backup (por defecto `70:70`) |
 | `COMPOSE_PROFILES` | `backup` en prod para activar el servicio `backup`; sin definir en dev |

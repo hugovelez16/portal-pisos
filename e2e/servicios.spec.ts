@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
-import { PASSWORD, createPropertyFor, createVerifiedUser } from "./helpers";
+import { PASSWORD, chooseOption, createPropertyFor, createVerifiedUser, optionTexts } from "./helpers";
 
 async function login(page: Page, email: string) {
   await page.goto("/login", { waitUntil: "networkidle" });
@@ -51,10 +51,10 @@ test("alta, enlace de un gasto, baja y borrado rechazado de un contrato de servi
   await expect(page.locator("p[role=alert]")).toContainText("Revisa los");
   await expect(page.getByText("Indica el proveedor")).toBeVisible();
 
-  await page.getByLabel("Tipo de servicio").selectOption({ label: "Luz" });
+  await chooseOption(page.getByLabel("Tipo de servicio"), "Luz");
   await page.getByLabel("Proveedor").fill("  Iberdrola  ");
-  await page.getByLabel("Contacto de la agenda (opcional)").selectOption({ label: "Administradora Lola" });
-  await page.getByLabel("Titular").selectOption({ label: "Otra persona" });
+  await chooseOption(page.getByLabel("Contacto de la agenda (opcional)"), "Administradora Lola");
+  await chooseOption(page.getByLabel("Titular"), "Otra persona");
   await page.getByRole("button", { name: "Guardar contrato" }).click();
   // R-SRV-26: otra persona exige nombre.
   await expect(page.getByText("Indica el nombre del titular")).toBeVisible();
@@ -71,11 +71,11 @@ test("alta, enlace de un gasto, baja y borrado rechazado de un contrato de servi
   await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
   await page.getByLabel("Importe (€)").fill("45,10");
   await page.getByLabel("Fecha").fill("2026-11-01");
-  await page.getByLabel("Inmueble").selectOption({ label: "Otro piso" });
-  await expect(page.getByLabel("Contrato de servicio (opcional)").locator("option", { hasText: "Iberdrola" })).toHaveCount(0);
-  await page.getByLabel("Inmueble").selectOption({ label: "Piso Servicios" });
-  await page.getByLabel("Categoría").selectOption({ index: 1 });
-  await page.getByLabel("Contrato de servicio (opcional)").selectOption({ label: "Luz - Iberdrola" });
+  await chooseOption(page.getByLabel("Inmueble"), "Otro piso");
+  expect((await optionTexts(page.getByLabel("Contrato de servicio (opcional)"))).filter((t) => t.includes("Iberdrola"))).toHaveLength(0);
+  await chooseOption(page.getByLabel("Inmueble"), "Piso Servicios");
+  await chooseOption(page.getByLabel("Categoría"), /Luz/);
+  await chooseOption(page.getByLabel("Contrato de servicio (opcional)"), "Luz - Iberdrola");
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
 
@@ -93,7 +93,7 @@ test("alta, enlace de un gasto, baja y borrado rechazado de un contrato de servi
   await expect(page.getByRole("button", { name: /Dar de baja Luz de Iberdrola/ })).toHaveCount(0);
   await page.goto("/movimientos", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: /Editar|45,10/ }).first().click();
-  await expect(page.getByLabel("Contrato de servicio (opcional)")).toHaveValue(await contractIdFor(email));
+  await expect(page.locator("input[name=serviceContractId]")).toHaveValue(await contractIdFor(email));
 
   // R-INM-14: el inmueble con un contrato de servicio no se borra.
   await page.goto(`/inmuebles/${propertyId}`, { waitUntil: "networkidle" });

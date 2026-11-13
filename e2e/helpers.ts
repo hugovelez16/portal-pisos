@@ -1,10 +1,11 @@
 import { hashPassword } from "better-auth/crypto";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
+import { testPassword } from "../src/test/passwords";
 
 export const ADMIN_EMAIL = "admin-e2e@example.com";
-export const PASSWORD = "clave-de-prueba-1";
+export const PASSWORD = process.env.E2E_PASSWORD ?? testPassword();
 
 /** Crea una cuenta con email verificado directamente en la base (no hay proveedor de email en e2e). */
 export async function createVerifiedUser(email: string, name: string): Promise<void> {
@@ -24,6 +25,19 @@ export async function goToNav(page: Page, name: string): Promise<void> {
   const abrir = page.getByRole("button", { name: "Abrir menú" });
   if (await abrir.isVisible()) await abrir.click();
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name, exact: true }).click();
+}
+
+/** Abre el menu del usuario (pie del menu lateral); en movil abre antes el menu plegable. */
+export async function openUserMenu(page: Page): Promise<void> {
+  const abrir = page.getByRole("button", { name: "Abrir menú" });
+  if (await abrir.isVisible()) await abrir.click();
+  await page.getByRole("button", { name: /^Menú de usuario/ }).click();
+}
+
+/** Elige una entrada del menu del usuario (Ajustes, Enviar comentario, Salir). */
+export async function goToUserMenu(page: Page, name: string): Promise<void> {
+  await openUserMenu(page);
+  await page.getByRole("menuitem", { name }).click();
 }
 
 /** Crea un inmueble de un usuario directamente en la base y devuelve su id. */
@@ -52,4 +66,19 @@ export async function countRowsFor(table: "property" | "user", email: string): P
   } finally {
     await sql.end();
   }
+}
+
+/** Elige una opcion de un desplegable propio (`Select`): abre el boton y pulsa la opcion por su texto. */
+export async function chooseOption(trigger: Locator, option: string | RegExp, exact = true): Promise<void> {
+  await trigger.click();
+  await trigger.page().getByRole("option", { name: option, exact }).click();
+}
+
+/** Abre un desplegable propio, devuelve el texto de todas sus opciones y lo cierra. */
+export async function optionTexts(trigger: Locator): Promise<string[]> {
+  await trigger.click();
+  const page = trigger.page();
+  const texts = await page.getByRole("option").allInnerTexts();
+  await page.keyboard.press("Escape");
+  return texts.map((t) => t.trim());
 }

@@ -1,4 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
+import { testPassword } from "./src/test/passwords";
+
+// Una sola contrasena para todos los workers (el admin e2e es una cuenta compartida); se hereda por entorno.
+process.env.E2E_PASSWORD ??= testPassword();
 
 const port = Number(process.env.E2E_PORT ?? 3100);
 

@@ -21,7 +21,7 @@ export default async function NewServiceContractPage({ params }: { params: Promi
   return (
     <main className="flex flex-col gap-4">
       <Link href={back} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> {p.alias}
+        <ArrowLeft className="size-4" /> <span data-sensitive>{p.alias}</span>
       </Link>
       <h1 className="font-display text-2xl font-semibold">Nuevo contrato de servicio</h1>
       <ServiceContractForm

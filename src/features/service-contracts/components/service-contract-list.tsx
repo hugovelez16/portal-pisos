@@ -84,9 +84,9 @@ export function ServiceContractList({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-display text-lg font-semibold">
-                  {SERVICE_TYPE_LABELS[row.serviceType as keyof typeof SERVICE_TYPE_LABELS] ?? row.serviceType} · {row.provider}
+                  {SERVICE_TYPE_LABELS[row.serviceType as keyof typeof SERVICE_TYPE_LABELS] ?? row.serviceType} · <span data-sensitive>{row.provider}</span>
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p data-sensitive className="text-sm text-muted-foreground">
                   {row.startDate ? `Alta ${formatDate(row.startDate)}` : "Sin fecha de alta"}
                   {row.endDate ? ` · baja ${formatDate(row.endDate)}` : ""}
                 </p>
@@ -98,22 +98,22 @@ export function ServiceContractList({
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               <div>
                 <dt className="text-muted-foreground">Titular</dt>
-                <dd className="font-medium break-words">{holder}</dd>
+                <dd data-sensitive className="font-medium break-words">{holder}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Contrato o póliza</dt>
-                <dd className="font-medium break-words">{row.contractNumber ?? "-"}</dd>
+                <dd data-sensitive className="font-medium break-words">{row.contractNumber ?? "-"}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Importe de referencia</dt>
-                <dd className="font-medium">
+                <dd data-sensitive className="font-medium">
                   {row.referenceAmountCents === null ? "-" : formatCents(row.referenceAmountCents)}
                   {row.periodicity ? ` · ${PERIODICITY_LABELS[row.periodicity as keyof typeof PERIODICITY_LABELS]}` : ""}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Contacto</dt>
-                <dd className="font-medium break-words">{row.contactName ?? "-"}</dd>
+                <dd data-sensitive className="font-medium break-words">{row.contactName ?? "-"}</dd>
               </div>
               {row.renewalDate ? (
                 <div>

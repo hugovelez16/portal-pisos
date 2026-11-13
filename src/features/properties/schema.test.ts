@@ -87,4 +87,23 @@ describe("propertySchema", () => {
     expect(propertySchema.safeParse(VALID).success).toBe(true);
     expect(propertySchema.safeParse({ ...VALID, alias: "Otro piso" }).success).toBe(true);
   });
+
+  // R-INM-28
+  it("rechaza un tipo de via fuera de la lista si no es Otro", () => {
+    expect(fieldErrors({ ...VALID, streetType: "Cale" }).streetType).toBeDefined();
+  });
+
+  // R-INM-28
+  it("con Otro exige el texto y lo guarda como tipo de via", () => {
+    expect(fieldErrors({ ...VALID, streetType: "Otro" }).streetTypeOther).toBeDefined();
+    expect(fieldErrors({ ...VALID, streetType: "Otro", streetTypeOther: "   " }).streetTypeOther).toBeDefined();
+    const ok = propertySchema.parse({ ...VALID, streetType: "Otro", streetTypeOther: "  Corrala " });
+    expect(ok.streetType).toBe("Corrala");
+    expect("streetTypeOther" in ok).toBe(false);
+  });
+
+  // R-INM-28
+  it("un tipo de la lista ignora el texto de Otro", () => {
+    expect(propertySchema.parse({ ...VALID, streetType: "Plaza", streetTypeOther: "Corrala" }).streetType).toBe("Plaza");
+  });
 });

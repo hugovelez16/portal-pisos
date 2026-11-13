@@ -1,6 +1,7 @@
 import { Download, Plus } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { TransactionForm } from "@/features/transactions/components/transaction-form";
 import { TransactionList } from "@/features/transactions/components/transaction-list";
 import { createTransactionAction } from "@/features/transactions/actions";
@@ -13,7 +14,7 @@ import { KIND_LABELS } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
 
-const selectClass = "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs";
+const dateClass = "h-10 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs md:text-sm";
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const raw = await searchParams;
@@ -69,45 +70,55 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         </details>
       )}
 
-      <form key={JSON.stringify(filters)} method="get" aria-label="Filtros" className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3">
-        <label className="grid gap-1 text-sm font-medium">
-          Inmueble
-          <select name="inmueble" defaultValue={filters.inmueble ?? ""} className={selectClass}>
-            <option value="">Todos</option>
-            {allProperties.map((p) => (
-              <option key={p.id} value={p.id}>{p.alias}</option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          Categoría
-          <select name="categoria" defaultValue={filters.categoria ?? ""} className={selectClass}>
-            <option value="">Todas</option>
-            {allCategories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          Tipo
-          <select name="tipo" defaultValue={filters.tipo ?? ""} className={selectClass}>
-            <option value="">Todos</option>
-            <option value="expense">{KIND_LABELS.expense}</option>
-            <option value="income">{KIND_LABELS.income}</option>
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          Desde
-          <input type="date" name="desde" defaultValue={filters.desde ?? ""} className={selectClass} />
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          Hasta
-          <input type="date" name="hasta" defaultValue={filters.hasta ?? ""} className={selectClass} />
-        </label>
-        <div className="flex items-end gap-2">
-          <Button type="submit" size="sm">Filtrar</Button>
+      <form
+        key={JSON.stringify(filters)}
+        method="get"
+        aria-label="Filtros"
+        className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3 sm:items-end"
+      >
+        <div className="grid content-start gap-1">
+          <label htmlFor="filtro-inmueble" className="text-sm font-medium">Inmueble</label>
+          <Select
+            id="filtro-inmueble"
+            name="inmueble"
+            defaultValue={filters.inmueble ?? ""}
+            options={[{ value: "", label: "Todos" }, ...allProperties.map((p) => ({ value: p.id, label: p.alias }))]}
+          />
+        </div>
+        <div className="grid content-start gap-1">
+          <label htmlFor="filtro-categoria" className="text-sm font-medium">Categoría</label>
+          <Select
+            id="filtro-categoria"
+            name="categoria"
+            defaultValue={filters.categoria ?? ""}
+            options={[{ value: "", label: "Todas" }, ...allCategories.map((c) => ({ value: c.id, label: c.name }))]}
+          />
+        </div>
+        <div className="grid content-start gap-1">
+          <label htmlFor="filtro-tipo" className="text-sm font-medium">Tipo</label>
+          <Select
+            id="filtro-tipo"
+            name="tipo"
+            defaultValue={filters.tipo ?? ""}
+            options={[
+              { value: "", label: "Todos" },
+              { value: "expense", label: KIND_LABELS.expense },
+              { value: "income", label: KIND_LABELS.income },
+            ]}
+          />
+        </div>
+        <div className="grid content-start gap-1">
+          <label htmlFor="filtro-desde" className="text-sm font-medium">Desde</label>
+          <input id="filtro-desde" type="date" name="desde" defaultValue={filters.desde ?? ""} className={dateClass} />
+        </div>
+        <div className="grid content-start gap-1">
+          <label htmlFor="filtro-hasta" className="text-sm font-medium">Hasta</label>
+          <input id="filtro-hasta" type="date" name="hasta" defaultValue={filters.hasta ?? ""} className={dateClass} />
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <Button type="submit" className="h-10">Filtrar</Button>
           {hasFilters ? (
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" className="h-10">
               <Link href="/movimientos">Quitar filtros</Link>
             </Button>
           ) : null}

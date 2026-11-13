@@ -3,15 +3,11 @@
 import { Archive, Trash2 } from "lucide-react";
 import { useActionState, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, fieldDescribedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { createRoleAction, removeRoleAction, renameRoleAction, type RoleState } from "../actions";
 
 type Row = { id: string; name: string; archived: boolean; contacts: number };
-
-function Err({ message }: { message?: string }) {
-  return message ? <p className="text-sm text-destructive">{message}</p> : null;
-}
 
 export function CreateRoleForm() {
   const ref = useRef<HTMLFormElement>(null);
@@ -21,13 +17,11 @@ export function CreateRoleForm() {
     return result;
   }, null);
   return (
-    <form ref={ref} action={action} noValidate className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto] sm:items-end">
-      <div className="grid gap-1.5">
-        <Label htmlFor="role-name">Nombre del rol</Label>
-        <Input id="role-name" name="name" placeholder="Butanero" aria-invalid={state?.fieldErrors?.name ? true : undefined} />
-        <Err message={state?.fieldErrors?.name} />
-      </div>
-      <Button type="submit" disabled={pending}>
+    <form ref={ref} action={action} noValidate className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto] sm:items-start">
+      <Field id="role-name" label="Nombre del rol" error={state?.fieldErrors?.name}>
+        <Input id="role-name" name="name" placeholder="Butanero" aria-invalid={state?.fieldErrors?.name ? true : undefined} aria-describedby={fieldDescribedBy("role-name", { error: state?.fieldErrors?.name })} />
+      </Field>
+      <Button type="submit" disabled={pending} className="sm:mt-5">
         Añadir rol
       </Button>
     </form>
@@ -45,7 +39,7 @@ function RoleRow({ row }: { row: Row }) {
       <div className="flex flex-wrap items-center gap-2">
         {row.archived ? (
           <p className="font-medium">
-            {row.name} <span className="text-xs font-normal text-muted-foreground">(archivado)</span>
+            <span data-sensitive>{row.name}</span> <span className="text-xs font-normal text-muted-foreground">(archivado)</span>
           </p>
         ) : (
           <form action={rename} className="flex flex-1 items-center gap-2" noValidate>

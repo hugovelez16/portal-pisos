@@ -53,8 +53,8 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
           {properties.map((p) => (
             <li key={p.id}>
               <Link href={`/inmuebles/${p.id}`} className="block rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent">
-                <p className="font-display text-lg font-semibold">{p.alias}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{formatAddress(p)}</p>
+                <p data-sensitive className="font-display text-lg font-semibold">{p.alias}</p>
+                <p data-sensitive className="mt-1 text-sm text-muted-foreground">{formatAddress(p)}</p>
               </Link>
             </li>
           ))}

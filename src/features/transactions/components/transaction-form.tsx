@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, FieldRow, fieldDescribedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { KIND_LABELS } from "@/lib/labels";
 import type { TransactionFormState } from "../actions";
@@ -37,8 +38,7 @@ type Props = {
   compact?: boolean;
 };
 
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
+const RECEIPT_HINT = "Un enlace a tu nube. No lo abrimos ni comprobamos.";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -107,9 +107,8 @@ export function TransactionForm({
         <FieldError id={id("kind-error")} message={errors.kind} />
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor={id("amount")}>Importe (€)</Label>
+      <FieldRow>
+        <Field id={id("amount")} label="Importe (€)" error={errors.amount}>
           <Input
             id={id("amount")}
             name="amount"
@@ -119,10 +118,8 @@ export function TransactionForm({
             aria-invalid={errors.amount ? true : undefined}
             aria-describedby={errors.amount ? id("amount-error") : undefined}
           />
-          <FieldError id={id("amount-error")} message={errors.amount} />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor={id("date")}>Fecha</Label>
+        </Field>
+        <Field id={id("date")} label="Fecha" error={errors.date}>
           <Input
             id={id("date")}
             name="date"
@@ -131,79 +128,49 @@ export function TransactionForm({
             aria-invalid={errors.date ? true : undefined}
             aria-describedby={errors.date ? id("date-error") : undefined}
           />
-          <FieldError id={id("date-error")} message={errors.date} />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor={id("propertyId")}>Inmueble</Label>
-          <select
+        </Field>
+        <Field id={id("propertyId")} label="Inmueble" error={errors.propertyId}>
+          <Select
             key={stateKey}
             id={id("propertyId")}
             name="propertyId"
+            placeholder="Elige un inmueble"
             defaultValue={values.propertyId}
-            onChange={(event) => setPropertyId(event.target.value)}
-            className={selectClass}
+            onValueChange={setPropertyId}
+            options={properties.map((p) => ({ value: p.id, label: p.label }))}
             aria-invalid={errors.propertyId ? true : undefined}
             aria-describedby={errors.propertyId ? id("propertyId-error") : undefined}
-          >
-            <option value="">Elige un inmueble</option>
-            {properties.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-          <FieldError id={id("propertyId-error")} message={errors.propertyId} />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor={id("categoryId")}>Categoría</Label>
-          <select
+          />
+        </Field>
+        <Field id={id("categoryId")} label="Categoría" error={errors.categoryId}>
+          <Select
             key={`${visibleKind}-${stateKey}`}
             id={id("categoryId")}
             name="categoryId"
+            placeholder="Elige una categoría"
             defaultValue={options.some((c) => c.id === values.categoryId) ? values.categoryId : ""}
-            className={selectClass}
+            options={options.map((c) => ({ value: c.id, label: c.label }))}
             aria-invalid={errors.categoryId ? true : undefined}
             aria-describedby={errors.categoryId ? id("categoryId-error") : undefined}
-          >
-            <option value="">Elige una categoría</option>
-            {options.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-          <FieldError id={id("categoryId-error")} message={errors.categoryId} />
-        </div>
-      </div>
+          />
+        </Field>
+      </FieldRow>
 
       {compact ? null : (
         <>
-          <div className="grid gap-1.5">
-            <Label htmlFor={id("serviceContractId")}>
-              Contrato de servicio <span className="font-normal text-muted-foreground">(opcional)</span>
-            </Label>
-            <select
+          <Field id={id("serviceContractId")} label="Contrato de servicio" optional error={errors.serviceContractId}>
+            <Select
               key={`${visiblePropertyId}-${stateKey}`}
               id={id("serviceContractId")}
               name="serviceContractId"
+              placeholder="Sin contrato"
               defaultValue={contractOptions.some((c) => c.id === values.serviceContractId) ? values.serviceContractId : ""}
-              className={selectClass}
+              options={contractOptions.map((c) => ({ value: c.id, label: c.label }))}
               aria-invalid={errors.serviceContractId ? true : undefined}
               aria-describedby={errors.serviceContractId ? id("serviceContractId-error") : undefined}
-            >
-              <option value="">Sin contrato</option>
-              {contractOptions.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-            <FieldError id={id("serviceContractId-error")} message={errors.serviceContractId} />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={id("receiptUrl")}>
-              Justificante <span className="font-normal text-muted-foreground">(opcional)</span>
-            </Label>
+            />
+          </Field>
+          <Field id={id("receiptUrl")} label="Justificante" optional error={errors.receiptUrl} hint={RECEIPT_HINT}>
             <Input
               id={id("receiptUrl")}
               name="receiptUrl"
@@ -211,22 +178,12 @@ export function TransactionForm({
               defaultValue={values.receiptUrl}
               placeholder="https://drive.google.com/..."
               aria-invalid={errors.receiptUrl ? true : undefined}
-              aria-describedby={errors.receiptUrl ? id("receiptUrl-error") : id("receiptUrl-hint")}
+              aria-describedby={fieldDescribedBy(id("receiptUrl"), { error: errors.receiptUrl, hint: RECEIPT_HINT })}
             />
-            {errors.receiptUrl ? (
-              <FieldError id={id("receiptUrl-error")} message={errors.receiptUrl} />
-            ) : (
-              <p id={id("receiptUrl-hint")} className="text-xs text-muted-foreground">
-                Un enlace a tu nube. No lo abrimos ni comprobamos.
-              </p>
-            )}
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={id("notes")}>
-              Notas <span className="font-normal text-muted-foreground">(opcional)</span>
-            </Label>
+          </Field>
+          <Field id={id("notes")} label="Notas" optional>
             <Textarea id={id("notes")} name="notes" rows={3} defaultValue={values.notes} />
-          </div>
+          </Field>
         </>
       )}
 

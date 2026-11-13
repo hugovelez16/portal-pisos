@@ -25,7 +25,7 @@ export default async function PanelPage() {
     return (
       <main className="flex flex-col gap-3">
         <DeletionCancelledBanner />
-        <h1 className="font-display text-2xl font-semibold">Hola, {current.name}</h1>
+        <h1 className="font-display text-2xl font-semibold">Hola, <span data-sensitive>{current.name}</span></h1>
         <p className="text-sm text-muted-foreground">Empieza por tu primer piso.</p>
         <p>
           <Link className="text-primary underline" href="/inmuebles/nuevo">Añadir inmueble</Link>
@@ -42,7 +42,7 @@ export default async function PanelPage() {
     <main className="flex flex-col gap-6">
       <DeletionCancelledBanner />
       <div>
-        <h1 className="font-display text-2xl font-semibold">Hola, {current.name}</h1>
+        <h1 className="font-display text-2xl font-semibold">Hola, <span data-sensitive>{current.name}</span></h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {active} {active === 1 ? "inmueble activo" : "inmuebles activos"}
           {archived > 0 ? `, ${archived} ${archived === 1 ? "archivado" : "archivados"}` : ""}.

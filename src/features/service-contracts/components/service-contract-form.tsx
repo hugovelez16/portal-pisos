@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, FieldRow, fieldDescribedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { HOLDERS, PERIODICITIES, SERVICE_TYPES } from "@/domain/service-contract";
 import { HOLDER_LABELS, PERIODICITY_LABELS, SERVICE_TYPE_LABELS } from "@/lib/labels";
@@ -38,17 +39,6 @@ type Props = {
   cancelHref: string;
 };
 
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
-
-function Err({ id, message }: { id: string; message?: string }) {
-  return message ? (
-    <p id={id} className="text-sm text-destructive">
-      {message}
-    </p>
-  ) : null;
-}
-
 export function ServiceContractForm({ action, initial, tenants, contacts, submitLabel, cancelHref }: Props) {
   const [state, formAction, pending] = useActionState(action, null);
   const errors = state?.fieldErrors ?? {};
@@ -60,8 +50,7 @@ export function ServiceContractForm({ action, initial, tenants, contacts, submit
   const stateKey = state?.values ? Object.values(state.values).join("|") : "init";
 
   const text = (name: keyof ServiceContractFormValues, label: string, extra: React.ComponentProps<"input"> = {}) => (
-    <div className="grid gap-1.5">
-      <Label htmlFor={name}>{label}</Label>
+    <Field id={name} label={label} error={errors[name]}>
       <Input
         id={name}
         name={name}
@@ -70,32 +59,24 @@ export function ServiceContractForm({ action, initial, tenants, contacts, submit
         aria-describedby={errors[name] ? `${name}-error` : undefined}
         {...extra}
       />
-      <Err id={`${name}-error`} message={errors[name]} />
-    </div>
+    </Field>
   );
 
-  const select = (name: "serviceType" | "holder" | "tenantId" | "contactId" | "periodicity", label: string, empty: string, options: Option[], extra: React.ComponentProps<"select"> = {}) => (
-    <div className="grid gap-1.5">
-      <Label htmlFor={name}>{label}</Label>
-      <select
+  const select = (name: "serviceType" | "holder" | "tenantId" | "contactId" | "periodicity", label: string, empty: string, options: Option[], onValueChange?: (value: string) => void) => (
+    <Field id={name} label={label} error={errors[name]}>
+      <Select
         key={`${name}-${stateKey}`}
         id={name}
         name={name}
         defaultValue={values[name]}
-        className={selectClass}
+        // "Elige..." es un aviso sin valor; "Sin..." es una opcion real que vacia el campo.
+        placeholder={empty.startsWith("Elige") ? empty : undefined}
+        options={[...(empty.startsWith("Elige") ? [] : [{ value: "", label: empty }]), ...options.map((o) => ({ value: o.id, label: o.label }))]}
+        onValueChange={onValueChange}
         aria-invalid={errors[name] ? true : undefined}
         aria-describedby={errors[name] ? `${name}-error` : undefined}
-        {...extra}
-      >
-        <option value="">{empty}</option>
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <Err id={`${name}-error`} message={errors[name]} />
-    </div>
+      />
+    </Field>
   );
 
   return (
@@ -110,35 +91,30 @@ export function ServiceContractForm({ action, initial, tenants, contacts, submit
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FieldRow>
         {select("serviceType", "Tipo de servicio", "Elige un tipo", SERVICE_TYPES.map((t) => ({ id: t, label: SERVICE_TYPE_LABELS[t] })))}
         {text("provider", "Proveedor", { placeholder: "Iberdrola" })}
         {text("contractNumber", "Número de contrato o póliza (opcional)")}
         {select("contactId", "Contacto de la agenda (opcional)", "Sin contacto", contacts)}
-        {select("holder", "Titular", "Elige el titular", HOLDERS.map((h) => ({ id: h, label: HOLDER_LABELS[h] })), {
-          onChange: (event) => setHolder(event.target.value),
-        })}
+        {select("holder", "Titular", "Elige el titular", HOLDERS.map((h) => ({ id: h, label: HOLDER_LABELS[h] })), setHolder)}
         {visibleHolder === "tenant" ? select("tenantId", "Inquilino titular", "Elige un inquilino", tenants) : null}
         {visibleHolder === "other" ? text("holderName", "Nombre del titular") : null}
-      </div>
+      </FieldRow>
       {visibleHolder === "tenant" && tenants.length === 0 ? (
         <p className="text-xs text-muted-foreground">
           Aún no tienes inquilinos. <Link href="/inquilinos/nuevo" className="underline">Añade uno</Link> primero.
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FieldRow>
         {text("referenceAmount", "Importe de referencia (€, opcional)", { inputMode: "decimal", placeholder: "52,00" })}
         {select("periodicity", "Periodicidad (opcional)", "Sin periodicidad", PERIODICITIES.map((p) => ({ id: p, label: PERIODICITY_LABELS[p] })))}
         {text("startDate", "Fecha de alta (opcional)", { type: "date" })}
         {text("endDate", "Fecha de baja (opcional)", { type: "date" })}
         {text("renewalDate", "Fecha de renovación (opcional)", { type: "date" })}
-      </div>
+      </FieldRow>
 
-      <div className="grid gap-1.5">
-        <Label htmlFor="documentUrl">
-          Documento <span className="font-normal text-muted-foreground">(opcional)</span>
-        </Label>
+      <Field id="documentUrl" label="Documento" optional error={errors.documentUrl} hint="Un enlace a tu nube. No lo abrimos ni comprobamos.">
         <Input
           id="documentUrl"
           name="documentUrl"
@@ -146,22 +122,12 @@ export function ServiceContractForm({ action, initial, tenants, contacts, submit
           defaultValue={values.documentUrl}
           placeholder="https://drive.google.com/..."
           aria-invalid={errors.documentUrl ? true : undefined}
-          aria-describedby={errors.documentUrl ? "documentUrl-error" : "documentUrl-hint"}
+          aria-describedby={fieldDescribedBy("documentUrl", { error: errors.documentUrl, hint: "x" })}
         />
-        {errors.documentUrl ? (
-          <Err id="documentUrl-error" message={errors.documentUrl} />
-        ) : (
-          <p id="documentUrl-hint" className="text-xs text-muted-foreground">
-            Un enlace a tu nube. No lo abrimos ni comprobamos.
-          </p>
-        )}
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="notes">
-          Notas <span className="font-normal text-muted-foreground">(opcional)</span>
-        </Label>
+      </Field>
+      <Field id="notes" label="Notas" optional>
         <Textarea id="notes" name="notes" rows={3} defaultValue={values.notes} />
-      </div>
+      </Field>
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>

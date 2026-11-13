@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SERVICE_TYPES } from "@/domain/lease";
 import { SERVICE_TYPE_LABELS } from "@/lib/labels";
@@ -33,9 +34,6 @@ type Props = {
   showTermination?: boolean;
 };
 
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
-
 function Err({ id, message }: { id: string; message?: string }) {
   return message ? (
     <p id={id} className="text-sm text-destructive">
@@ -58,8 +56,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
   const stateKey = typed ? Object.values(typed).join("|") : "init";
 
   const field = (name: keyof LeaseFormValues & keyof typeof errors, label: string, extra: React.ComponentProps<"input"> = {}) => (
-    <div className="grid gap-1.5">
-      <Label htmlFor={name}>{label}</Label>
+    <Field id={name} label={label} error={errors[name]}>
       <Input
         id={name}
         name={name}
@@ -68,8 +65,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
         aria-describedby={errors[name] ? `${name}-error` : undefined}
         {...extra}
       />
-      <Err id={`${name}-error`} message={errors[name]} />
-    </div>
+    </Field>
   );
 
   return (
@@ -85,39 +81,31 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
       ) : null}
 
       <input type="hidden" name="propertyId" value={values.propertyId} />
-      <div className="grid gap-1.5">
-        <Label htmlFor="tenantId">Inquilino titular</Label>
-        <select
+      <Field id="tenantId" label="Inquilino titular" error={errors.tenantId}>
+        <Select
           key={stateKey}
           id="tenantId"
           name="tenantId"
           defaultValue={values.tenantId}
-          className={selectClass}
+          placeholder="Elige un inquilino"
+          options={tenants.map((t) => ({ value: t.id, label: t.label }))}
           aria-invalid={errors.tenantId ? true : undefined}
           aria-describedby={errors.tenantId ? "tenantId-error" : undefined}
-        >
-          <option value="">Elige un inquilino</option>
-          {tenants.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-        <Err id="tenantId-error" message={errors.tenantId} />
+        />
         {tenants.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             Aún no tienes inquilinos. <Link href="/inquilinos/nuevo" className="underline">Añade uno</Link> primero.
           </p>
         ) : null}
-      </div>
+      </Field>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FieldRow>
         {field("startDate", "Fecha de inicio", { type: "date" })}
         {field("endDate", "Fecha de fin", { type: "date" })}
         {field("baseRent", "Renta mensual (€)", { inputMode: "decimal", placeholder: "700,00" })}
         {field("deposit", "Fianza (€, opcional)", { inputMode: "decimal", placeholder: "1400,00" })}
         {showTermination ? field("terminationDate", "Fecha de rescisión (opcional)", { type: "date" }) : null}
-      </div>
+      </FieldRow>
 
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">Suministros que se repercuten al inquilino</legend>
@@ -139,12 +127,9 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
       </fieldset>
 
       {field("signedContractUrl", "Enlace al contrato firmado (opcional)", { type: "url", placeholder: "https://drive.google.com/..." })}
-      <div className="grid gap-1.5">
-        <Label htmlFor="notes">
-          Notas <span className="font-normal text-muted-foreground">(opcional)</span>
-        </Label>
+      <Field id="notes" label="Notas" optional>
         <Textarea id="notes" name="notes" rows={3} defaultValue={values.notes} />
-      </div>
+      </Field>
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>

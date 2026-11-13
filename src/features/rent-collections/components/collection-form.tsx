@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { formatCents, parseAmountToCents } from "@/domain/transaction";
 import { SERVICE_TYPE_LABELS } from "@/lib/labels";
 import type { CollectionFormState } from "../actions";
@@ -31,9 +32,6 @@ type Props = {
   cancelHref: string;
   contractHref: string;
 };
-
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 function Err({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -102,8 +100,7 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
         </p>
       ) : null}
 
-      <div className="grid gap-1.5 sm:max-w-xs">
-        <Label htmlFor="date">Fecha</Label>
+      <Field id="date" label="Fecha" error={errors.date} className="sm:max-w-xs">
         <Input
           id="date"
           name="date"
@@ -113,19 +110,17 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
           aria-invalid={errors.date ? true : undefined}
           aria-describedby={errors.date ? "date-error" : undefined}
         />
-        <Err id="date-error" message={errors.date} />
-      </div>
+      </Field>
 
       <fieldset className="grid gap-3">
         <legend className="font-display text-xl font-semibold">Líneas</legend>
         <div className="rounded-xl border bg-card text-card-foreground">
-          <div className="grid gap-3 p-4 sm:grid-cols-12 sm:items-end">
+          <div className="grid gap-3 p-4 sm:grid-cols-12 sm:items-start">
             <div className="sm:col-span-8">
               <p className="font-medium">Renta base</p>
-              <p className="text-xs text-muted-foreground">{baseRentHint}</p>
+              <p data-sensitive className="text-xs text-muted-foreground">{baseRentHint}</p>
             </div>
-            <div className="grid gap-1.5 sm:col-span-4">
-              <Label htmlFor="baseAmount">Importe de la renta base (€)</Label>
+            <Field id="baseAmount" label="Importe de la renta base (€)" error={errors.baseAmount} className="sm:col-span-4">
               <Input
                 id="baseAmount"
                 name="baseAmount"
@@ -136,54 +131,44 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
                 aria-invalid={errors.baseAmount ? true : undefined}
                 aria-describedby={errors.baseAmount ? "baseAmount-error" : undefined}
               />
-              <Err id="baseAmount-error" message={errors.baseAmount} />
-            </div>
+            </Field>
           </div>
 
           {values.lines.map((line, index) => {
             const diff = difference(line, expenses);
             return (
               <div key={index} className="grid gap-3 border-t p-4 sm:grid-cols-12 sm:items-start" data-testid="passthrough-line">
-                <div className="grid gap-1.5 sm:col-span-3">
-                  <Label htmlFor={`lineServiceType-${index}`}>Suministro {index + 1}</Label>
-                  <select
+                <Field id={`lineServiceType-${index}`} label={`Suministro ${index + 1}`} className="sm:col-span-3">
+                  <Select
                     id={`lineServiceType-${index}`}
                     name="lineServiceType"
-                    className={selectClass}
+                    placeholder="Elige"
                     value={line.serviceType}
-                    onChange={(event) => setLine(index, { serviceType: event.target.value })}
+                    onValueChange={(value) => setLine(index, { serviceType: value })}
+                    options={[...new Set([...serviceTypes, line.serviceType].filter(Boolean))].map((type) => ({
+                      value: type,
+                      label: label(type),
+                    }))}
                     aria-invalid={errors[`line.${index}.serviceType`] ? true : undefined}
-                  >
-                    <option value="">Elige</option>
-                    {[...new Set([...serviceTypes, line.serviceType].filter(Boolean))].map((type) => (
-                      <option key={type} value={type}>
-                        {label(type)}
-                      </option>
-                    ))}
-                  </select>
+                  />
                   <Err id={`line-${index}-type-error`} message={errors[`line.${index}.serviceType`]} />
-                </div>
-                <div className="grid gap-1.5 sm:col-span-5">
-                  <Label htmlFor={`lineSourceExpenseId-${index}`}>Factura de origen {index + 1}</Label>
-                  <select
+                </Field>
+                <Field id={`lineSourceExpenseId-${index}`} label={`Factura de origen ${index + 1}`} className="sm:col-span-5">
+                  <Select
                     id={`lineSourceExpenseId-${index}`}
                     name="lineSourceExpenseId"
-                    className={selectClass}
+                    placeholder="Sin factura"
                     value={line.sourceExpenseId}
-                    onChange={(event) => setLine(index, { sourceExpenseId: event.target.value })}
+                    onValueChange={(value) => setLine(index, { sourceExpenseId: value })}
+                    options={expenses.map((expense) => ({
+                      value: expense.id,
+                      label: `${expense.categoryName} ${formatDate(expense.date)} · ${formatCents(expense.amountCents)}`,
+                    }))}
                     aria-invalid={errors[`line.${index}.sourceExpenseId`] ? true : undefined}
-                  >
-                    <option value="">Sin factura</option>
-                    {expenses.map((expense) => (
-                      <option key={expense.id} value={expense.id}>
-                        {expense.categoryName} {formatDate(expense.date)} · {formatCents(expense.amountCents)}
-                      </option>
-                    ))}
-                  </select>
+                  />
                   <Err id={`line-${index}-source-error`} message={errors[`line.${index}.sourceExpenseId`]} />
-                </div>
-                <div className="grid gap-1.5 sm:col-span-3">
-                  <Label htmlFor={`lineAmount-${index}`}>Importe del suministro {index + 1} (€)</Label>
+                </Field>
+                <Field id={`lineAmount-${index}`} label={`Importe del suministro ${index + 1} (€)`} className="sm:col-span-3">
                   <Input
                     id={`lineAmount-${index}`}
                     name="lineAmount"
@@ -194,7 +179,7 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
                     aria-invalid={errors[`line.${index}.amount`] ? true : undefined}
                   />
                   <Err id={`line-${index}-amount-error`} message={errors[`line.${index}.amount`]} />
-                </div>
+                </Field>
                 <button
                   type="button"
                   aria-label={`Quitar suministro ${index + 1}`}
@@ -208,7 +193,7 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
                 >
                   <X className="size-4" />
                 </button>
-                {diff ? <p className="text-xs text-muted-foreground sm:col-span-12">{diff}</p> : null}
+                {diff ? <p data-sensitive className="text-xs text-muted-foreground sm:col-span-12">{diff}</p> : null}
               </div>
             );
           })}
@@ -239,7 +224,7 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
           </div>
           <div className="flex items-center justify-between gap-3 rounded-b-xl border-t bg-muted px-4 py-3">
             <span className="text-sm font-medium">Total del cobro</span>
-            <span className="font-display text-2xl font-semibold" aria-live="polite" data-testid="collection-total">
+            <span data-sensitive className="font-display text-2xl font-semibold" aria-live="polite" data-testid="collection-total">
               {formatCents(total)}
             </span>
           </div>
@@ -247,9 +232,8 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
         <p className="text-xs text-muted-foreground">El total es la suma de las líneas y se recalcula solo.</p>
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="receiptUrl">Justificante</Label>
+      <FieldRow>
+        <Field id="receiptUrl" label="Justificante" error={errors.receiptUrl}>
           <Input
             id="receiptUrl"
             name="receiptUrl"
@@ -259,13 +243,11 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
             aria-invalid={errors.receiptUrl ? true : undefined}
             aria-describedby={errors.receiptUrl ? "receiptUrl-error" : undefined}
           />
-          <Err id="receiptUrl-error" message={errors.receiptUrl} />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="notes">Notas</Label>
+        </Field>
+        <Field id="notes" label="Notas">
           <Input id="notes" name="notes" placeholder="Opcional" value={values.notes} onChange={(event) => set("notes", event.target.value)} />
-        </div>
-      </div>
+        </Field>
+      </FieldRow>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button asChild variant="outline">

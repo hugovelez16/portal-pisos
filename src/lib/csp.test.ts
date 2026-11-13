@@ -23,7 +23,7 @@ describe("buildCsp", () => {
 
   it("incluye las directivas estrictas con el nonce", () => {
     expect(directive(csp, "default-src")).toBe("default-src 'self'");
-    expect(directive(csp, "script-src")).toBe("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
+    expect(directive(csp, "script-src")).toBe("script-src 'self' 'nonce-abc123' 'strict-dynamic' https://eu-assets.i.posthog.com");
     expect(directive(csp, "object-src")).toBe("object-src 'none'");
     expect(directive(csp, "base-uri")).toBe("base-uri 'self'");
     expect(directive(csp, "form-action")).toBe("form-action 'self'");
@@ -35,7 +35,13 @@ describe("buildCsp", () => {
     expect(directive(csp, "style-src-attr")).toBe("style-src-attr 'unsafe-inline'");
     expect(directive(csp, "font-src")).toBe("font-src 'self'");
     expect(directive(csp, "img-src")).toBe("img-src 'self' blob: data:");
-    expect(directive(csp, "connect-src")).toBe("connect-src 'self'");
+    expect(directive(csp, "connect-src")).toBe("connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com");
+  });
+
+  it("abre solo los hosts UE de PostHog, sin comodines", () => {
+    expect(csp).toContain("https://eu.i.posthog.com");
+    expect(csp).not.toMatch(/\*|https:(?!\/\/)/);
+    expect(directive(csp, "default-src")).toBe("default-src 'self'");
   });
 
   it("no permite unsafe-eval ni unsafe-inline en scripts en produccion", () => {

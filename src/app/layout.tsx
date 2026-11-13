@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Fraunces, Inter } from "next/font/google";
+import { PostHogProvider } from "@/components/posthog-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { getPosthogKey } from "@/lib/posthog";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -11,6 +13,10 @@ export const metadata: Metadata = {
   title: "Portal Pisos",
   description: "Gestión de inmuebles, contratos, inquilinos, gastos e ingresos",
   appleWebApp: { capable: true, title: "Portal Pisos" },
+  // Logo de la #167. La imagen Open Graph sale de src/app/(public)/opengraph-image.png y
+  // necesita la URL publica para ser absoluta.
+  metadataBase: process.env.BETTER_AUTH_URL ? new URL(process.env.BETTER_AUTH_URL) : undefined,
+  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -28,7 +34,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="es" className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
-        <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
+        <PostHogProvider posthogKey={getPosthogKey()}>
+          <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
+        </PostHogProvider>
       </body>
     </html>
   );
