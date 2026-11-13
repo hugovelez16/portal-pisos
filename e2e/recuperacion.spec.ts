@@ -2,8 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { PASSWORD, createVerifiedUser } from "./helpers";
+import { testPassword } from "../src/test/passwords";
 
-const NEW_PASSWORD = "clave-nueva-recuperada-1";
+const NEW_PASSWORD = testPassword();
 
 /** Crea una cuenta solo de Google (sin cuenta de credenciales), con email verificado. */
 async function createGoogleOnlyUser(email: string): Promise<void> {

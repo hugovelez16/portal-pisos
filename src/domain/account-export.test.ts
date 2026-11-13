@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { accountExportFileName, buildAccountExport, type AccountExportData } from "./account-export";
+import { testPassword } from "@/test/passwords";
 import { BOM } from "./csv";
 
 const created = new Date("2026-01-02T03:04:05.000Z");
@@ -136,10 +137,11 @@ describe("buildAccountExport", () => {
   // R-USR-30: datos de cuenta name, email y createdAt, nunca la contraseña
   it("la cuenta lleva nombre, email y fecha de alta, y nada más", () => {
     const data = sample();
-    const withSecret = { ...data, account: { ...data.account, password: "hash-secreto" } } as AccountExportData;
+    const secret = testPassword();
+    const withSecret = { ...data, account: { ...data.account, password: secret } } as AccountExportData;
     const content = file("cuenta.csv", withSecret);
     expect(content).toBe(`${BOM}nombre;email;fecha de alta\r\nMarta;marta@ejemplo.es;2026-01-02T03:04:05.000Z\r\n`);
-    expect(content).not.toContain("hash-secreto");
+    expect(content).not.toContain(secret);
     for (const f of buildAccountExport(withSecret)) expect(f.content.toLowerCase()).not.toContain("contraseña");
   });
 
