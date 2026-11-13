@@ -2,8 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { PASSWORD, createVerifiedUser } from "./helpers";
+import { testPassword } from "../src/test/passwords";
 
-const NEW_PASSWORD = "clave-nueva-ajustes-1";
+const NEW_PASSWORD = testPassword();
 
 /** Deja la cuenta solo con Google: sustituye la cuenta de credenciales por una de Google (no hay Google en e2e). */
 async function makeGoogleOnly(email: string): Promise<void> {

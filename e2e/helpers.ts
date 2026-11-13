@@ -2,9 +2,10 @@ import { hashPassword } from "better-auth/crypto";
 import type { Locator, Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
+import { testPassword } from "../src/test/passwords";
 
 export const ADMIN_EMAIL = "admin-e2e@example.com";
-export const PASSWORD = "clave-de-prueba-1";
+export const PASSWORD = process.env.E2E_PASSWORD ?? testPassword();
 
 /** Crea una cuenta con email verificado directamente en la base (no hay proveedor de email en e2e). */
 export async function createVerifiedUser(email: string, name: string): Promise<void> {

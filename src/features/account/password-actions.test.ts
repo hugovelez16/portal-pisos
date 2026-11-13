@@ -15,6 +15,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers({ cookie: "ses
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { addPasswordAction, changePasswordAction } from "./password-actions";
+import { testPassword } from "@/test/passwords";
 
 const TOO_SHORT = "corta"; // 5 caracteres, menos que el minimo de R-USR-38
 
@@ -31,14 +32,17 @@ beforeEach(() => {
   listUserAccounts.mockReset().mockResolvedValue([{ providerId: "google" }]);
 });
 
+const actual = testPassword();
+const nueva = testPassword();
+
 describe("changePasswordAction", () => {
-  const valid = { current: "clave-actual-1", password: "clave-nueva-1234", confirm: "clave-nueva-1234" };
+  const valid = { current: actual, password: nueva, confirm: nueva };
 
   // R-USR-61, R-USR-62: pide la actual y cierra las demás sesiones
   it("cambia la contraseña con la actual y cierra las demás sesiones", async () => {
     expect(await changePasswordAction(null, form(valid))).toEqual({ ok: true });
     expect(changePassword).toHaveBeenCalledWith(
-      expect.objectContaining({ body: { currentPassword: "clave-actual-1", newPassword: "clave-nueva-1234" } }),
+      expect.objectContaining({ body: { currentPassword: actual, newPassword: nueva } }),
     );
     expect(revokeOtherSessions).toHaveBeenCalledTimes(1);
   });
@@ -54,19 +58,19 @@ describe("changePasswordAction", () => {
   it("rechaza una nueva corta o distinta sin llamar a Better Auth", async () => {
     const short = await changePasswordAction(null, form({ ...valid, password: TOO_SHORT, confirm: TOO_SHORT }));
     expect(short?.fieldErrors?.password).toBeDefined();
-    const diff = await changePasswordAction(null, form({ ...valid, confirm: "otra-distinta-1" }));
+    const diff = await changePasswordAction(null, form({ ...valid, confirm: testPassword() }));
     expect(diff?.fieldErrors?.confirm).toBeDefined();
     expect(changePassword).not.toHaveBeenCalled();
   });
 });
 
 describe("addPasswordAction", () => {
-  const valid = { password: "clave-nueva-1234", confirm: "clave-nueva-1234" };
+  const valid = { password: nueva, confirm: nueva };
 
   // R-USR-63: cuenta sin contraseña, sin pedir la actual
   it("añade la contraseña a una cuenta solo de Google", async () => {
     expect(await addPasswordAction(null, form(valid))).toEqual({ ok: true });
-    expect(setPassword).toHaveBeenCalledWith(expect.objectContaining({ body: { newPassword: "clave-nueva-1234" } }));
+    expect(setPassword).toHaveBeenCalledWith(expect.objectContaining({ body: { newPassword: nueva } }));
   });
   // R-USR-63: no sustituye una contraseña existente sin pedir la actual
   it("se niega si la cuenta ya tiene contraseña", async () => {
@@ -78,7 +82,7 @@ describe("addPasswordAction", () => {
   // R-USR-38, R-USR-63
   it("rechaza corta o distinta sin llamar a Better Auth", async () => {
     expect((await addPasswordAction(null, form({ password: TOO_SHORT, confirm: TOO_SHORT })))?.fieldErrors?.password).toBeDefined();
-    expect((await addPasswordAction(null, form({ password: "clave-nueva-1234", confirm: "x" })))?.fieldErrors?.confirm).toBeDefined();
+    expect((await addPasswordAction(null, form({ password: nueva, confirm: "x" })))?.fieldErrors?.confirm).toBeDefined();
     expect(setPassword).not.toHaveBeenCalled();
   });
 });

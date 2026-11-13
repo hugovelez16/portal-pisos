@@ -92,6 +92,8 @@ No leas todo `docs/`. Lee la issue, este fichero y lo que la issue cite en
    `owner_id` de la sesión (ADR-0002). Si falta el filtro, es bloqueante.
 8. **Secretos.** No leas ni imprimas `.env*` (salvo `.env.example`), tokens ni
    credenciales. Si ves uno en claro, avisa.
+   Ni en tests: las contraseñas de prueba se generan con `testPassword()`
+   (`src/test/passwords.ts`); nunca un literal.
 9. **Verificación.** No afirmes que algo funciona sin haber ejecutado el
    comando. Cita el comando y su resultado.
 10. **Alcance.**

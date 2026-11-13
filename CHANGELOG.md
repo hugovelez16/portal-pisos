@@ -14,6 +14,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Cambiado
 
+- Tests sin contraseñas literales (GitGuardian): helper `testPassword()` en `src/test/passwords.ts` que genera una contraseña aleatoria válida (`R-USR-38`) por ejecución, usado en los tests unitarios y e2e; la regla 8 de `AGENTS.md` y el `reviewer` prohíben el literal (#165)
 - Formularios: desplegable propio `Select` (estilo Cuaderno, legible en tema claro y oscuro, con teclado, lector de pantalla y búsqueda a partir de 8 opciones) en lugar de todos los `<select>` y `datalist` nativos; el tipo de vía pasa a una lista cerrada de tipos habituales más "Otro" con texto obligatorio (`R-INM-28`; los inmuebles con un tipo fuera de la lista no cambian en la base y se editan como "Otro") y los campos de los formularios se alinean por la base aunque uno tenga texto de ayuda (#149)
 
 ### Corregido

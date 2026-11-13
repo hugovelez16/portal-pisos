@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addPasswordSchema, changePasswordSchema, noticeSchema, profileSchema } from "./schema";
+import { testPassword } from "@/test/passwords";
 
 const TOO_SHORT = "corta"; // 5 caracteres, menos que el minimo de R-USR-38
 
@@ -28,8 +29,10 @@ describe("noticeSchema", () => {
   });
 });
 
+const nueva = testPassword();
+
 describe("changePasswordSchema", () => {
-  const valid = { current: "clave-actual-1", password: "clave-nueva-1234", confirm: "clave-nueva-1234" };
+  const valid = { current: testPassword(), password: nueva, confirm: nueva };
   // R-USR-61: actual obligatoria, nueva de 10+ caracteres y repetida igual
   it("acepta actual, nueva y repetición iguales", () => {
     expect(changePasswordSchema.parse(valid)).toEqual(valid);
@@ -43,7 +46,7 @@ describe("changePasswordSchema", () => {
     expect(changePasswordSchema.safeParse({ ...valid, password: "a".repeat(10), confirm: "a".repeat(10) }).success).toBe(true);
   });
   it("rechaza una repetición distinta y marca el campo confirm", () => {
-    const result = changePasswordSchema.safeParse({ ...valid, confirm: "otra-clave-1234" });
+    const result = changePasswordSchema.safeParse({ ...valid, confirm: testPassword() });
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.path).toEqual(["confirm"]);
   });
@@ -52,13 +55,13 @@ describe("changePasswordSchema", () => {
 describe("addPasswordSchema", () => {
   // R-USR-63: sin contraseña actual; nueva de 10+ caracteres y repetida igual
   it("acepta nueva y repetición iguales sin pedir la actual", () => {
-    expect(addPasswordSchema.parse({ password: "clave-nueva-1234", confirm: "clave-nueva-1234" })).toEqual({
-      password: "clave-nueva-1234",
-      confirm: "clave-nueva-1234",
+    expect(addPasswordSchema.parse({ password: nueva, confirm: nueva })).toEqual({
+      password: nueva,
+      confirm: nueva,
     });
   });
   it("rechaza corta o distinta", () => {
     expect(addPasswordSchema.safeParse({ password: TOO_SHORT, confirm: TOO_SHORT }).success).toBe(false);
-    expect(addPasswordSchema.safeParse({ password: "clave-nueva-1234", confirm: "x" }).success).toBe(false);
+    expect(addPasswordSchema.safeParse({ password: nueva, confirm: "x" }).success).toBe(false);
   });
 });
