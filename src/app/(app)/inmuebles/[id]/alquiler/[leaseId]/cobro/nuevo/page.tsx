@@ -65,12 +65,12 @@ export default async function NewCollectionPage({
   return (
     <main className="flex flex-col gap-4">
       <Link href={back} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> {p.alias}
+        <ArrowLeft className="size-4" /> <span data-sensitive>{p.alias}</span>
       </Link>
       <div>
         <h1 className="font-display text-3xl font-semibold">{source ? "Duplicar cobro" : "Nuevo cobro"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Contrato de {lease.tenantName}. Categoría: Alquiler. Lo que paga el inquilino: la renta base y los suministros que le repercutes.
+          Contrato de <span data-sensitive>{lease.tenantName}</span>. Categoría: Alquiler. Lo que paga el inquilino: la renta base y los suministros que le repercutes.
         </p>
       </div>
       <CollectionForm

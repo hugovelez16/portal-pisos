@@ -182,7 +182,7 @@ export function Select({
         )}
         {...aria}
       >
-        <span className={cn("truncate", !selected && "text-muted-foreground")}>{selected ? selected.label : placeholder}</span>
+        <span data-sensitive className={cn("truncate", !selected && "text-muted-foreground")}>{selected ? selected.label : placeholder}</span>
         <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       </button>
       {open ? (
@@ -230,7 +230,7 @@ export function Select({
                   option.disabled && "cursor-not-allowed opacity-50",
                 )}
               >
-                <span className="truncate">{option.label}</span>
+                <span data-sensitive className="truncate">{option.label}</span>
                 {option.value === value ? <Check aria-hidden className="size-4 shrink-0" /> : null}
               </li>
             ))}

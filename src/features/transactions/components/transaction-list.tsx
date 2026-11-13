@@ -17,17 +17,17 @@ export function TransactionList({ rows, showProperty = true }: { rows: Transacti
         <li key={row.id} className="flex items-center justify-between gap-3 rounded-xl border bg-card p-3 text-card-foreground">
           <div className="min-w-0">
             <p className="font-medium">
-              {row.categoryName}
+              <span data-sensitive>{row.categoryName}</span>
               <span className="ml-2 text-xs font-normal text-muted-foreground">{row.leaseId ? "Cobro de alquiler" : KIND_LABELS[row.kind as "income" | "expense"]}</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              {formatDate(row.date)}
-              {showProperty ? ` · ${row.propertyAlias}` : ""}
+              <span data-sensitive>{formatDate(row.date)}</span>
+              {showProperty ? <span data-sensitive>{` · ${row.propertyAlias}`}</span> : null}
             </p>
-            {row.notes ? <p className="mt-1 truncate text-sm text-muted-foreground">{row.notes}</p> : null}
+            {row.notes ? <p data-sensitive className="mt-1 truncate text-sm text-muted-foreground">{row.notes}</p> : null}
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <p className={cn("mr-2 font-semibold tabular-nums", row.kind === "income" ? "text-primary" : "")}>
+            <p data-sensitive className={cn("mr-2 font-semibold tabular-nums", row.kind === "income" ? "text-primary" : "")}>
               {row.kind === "income" ? "+" : "-"}
               {formatCents(row.amountCents)}
             </p>

@@ -67,8 +67,8 @@ export function FeedbackList({
                     <span className="inline-flex rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Revisado</span>
                   ) : null}
                 </p>
-                <p className="mt-2 text-sm break-words whitespace-pre-wrap">{row.message}</p>
-                <p className="mt-2 text-xs break-all text-muted-foreground">
+                <p data-sensitive className="mt-2 text-sm break-words whitespace-pre-wrap">{row.message}</p>
+                <p data-sensitive className="mt-2 text-xs break-all text-muted-foreground">
                   {row.email} · versión {row.appVersion} · {row.path} · {dateFormat.format(row.createdAt)}
                 </p>
               </div>

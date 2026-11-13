@@ -17,7 +17,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
   return (
     <main className="flex flex-col gap-4">
       <Link href={`/inmuebles/${id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> {current.alias}
+        <ArrowLeft className="size-4" /> <span data-sensitive>{current.alias}</span>
       </Link>
       <h1 className="font-display text-2xl font-semibold">Editar inmueble</h1>
       <PropertyForm
