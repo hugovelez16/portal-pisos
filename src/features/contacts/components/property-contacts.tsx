@@ -3,7 +3,7 @@
 import { Link2, Unlink } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { linkContactAction, unlinkContactAction, type LinkState } from "../actions";
 
@@ -29,9 +29,8 @@ export function LinkContactForm({ propertyId, options }: { propertyId: string; o
     );
   }
   return (
-    <form ref={ref} action={action} className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto] sm:items-end">
-      <div className="grid content-start gap-1.5">
-        <Label htmlFor="contactId">Vincular un contacto de tu agenda</Label>
+    <form ref={ref} action={action} className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto] sm:items-start">
+      <Field id="contactId" label="Vincular un contacto de tu agenda">
         <Select
           key={resetKey}
           id="contactId"
@@ -40,8 +39,8 @@ export function LinkContactForm({ propertyId, options }: { propertyId: string; o
           placeholder="Elige un contacto"
           options={options.map((option) => ({ value: option.id, label: option.label }))}
         />
-      </div>
-      <Button type="submit" disabled={pending}>
+      </Field>
+      <Button type="submit" disabled={pending} className="sm:mt-5">
         <Link2 /> Vincular
       </Button>
       {state?.message ? (

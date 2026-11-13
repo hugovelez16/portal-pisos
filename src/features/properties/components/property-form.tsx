@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field as UiField, fieldDescribedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -31,31 +32,19 @@ type FieldProps = {
   initialValue: string;
 } & Omit<React.ComponentProps<"input">, "name" | "className">;
 
+/** Campo de texto del formulario: el `Field` comun con su `Input`. */
 function Field({ name, label, optional, hint, className, error, initialValue, ...rest }: FieldProps) {
   return (
-    <div className={`grid content-start gap-1.5 ${className ?? ""}`}>
-      <Label htmlFor={name}>
-        {label}
-        {optional ? <span className="font-normal text-muted-foreground"> (opcional)</span> : null}
-      </Label>
+    <UiField id={name} label={label} optional={optional} hint={hint} error={error} className={className}>
       <Input
         id={name}
         name={name}
         defaultValue={initialValue}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${name}-error` : hint ? `${name}-hint` : undefined}
+        aria-describedby={fieldDescribedBy(name, { error, hint })}
         {...rest}
       />
-      {error ? (
-        <p id={`${name}-error`} className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${name}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
+    </UiField>
   );
 }
 
@@ -92,10 +81,9 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
         <Field {...ctx("alias")} name="alias" label="Alias" placeholder="Piso Centro" hint="Un nombre corto para las listas." className="md:max-w-sm" />
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-6">
+      <fieldset className="grid items-start gap-4 sm:grid-cols-6">
         <legend className="font-display text-lg font-semibold">Dirección</legend>
-        <div className="grid content-start gap-1.5 sm:col-span-2">
-          <Label htmlFor="streetType">Tipo de vía</Label>
+        <UiField id="streetType" label="Tipo de vía" error={errors.streetType} className="sm:col-span-2">
           <Select
             id="streetType"
             name="streetType"
@@ -105,14 +93,9 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
             placeholder="Elige un tipo"
             searchable
             aria-invalid={errors.streetType ? true : undefined}
-            aria-describedby={errors.streetType ? "streetType-error" : undefined}
+            aria-describedby={fieldDescribedBy("streetType", { error: errors.streetType })}
           />
-          {errors.streetType ? (
-            <p id="streetType-error" className="text-sm text-destructive">
-              {errors.streetType}
-            </p>
-          ) : null}
-        </div>
+        </UiField>
         {streetType === OTHER_STREET_TYPE ? (
           <Field
             name="streetTypeOther"
@@ -125,7 +108,7 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
         ) : null}
         <Field {...ctx("streetName")} name="streetName" label="Nombre de la vía" placeholder="Mayor" className="sm:col-span-3" />
         <Field {...ctx("streetNumber")} name="streetNumber" label="Número" placeholder="12" hint="12, 12 bis o s/n" className="sm:col-span-1" />
-        <div className="grid grid-cols-2 gap-4 sm:col-span-6 sm:grid-cols-4">
+        <div className="grid grid-cols-2 items-start gap-4 sm:col-span-6 sm:grid-cols-4">
           <Field {...ctx("block")} name="block" label="Portal" optional />
           <Field {...ctx("staircase")} name="staircase" label="Escalera" optional />
           <Field {...ctx("floor")} name="floor" label="Piso" optional placeholder="2.º" />
@@ -137,7 +120,7 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
         <Field {...ctx("addressExtra")} name="addressExtra" label="Dirección extra" optional placeholder="Entrada por la calle de atrás" className="sm:col-span-6" />
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
+      <fieldset className="grid items-start gap-4 sm:grid-cols-2">
         <legend className="font-display text-lg font-semibold">
           Datos registrales <span className="font-sans text-sm font-normal text-muted-foreground">(opcional)</span>
         </legend>
@@ -156,8 +139,7 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
           placeholder="https://drive.google.com/..."
           hint="Un enlace a tu nube. No lo abrimos ni comprobamos."
         />
-        <div className="grid gap-1.5 sm:col-span-2">
-          <Label htmlFor="landRegistry">Registro de la propiedad</Label>
+        <UiField id="landRegistry" label="Registro de la propiedad" className="sm:col-span-2">
           <Textarea
             id="landRegistry"
             name="landRegistry"
@@ -165,7 +147,7 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
             defaultValue={state?.values?.landRegistry ?? initial?.landRegistry ?? ""}
             placeholder="Registro n.º 27 de Madrid, finca 12345"
           />
-        </div>
+        </UiField>
       </fieldset>
 
       <fieldset className="grid gap-1.5">
