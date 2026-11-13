@@ -5,6 +5,8 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-13
+
 ### Añadido
 
 - Logo de la app: símbolo sin texto (una llave cuyo ojo es una casa, opción B de las tres de `docs/diseno/prototipos/propuestas/logo.html`), en teja que sigue al tema; favicon `public/icon.svg`, iconos de la PWA en `manifest.ts` (`any` en SVG y PNG de 192 y 512, `maskable` con fondo de papel y margen de seguridad), `apple-touch-icon`, imagen Open Graph de la landing y el símbolo junto al nombre en el menú lateral y en la cabecera de la landing; sin cambios en la CSP (#167)
