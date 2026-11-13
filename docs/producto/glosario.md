@@ -65,6 +65,10 @@ el mismo PR que lo introduce.
 | Importe | `amount` | En EUR, mayor que 0; en `Transaction` y `RentCollectionLine` |
 | Justificante | `receiptUrl` | Enlace al documento (ADR-0005) |
 | Duplicar | `duplicate` | Crear un movimiento nuevo copiando otro |
+| Plantilla recurrente | `RecurringTemplate` | Propone un movimiento periódico para confirmarlo u omitirlo |
+| Pendiente | `pending` | Ocurrencia propuesta de una plantilla, aún sin confirmar ni omitir |
+| Próxima fecha | `nextDate` | Campo de `RecurringTemplate`: la ocurrencia que toca confirmar u omitir |
+| Día del mes | `dayOfMonth` | Campo de `RecurringTemplate`, de 1 a 31 |
 | Neto | `net` | Ingresos menos gastos de un inmueble en un periodo |
 | Categoría | `Category` | Hay una lista base y el usuario puede añadir las suyas |
 | Código | `code` | Campo de `Category` y `ContactRole`, solo en los de la lista base |

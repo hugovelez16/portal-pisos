@@ -70,8 +70,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - **R-SRV-13.** `documentUrl`, si tiene valor, es una URL absoluta con esquema
   `http` o `https`; cualquier otro esquema se rechaza. La app no descarga ni
   comprueba su contenido (ADR-0005, mismo criterio que R-INM-09 y R-INM-10).
-- **R-SRV-14.** `referenceAmount` es solo informativo: no crea movimientos
-  (`Transaction`) ni se suma en los resúmenes (P3b: sin recurrencia en v1).
+- **R-SRV-14.** `referenceAmount` es informativo: no crea movimientos
+  (`Transaction`) ni se suma en los resúmenes. Con `periodicity`, puede
+  prellenar una plantilla recurrente (R-REC-27, P3b).
 - **R-SRV-23.** `provider` es obligatorio y no puede quedar vacío ni con solo
   espacios en blanco.
 - **R-SRV-24.** `contactId`, si tiene valor, apunta a un contacto del mismo

@@ -103,8 +103,11 @@ nombre del propietario. El objetivo es ver por piso:
 - P3. **Categorías fijas y personalizables.** Hay una lista base definida en el
   dominio (luz, agua, gas, comunidad, seguro, IBI, hipoteca, reparaciones,
   limpieza, butano, otros) y el usuario puede añadir las suyas.
-- P3b. **Sin recurrencia en v1.** Los apuntes se meten a mano y se pueden
-  duplicar. Las plantillas recurrentes quedan como issue futura.
+- P3b. **Apuntes recurrentes con propuesta y confirmación** (sustituye "sin
+  recurrencia en v1", decisión del 2026-11-13, #21). Los apuntes se meten a
+  mano, se pueden duplicar y, además, una plantilla recurrente propone los
+  periódicos para que el usuario los confirme u omita; nada se apunta solo.
+  Reglas en `docs/dominio/recurrente.md`.
 - P5. **La hipoteca es un gasto más** (categoría `hipoteca`). No se modela el
   préstamo.
 - P7. **Vistas de v1:**

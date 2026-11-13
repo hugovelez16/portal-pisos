@@ -31,6 +31,8 @@ registro es abierto. Cada usuario ve solo sus datos (ADR-0002).
   - Llevan una categoría: hay una lista base y el usuario puede añadir las
     suyas.
   - Se pueden duplicar.
+  - Los periódicos (comunidad, seguro, IBI, renta) pueden tener una plantilla
+    recurrente que los propone en su fecha; el usuario los confirma u omite.
   - El cobro del alquiler tiene una línea para la renta base y otra para cada
     suministro repercutido.
 - **Documentos:** solo como enlaces (ADR-0005).
@@ -52,7 +54,6 @@ Cada punto será una issue futura:
 
 - subida de ficheros;
 - compartir inmuebles y copropiedad;
-- apuntes recurrentes;
 - modelado del préstamo hipotecario (la hipoteca es un gasto más);
 - fiscalidad;
 - multimoneda (solo EUR);
