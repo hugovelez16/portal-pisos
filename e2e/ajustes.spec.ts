@@ -73,10 +73,10 @@ test("cambiar la antelación hace aparecer y desaparecer avisos, y cada usuario 
 
   // R-USR-46: el nombre es obligatorio y se recorta.
   await page.goto("/ajustes", { waitUntil: "networkidle" });
-  await page.getByLabel("Nombre", { exact: true }).fill("   ");
+  await page.getByRole("region", { name: "Perfil" }).getByLabel("Nombre", { exact: true }).fill("   ");
   await page.getByRole("button", { name: "Guardar" }).first().click();
   await expect(page.getByText("Escribe tu nombre")).toBeVisible();
-  await page.getByLabel("Nombre", { exact: true }).fill("  Marta Nueva ");
+  await page.getByRole("region", { name: "Perfil" }).getByLabel("Nombre", { exact: true }).fill("  Marta Nueva ");
   await page.getByRole("button", { name: "Guardar" }).first().click();
   await expect(page.getByRole("status")).toHaveText("Guardado");
   await page.goto("/panel");

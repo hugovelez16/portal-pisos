@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SERVICE_TYPES } from "@/domain/lease";
@@ -56,8 +56,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
   const stateKey = typed ? Object.values(typed).join("|") : "init";
 
   const field = (name: keyof LeaseFormValues & keyof typeof errors, label: string, extra: React.ComponentProps<"input"> = {}) => (
-    <div className="grid content-start gap-1.5">
-      <Label htmlFor={name}>{label}</Label>
+    <Field id={name} label={label} error={errors[name]}>
       <Input
         id={name}
         name={name}
@@ -66,8 +65,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
         aria-describedby={errors[name] ? `${name}-error` : undefined}
         {...extra}
       />
-      <Err id={`${name}-error`} message={errors[name]} />
-    </div>
+    </Field>
   );
 
   return (
@@ -83,8 +81,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
       ) : null}
 
       <input type="hidden" name="propertyId" value={values.propertyId} />
-      <div className="grid gap-1.5">
-        <Label htmlFor="tenantId">Inquilino titular</Label>
+      <Field id="tenantId" label="Inquilino titular" error={errors.tenantId}>
         <Select
           key={stateKey}
           id="tenantId"
@@ -95,21 +92,20 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
           aria-invalid={errors.tenantId ? true : undefined}
           aria-describedby={errors.tenantId ? "tenantId-error" : undefined}
         />
-        <Err id="tenantId-error" message={errors.tenantId} />
         {tenants.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             Aún no tienes inquilinos. <Link href="/inquilinos/nuevo" className="underline">Añade uno</Link> primero.
           </p>
         ) : null}
-      </div>
+      </Field>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FieldRow>
         {field("startDate", "Fecha de inicio", { type: "date" })}
         {field("endDate", "Fecha de fin", { type: "date" })}
         {field("baseRent", "Renta mensual (€)", { inputMode: "decimal", placeholder: "700,00" })}
         {field("deposit", "Fianza (€, opcional)", { inputMode: "decimal", placeholder: "1400,00" })}
         {showTermination ? field("terminationDate", "Fecha de rescisión (opcional)", { type: "date" }) : null}
-      </div>
+      </FieldRow>
 
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">Suministros que se repercuten al inquilino</legend>
@@ -131,12 +127,9 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
       </fieldset>
 
       {field("signedContractUrl", "Enlace al contrato firmado (opcional)", { type: "url", placeholder: "https://drive.google.com/..." })}
-      <div className="grid gap-1.5">
-        <Label htmlFor="notes">
-          Notas <span className="font-normal text-muted-foreground">(opcional)</span>
-        </Label>
+      <Field id="notes" label="Notas" optional>
         <Textarea id="notes" name="notes" rows={3} defaultValue={values.notes} />
-      </div>
+      </Field>
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>

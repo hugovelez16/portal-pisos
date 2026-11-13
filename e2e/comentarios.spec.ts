@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_EMAIL, PASSWORD, chooseOption, createVerifiedUser, goToNav } from "./helpers";
+import { ADMIN_EMAIL, PASSWORD, chooseOption, createVerifiedUser, goToNav, goToUserMenu } from "./helpers";
 
 async function login(page: Page, email: string) {
   await page.goto("/login", { waitUntil: "networkidle" });
@@ -25,7 +25,7 @@ test("un usuario envía un fallo y una mejora y el admin los ve y los marca como
   // R-COM-05: abierto desde Movimientos, la sección viene marcada.
   await goToNav(page, "Movimientos");
   await expect(page).toHaveURL(/\/movimientos$/);
-  await goToNav(page, "Enviar comentario");
+  await goToUserMenu(page, "Enviar comentario");
   await expect(page).toHaveURL(/\/comentarios\?desde=%2Fmovimientos$/);
   await expect(page.getByLabel("Sección donde ocurrió")).toContainText("Movimientos");
 

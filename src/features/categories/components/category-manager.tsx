@@ -3,8 +3,8 @@
 import { Trash2 } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, fieldDescribedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { KIND_LABELS } from "@/lib/labels";
 import {
@@ -15,10 +15,6 @@ import {
 } from "../actions";
 
 type Row = { id: string; name: string; kind: "income" | "expense"; archived: boolean; transactions: number };
-
-function Err({ message }: { message?: string }) {
-  return message ? <p className="text-sm text-destructive">{message}</p> : null;
-}
 
 export function CreateCategoryForm() {
   const ref = useRef<HTMLFormElement>(null);
@@ -34,14 +30,11 @@ export function CreateCategoryForm() {
   }, null);
   const errors = state?.fieldErrors ?? {};
   return (
-    <form ref={ref} action={action} noValidate className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-      <div className="grid content-start gap-1.5">
-        <Label htmlFor="cat-name">Nombre</Label>
-        <Input id="cat-name" name="name" placeholder="Jardinería" aria-invalid={errors.name ? true : undefined} />
-        <Err message={errors.name} />
-      </div>
-      <div className="grid content-start gap-1.5">
-        <Label htmlFor="cat-kind">Tipo</Label>
+    <form ref={ref} action={action} noValidate className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto_auto] sm:items-start">
+      <Field id="cat-name" label="Nombre" error={errors.name}>
+        <Input id="cat-name" name="name" placeholder="Jardinería" aria-invalid={errors.name ? true : undefined} aria-describedby={fieldDescribedBy("cat-name", { error: errors.name })} />
+      </Field>
+      <Field id="cat-kind" label="Tipo" error={errors.kind}>
         <Select
           key={resetKey}
           id="cat-kind"
@@ -52,10 +45,10 @@ export function CreateCategoryForm() {
             { value: "income", label: KIND_LABELS.income },
           ]}
           aria-invalid={errors.kind ? true : undefined}
+          aria-describedby={fieldDescribedBy("cat-kind", { error: errors.kind })}
         />
-        <Err message={errors.kind} />
-      </div>
-      <Button type="submit" disabled={pending}>Añadir categoría</Button>
+      </Field>
+      <Button type="submit" disabled={pending} className="sm:mt-5">Añadir categoría</Button>
     </form>
   );
 }

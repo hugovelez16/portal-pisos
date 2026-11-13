@@ -27,6 +27,19 @@ export async function goToNav(page: Page, name: string): Promise<void> {
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name, exact: true }).click();
 }
 
+/** Abre el menu del usuario (pie del menu lateral); en movil abre antes el menu plegable. */
+export async function openUserMenu(page: Page): Promise<void> {
+  const abrir = page.getByRole("button", { name: "Abrir menú" });
+  if (await abrir.isVisible()) await abrir.click();
+  await page.getByRole("button", { name: /^Menú de usuario/ }).click();
+}
+
+/** Elige una entrada del menu del usuario (Ajustes, Enviar comentario, Salir). */
+export async function goToUserMenu(page: Page, name: string): Promise<void> {
+  await openUserMenu(page);
+  await page.getByRole("menuitem", { name }).click();
+}
+
 /** Crea un inmueble de un usuario directamente en la base y devuelve su id. */
 export async function createPropertyFor(email: string, alias: string): Promise<string> {
   const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
