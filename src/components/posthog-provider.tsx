@@ -6,7 +6,7 @@ import posthog from "posthog-js";
 import { buildPosthogConfig, isRecordingExcluded } from "@/lib/posthog";
 
 /** Inicializa una sola vez; los efectos de los hijos corren antes que los del padre, por eso es comun. */
-function ensureInit(posthogKey: string) {
+export function ensureInit(posthogKey: string) {
   if (!posthog.__loaded) posthog.init(posthogKey, buildPosthogConfig(window.location.pathname));
 }
 
