@@ -2,7 +2,8 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { duplicateLines, validateLeaseProperty, type CollectionLine } from "@/domain/rent-collection";
-import { canModifyTransactions, centsToInput, formatCents } from "@/domain/transaction";
+import { canModifyTransactions, centsToInput, formatCents, isValidDate } from "@/domain/transaction";
+import { findTemplate } from "@/features/recurring/queries";
 import { listLeases } from "@/features/leases/queries";
 import { getProperty } from "@/features/properties/queries";
 import { createCollectionAction } from "@/features/rent-collections/actions";
@@ -18,10 +19,10 @@ export default async function NewCollectionPage({
   searchParams,
 }: {
   params: Promise<{ id: string; leaseId: string }>;
-  searchParams: Promise<{ duplicar?: string }>;
+  searchParams: Promise<{ duplicar?: string; recurrente?: string; fecha?: string }>;
 }) {
   const { id, leaseId } = await params;
-  const { duplicar } = await searchParams;
+  const { duplicar, recurrente, fecha } = await searchParams;
   const p = await getProperty(id);
   const back = `/inmuebles/${id}?pestana=alquiler`;
   // R-MOV-14: un inmueble archivado no admite cobros nuevos.
@@ -60,6 +61,13 @@ export default async function NewCollectionPage({
         .map((line) => ({ serviceType: line.serviceType ?? "", sourceExpenseId: "", amount: centsToInput(line.amountCents) })),
     };
   }
+  // R-REC-24: confirmar una plantilla de alquiler abre el cobro con una sola linea de renta base,
+  // la vigente del contrato, en la fecha de la ocurrencia. La action comprueba que siga pendiente.
+  const template = !source && recurrente && fecha && isValidDate(fecha) ? await findTemplate(recurrente) : null;
+  const recurring = template && template.leaseId === leaseId ? template : null;
+  if (recurring && fecha) {
+    initial = { ...initial, date: fecha, notes: recurring.notes ?? "" };
+  }
   const expenses = await listSourceExpenses(id);
 
   return (
@@ -68,7 +76,9 @@ export default async function NewCollectionPage({
         <ArrowLeft className="size-4" /> <span data-sensitive>{p.alias}</span>
       </Link>
       <div>
-        <h1 className="font-display text-3xl font-semibold">{source ? "Duplicar cobro" : "Nuevo cobro"}</h1>
+        <h1 className="font-display text-3xl font-semibold">
+          {recurring ? "Confirmar cobro recurrente" : source ? "Duplicar cobro" : "Nuevo cobro"}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Contrato de <span data-sensitive>{lease.tenantName}</span>. Categoría: Alquiler. Lo que paga el inquilino: la renta base y los suministros que le repercutes.
         </p>
@@ -82,6 +92,7 @@ export default async function NewCollectionPage({
         submitLabel="Guardar cobro"
         cancelHref={back}
         contractHref={`/inmuebles/${id}/alquiler/${leaseId}/editar`}
+        hiddenFields={recurring && fecha ? { recurringTemplateId: recurring.id, recurringDate: fecha } : undefined}
       />
     </main>
   );

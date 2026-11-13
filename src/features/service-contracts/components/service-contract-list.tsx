@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Pencil, Trash2, CircleOff } from "lucide-react";
+import { ExternalLink, Pencil, Repeat, Trash2, CircleOff } from "lucide-react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,16 @@ function RowActions({ row, propertyId }: { row: ServiceContractRow; propertyId: 
         >
           <Pencil className="size-3.5" /> Editar
         </Link>
+        {/* R-REC-27: con importe de referencia y periodicidad, prellena una plantilla. */}
+        {row.referenceAmountCents !== null && row.periodicity !== null ? (
+          <Link
+            href={`/movimientos/recurrentes/nueva?contrato=${row.id}`}
+            aria-label={`Hacer recurrente ${label}`}
+            className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <Repeat className="size-3.5" /> Hacer recurrente
+          </Link>
+        ) : null}
         {row.endDate === null ? (
           <form
             action={end}

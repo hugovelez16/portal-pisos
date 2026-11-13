@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { decideCategoryRemoval, validateOwnCategoryName } from "@/domain/category";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { category, transaction } from "@/server/db/schema";
+import { category, recurringTemplate, transaction } from "@/server/db/schema";
 import { categoryIdSchema, categorySchema, renameSchema } from "./schema";
 
 export type CategoryState = { message?: string; fieldErrors?: { name?: string; kind?: string }; ok?: boolean } | null;
@@ -80,7 +80,7 @@ export async function renameCategoryAction(id: string, _prev: CategoryState, for
   return { ok: true };
 }
 
-/** R-MOV-41: sin movimientos se borra; con movimientos se archiva. */
+/** R-MOV-41, R-REC-31: sin movimientos ni plantillas se borra; si no, se archiva. */
 export async function removeCategoryAction(id: string): Promise<CategoryState> {
   const actor = await requireUser();
   if (!categoryIdSchema.safeParse(id).success) return { message: "La categoría no existe" };
@@ -96,7 +96,11 @@ export async function removeCategoryAction(id: string): Promise<CategoryState> {
     .select({ total: count() })
     .from(transaction)
     .where(and(eq(transaction.categoryId, id), eq(transaction.ownerId, actor.id)));
-  if (decideCategoryRemoval(usage?.total ?? 0) === "delete") {
+  const [templates] = await db
+    .select({ total: count() })
+    .from(recurringTemplate)
+    .where(and(eq(recurringTemplate.categoryId, id), eq(recurringTemplate.ownerId, actor.id)));
+  if (decideCategoryRemoval((usage?.total ?? 0) + (templates?.total ?? 0)) === "delete") {
     await db.delete(category).where(and(eq(category.id, id), eq(category.ownerId, actor.id)));
   } else {
     await db
