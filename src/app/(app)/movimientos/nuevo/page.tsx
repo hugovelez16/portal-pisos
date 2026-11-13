@@ -71,7 +71,13 @@ export default async function NewTransactionPage({
         contracts={options.contracts}
         submitLabel="Guardar movimiento"
         cancelHref="/movimientos"
-        hiddenFields={recurring && fecha ? { recurringTemplateId: recurring.id, recurringDate: fecha } : undefined}
+        hiddenFields={
+          recurring && fecha
+            ? { recurringTemplateId: recurring.id, recurringDate: fecha }
+            : source
+              ? { source: "duplicate" }
+              : undefined
+        }
       />
     </main>
   );

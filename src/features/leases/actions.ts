@@ -2,6 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { withEvent } from "@/lib/posthog";
 import { canCreateLease, canModifyLease } from "@/domain/lease";
 import { canBeLeaseHolder } from "@/domain/tenant";
 import { findProperty } from "@/features/properties/queries";
@@ -45,7 +46,7 @@ export async function createLeaseAction(propertyId: string, _prev: LeaseFormStat
   await getDb()
     .insert(lease)
     .values({ ...parsed.data, propertyId: found.id, ownerId: actor.id });
-  redirect(`/inmuebles/${found.id}?pestana=alquiler`);
+  redirect(withEvent(`/inmuebles/${found.id}?pestana=alquiler`, "lease_created"));
 }
 
 /** R-ALQ-02: la actualizacion nunca toca `owner_id` ni `propertyId`. R-ALQ-16: archivado es solo lectura. */

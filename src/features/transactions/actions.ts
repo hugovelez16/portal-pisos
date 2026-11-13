@@ -2,6 +2,7 @@
 
 import { and, eq, isNull, or } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { withEvent } from "@/lib/posthog";
 import { categoryMatchesKind, type Kind } from "@/domain/category";
 import { validateContractLink } from "@/domain/service-contract";
 import { canModifyTransactions } from "@/domain/transaction";
@@ -93,9 +94,12 @@ export async function createTransactionAction(_prev: TransactionFormState, formD
   const { amount, ...rest } = parsed.data;
   const values = { ...rest, amountCents: amount, ownerId: actor.id };
   const occurrence = parseOccurrenceFields(formData);
+  const kind = parsed.data.kind;
   if (occurrence === null) {
     await getDb().insert(transaction).values(values);
-    redirect("/movimientos");
+    // El campo oculto `source` solo lo pone el formulario de duplicar; cualquier otro valor cuenta como manual.
+    const source = formData.get("source") === "duplicate" ? "duplicate" : "manual";
+    redirect(withEvent("/movimientos", "transaction_created", { kind, source }));
   }
   try {
     await getDb().transaction(async (tx) => {
@@ -109,7 +113,7 @@ export async function createTransactionAction(_prev: TransactionFormState, formD
     if (error instanceof ClaimError) return fail(formData, { message: error.message });
     throw error;
   }
-  redirect("/movimientos");
+  redirect(withEvent("/movimientos", "transaction_created", { kind, source: "recurring" }));
 }
 
 /** R-MOV-01: la actualizacion nunca toca `owner_id`. R-MOV-04: el de otro usuario no existe. */

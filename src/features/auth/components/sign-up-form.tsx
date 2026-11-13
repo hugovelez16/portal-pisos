@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PASSWORD_MIN_LENGTH } from "@/domain/password";
 import { authClient } from "@/lib/auth-client";
+import { track } from "@/lib/track";
 import { signUpSchema } from "../schema";
 import { ResendVerification } from "./resend-verification";
 
@@ -35,6 +36,7 @@ export function SignUpForm() {
       setError("No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo");
       return;
     }
+    track("account_created", { method: "email" });
     setSentTo(parsed.data.email);
   }
 

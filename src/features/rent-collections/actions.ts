@@ -2,6 +2,7 @@
 
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { withEvent } from "@/lib/posthog";
 import {
   RENT_CATEGORY_CODE,
   collectionTotal,
@@ -137,7 +138,7 @@ export async function createCollectionAction(
     if (error instanceof ClaimError) return { message: error.message };
     throw error;
   }
-  redirect(`/inmuebles/${propertyId}?pestana=movimientos`);
+  redirect(withEvent(`/inmuebles/${propertyId}?pestana=movimientos`, "rent_collection_created"));
 }
 
 /** R-MOV-01: la actualizacion nunca toca `owner_id`, inmueble ni contrato. R-MOV-04: el de otro usuario no existe. */

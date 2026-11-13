@@ -3,6 +3,7 @@
 import { and, eq, isNull, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { withEvent } from "@/lib/posthog";
 import { categoryMatchesKind, type Kind } from "@/domain/category";
 import { nextDateAfterEdit, validateLeaseTemplate } from "@/domain/recurring";
 import { RENT_CATEGORY_CODE } from "@/domain/rent-collection";
@@ -98,7 +99,9 @@ export async function createTemplateAction(_prev: TemplateFormState, formData: F
   await getDb()
     .insert(recurringTemplate)
     .values({ ...columns(prepared.values), ownerId: actor.id, nextDate: prepared.values.startDate });
-  redirect(LIST_PATH);
+  const { leaseId, serviceContractId } = prepared.values;
+  const origin = leaseId ? "lease" : serviceContractId ? "service_contract" : "own";
+  redirect(withEvent(LIST_PATH, "recurring_template_created", { origin }));
 }
 
 /** Plantilla propia y de un inmueble sin archivar (R-REC-04, R-REC-26). */
