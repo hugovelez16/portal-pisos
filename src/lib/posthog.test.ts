@@ -89,7 +89,7 @@ describe("marca data-sensitive en los componentes de datos", () => {
     ["app/(app)/inmuebles/[id]/page.tsx", /<dd data-sensitive/],
     ["app/(app)/inquilinos/page.tsx", /data-sensitive[^>]*>\{t\.name\}/],
     ["app/(app)/contactos/page.tsx", /data-sensitive>\{c\.name\}/],
-    ["components/app-shell.tsx", /data-sensitive[^>]*>\{userName\}/],
+    ["components/user-menu.tsx", /data-sensitive[^>]*>\{userName\}/],
     ["features/notices/components/notice-list.tsx", /data-sensitive>\{notice\.propertyAlias\}/],
     ["app/(app)/inmuebles/[id]/page.tsx", /<p data-sensitive[^>]*>\s*\{p\.streetType\}/],
     ["features/leases/components/lease-list.tsx", /<p data-sensitive[^>]*>\s*\{formatDate\(row\.startDate\)/],
