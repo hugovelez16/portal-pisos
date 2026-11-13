@@ -2,7 +2,7 @@ import { hashPassword } from "better-auth/crypto";
 import type { Locator, Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
-import { testPassword } from "../src/test/passwords";
+import { testPassword } from "../../src/test/passwords";
 
 export const ADMIN_EMAIL = "admin-e2e@example.com";
 export const PASSWORD = process.env.E2E_PASSWORD ?? testPassword();
