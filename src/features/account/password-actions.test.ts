@@ -16,6 +16,8 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { addPasswordAction, changePasswordAction } from "./password-actions";
 
+const TOO_SHORT = "corta"; // 5 caracteres, menos que el minimo de R-USR-38
+
 function form(values: Record<string, string>): FormData {
   const data = new FormData();
   for (const [key, value] of Object.entries(values)) data.set(key, value);
@@ -50,7 +52,7 @@ describe("changePasswordAction", () => {
   });
   // R-USR-38, R-USR-61: la entrada se valida antes de llamar a Better Auth
   it("rechaza una nueva corta o distinta sin llamar a Better Auth", async () => {
-    const short = await changePasswordAction(null, form({ ...valid, password: "corta", confirm: "corta" }));
+    const short = await changePasswordAction(null, form({ ...valid, password: TOO_SHORT, confirm: TOO_SHORT }));
     expect(short?.fieldErrors?.password).toBeDefined();
     const diff = await changePasswordAction(null, form({ ...valid, confirm: "otra-distinta-1" }));
     expect(diff?.fieldErrors?.confirm).toBeDefined();
@@ -75,7 +77,7 @@ describe("addPasswordAction", () => {
   });
   // R-USR-38, R-USR-63
   it("rechaza corta o distinta sin llamar a Better Auth", async () => {
-    expect((await addPasswordAction(null, form({ password: "corta", confirm: "corta" })))?.fieldErrors?.password).toBeDefined();
+    expect((await addPasswordAction(null, form({ password: TOO_SHORT, confirm: TOO_SHORT })))?.fieldErrors?.password).toBeDefined();
     expect((await addPasswordAction(null, form({ password: "clave-nueva-1234", confirm: "x" })))?.fieldErrors?.confirm).toBeDefined();
     expect(setPassword).not.toHaveBeenCalled();
   });

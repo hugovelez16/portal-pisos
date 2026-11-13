@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { addPasswordSchema, changePasswordSchema, noticeSchema, profileSchema } from "./schema";
 
+const TOO_SHORT = "corta"; // 5 caracteres, menos que el minimo de R-USR-38
+
 describe("profileSchema", () => {
   // R-USR-46: name obligatorio y sin espacios en los extremos
   it("recorta el nombre", () => {
@@ -56,7 +58,7 @@ describe("addPasswordSchema", () => {
     });
   });
   it("rechaza corta o distinta", () => {
-    expect(addPasswordSchema.safeParse({ password: "corta", confirm: "corta" }).success).toBe(false);
+    expect(addPasswordSchema.safeParse({ password: TOO_SHORT, confirm: TOO_SHORT }).success).toBe(false);
     expect(addPasswordSchema.safeParse({ password: "clave-nueva-1234", confirm: "x" }).success).toBe(false);
   });
 });
