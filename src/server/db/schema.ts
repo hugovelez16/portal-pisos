@@ -335,6 +335,66 @@ export const rentCollectionLine = pgTable(
 );
 
 /**
+ * Plantilla recurrente (R-REC-01 a R-REC-32, docs/dominio/recurrente.md). Propone movimientos; nunca
+ * los crea sola (R-REC-19). Borrar el inmueble, el contrato enlazado o la cuenta la borra (R-REC-30).
+ */
+export const recurringTemplate = pgTable(
+  "recurring_template",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // R-REC-01: dueño = usuario de la sesion; no cambia.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id")
+      .notNull()
+      .references(() => property.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    // R-REC-31: la categoria usada por una plantilla se archiva, no se borra.
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => category.id, { onDelete: "no action" }),
+    // R-REC-07, R-REC-12: centimos; vacio solo con `lease_id`.
+    amountCents: bigint("amount_cents", { mode: "number" }),
+    periodicity: text("periodicity").notNull(),
+    dayOfMonth: integer("day_of_month").notNull(),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    endDate: date("end_date", { mode: "string" }),
+    serviceContractId: uuid("service_contract_id").references(() => serviceContract.id, { onDelete: "cascade" }),
+    leaseId: uuid("lease_id").references(() => lease.id, { onDelete: "cascade" }),
+    notes: text("notes"),
+    nextDate: date("next_date", { mode: "string" }).notNull(),
+    paused: boolean("paused").notNull().default(false),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("recurring_template_owner_id_idx").on(table.ownerId),
+    index("recurring_template_property_id_idx").on(table.propertyId),
+    index("recurring_template_category_id_idx").on(table.categoryId),
+    index("recurring_template_service_contract_id_idx").on(table.serviceContractId),
+    index("recurring_template_lease_id_idx").on(table.leaseId),
+    check("recurring_template_kind_check", sql`${table.kind} in ('income', 'expense')`),
+    check(
+      "recurring_template_periodicity_check",
+      sql`${table.periodicity} in ('monthly', 'bimonthly', 'quarterly', 'semiannual', 'annual')`,
+    ),
+    // R-REC-09
+    check("recurring_template_day_check", sql`${table.dayOfMonth} between 1 and 31`),
+    // R-REC-10
+    check("recurring_template_dates_check", sql`${table.endDate} is null or ${table.endDate} >= ${table.startDate}`),
+    // R-REC-11: como mucho un contrato enlazado.
+    check("recurring_template_one_contract_check", sql`${table.serviceContractId} is null or ${table.leaseId} is null`),
+    // R-REC-07, R-REC-12: importe mayor que 0, y sin importe solo la plantilla de alquiler (ingreso mensual).
+    check("recurring_template_amount_check", sql`${table.amountCents} is null or ${table.amountCents} > 0`),
+    check(
+      "recurring_template_lease_check",
+      sql`(${table.leaseId} is null and ${table.amountCents} is not null) or (${table.leaseId} is not null and ${table.amountCents} is null and ${table.kind} = 'income' and ${table.periodicity} = 'monthly')`,
+    ),
+  ],
+);
+
+/**
  * Rol de contacto (R-CON-24 a R-CON-27, docs/dominio/contacto.md). Base: `owner_id` nulo y `code` con
  * valor (se siembra en la migracion). Propio: al reves. Borrar la cuenta borra los propios (R-CON-20).
  */
