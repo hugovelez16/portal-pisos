@@ -50,9 +50,10 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   el nombre de ninguna categoría base.
 - **R-MOV-40.** Una categoría propia se puede renombrar; el nombre nuevo
   cumple R-MOV-24 y R-MOV-39, y sus movimientos no cambian.
-- **R-MOV-41.** Una categoría propia sin movimientos se puede borrar. Una con
-  movimientos no se borra, se archiva: deja de ofrecerse para movimientos
-  nuevos y sus movimientos la conservan.
+- **R-MOV-41.** Una categoría propia sin movimientos ni plantillas
+  recurrentes se puede borrar. Una con movimientos o plantillas (R-REC-31) no
+  se borra, se archiva: deja de ofrecerse para movimientos nuevos y sus
+  movimientos la conservan.
 
 ## Casos límite
 

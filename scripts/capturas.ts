@@ -4,7 +4,7 @@
  * cuenta de demo (`npm run db:seed-demo`) y `npx playwright install chromium`.
  * Uso: `DEMO_PASSWORD=<clave> npm run capturas` (la misma clave del seed).
  */
-import { chromium, type Page } from "@playwright/test";
+import { chromium, type Locator, type Page } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import postgres from "postgres";
 import sharp from "sharp";
@@ -57,23 +57,41 @@ async function main(): Promise<void> {
   assertDemoSeedAllowed(process.env);
   if (!DEMO_PASSWORD) throw new Error("Define DEMO_PASSWORD con la clave con la que sembraste la demo.");
   const { propertyId, leaseId, collectionId } = await demoIds();
-  const shots: { name: string; path: string }[] = [
+  // Paginas completas a 1280 x 800 y detalles recortados por elemento a doble densidad (#180).
+  const shots: { name: string; path: string; element?: (page: Page) => Locator }[] = [
     { name: "panel", path: "/panel" },
-    { name: "inmueble", path: `/inmuebles/${propertyId}?pestana=servicios` },
-    { name: "movimientos", path: "/movimientos" },
     { name: "cobro", path: `/inmuebles/${propertyId}/alquiler/${leaseId}/cobro/${collectionId}/editar` },
     { name: "resumen", path: "/resumen" },
+    { name: "avisos", path: "/panel", element: (page) => page.locator('section[aria-label="Avisos"]') },
+    { name: "pendientes", path: "/panel", element: (page) => page.locator('section[aria-label="Pendientes"]') },
+    {
+      name: "cobro-lineas",
+      path: `/inmuebles/${propertyId}/alquiler/${leaseId}/cobro/${collectionId}/editar`,
+      element: (page) => page.getByTestId("collection-total").locator("xpath=../.."),
+    },
   ];
 
   await mkdir(OUT_DIR, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined });
   try {
-    const context = await browser.newContext({ baseURL: BASE_URL, viewport: VIEWPORT, colorScheme: "light", locale: "es-ES" });
-    const page = await context.newPage();
-    await login(page);
+    const pages = new Map<number, Page>();
+    for (const deviceScaleFactor of [1, 2]) {
+      const context = await browser.newContext({
+        baseURL: BASE_URL,
+        viewport: VIEWPORT,
+        deviceScaleFactor,
+        colorScheme: "light",
+        locale: "es-ES",
+      });
+      const page = await context.newPage();
+      await login(page);
+      pages.set(deviceScaleFactor, page);
+    }
     for (const shot of shots) {
+      const page = pages.get(shot.element ? 2 : 1)!;
       await page.goto(shot.path, { waitUntil: "networkidle" });
-      const webp = await toWebp(await page.screenshot({ type: "png" }));
+      const png = shot.element ? await shot.element(page).screenshot({ type: "png" }) : await page.screenshot({ type: "png" });
+      const webp = await toWebp(png);
       await writeFile(`${OUT_DIR}/${shot.name}.webp`, webp);
       console.log(`[INFO] ${OUT_DIR}/${shot.name}.webp (${Math.round(webp.length / 1024)} KB)`);
     }

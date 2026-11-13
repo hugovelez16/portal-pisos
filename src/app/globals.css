@@ -93,6 +93,15 @@
   --radius-xl: 12px;
 }
 
+/* Papel pautado: motivo de la marca para paneles de marca (base.css, #68; landing, #180). */
+@utility pautado {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    color-mix(in srgb, var(--primary) 18%, transparent) 31px 32px
+  );
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -1,8 +1,7 @@
-import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { AddPasswordForm, ChangePasswordForm } from "@/features/account/components/access-forms";
 import { NoticeDaysForm, ProfileForm } from "@/features/account/components/account-forms";
 import { CategoriesPanel } from "@/features/categories/components/categories-panel";
+import { ExportButton } from "@/features/account/components/export-button";
 import { DeleteAccount } from "@/features/account/components/delete-account";
 import { getExpiryNoticeDays, getSignInMethods } from "@/features/account/queries";
 import { requireUser } from "@/server/auth/authorization";
@@ -72,12 +71,7 @@ export default async function SettingsPage() {
               categorías. Se abre en Excel o LibreOffice. No incluye tu contraseña.
             </p>
           </div>
-          <Button asChild variant="outline" className="shrink-0">
-            {/* R-USR-29, R-USR-45: siempre la cuenta de la sesion. */}
-            <a href="/ajustes/exportar" download>
-              <Download /> Descargar ZIP
-            </a>
-          </Button>
+          <ExportButton />
         </div>
       </section>
 

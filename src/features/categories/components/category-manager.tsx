@@ -14,7 +14,12 @@ import {
   type CategoryState,
 } from "../actions";
 
-type Row = { id: string; name: string; kind: "income" | "expense"; archived: boolean; transactions: number };
+type Row = { id: string; name: string; kind: "income" | "expense"; archived: boolean; transactions: number; templates: number };
+
+/** R-MOV-41, R-REC-31: con movimientos o plantillas recurrentes se archiva en vez de borrarse. */
+function inUse(row: Row): boolean {
+  return row.transactions > 0 || row.templates > 0;
+}
 
 export function CreateCategoryForm() {
   const ref = useRef<HTMLFormElement>(null);
@@ -79,14 +84,14 @@ function CategoryRow({ row }: { row: Row }) {
             action={remove}
             onSubmit={(event) => {
               const text =
-                row.transactions > 0
+                inUse(row)
                   ? `¿Archivar ${row.name}? Deja de ofrecerse para movimientos nuevos y los existentes la conservan.`
                   : `¿Borrar ${row.name}?`;
               if (!window.confirm(text)) event.preventDefault();
             }}
           >
-            <Button type="submit" variant="outline" size="sm" disabled={removing} aria-label={`${row.transactions > 0 ? "Archivar" : "Borrar"} ${row.name}`}>
-              <Trash2 /> {row.transactions > 0 ? "Archivar" : "Borrar"}
+            <Button type="submit" variant="outline" size="sm" disabled={removing} aria-label={`${inUse(row) ? "Archivar" : "Borrar"} ${row.name}`}>
+              <Trash2 /> {inUse(row) ? "Archivar" : "Borrar"}
             </Button>
           </form>
         )}

@@ -1,6 +1,6 @@
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { serviceContract, transaction } from "./schema";
+import { recurringTemplate, serviceContract, transaction } from "./schema";
 
 function onDelete(table: Parameters<typeof getTableConfig>[0], column: string): string | undefined {
   return getTableConfig(table).foreignKeys.find((fk) => fk.reference().columns.some((c) => c.name === column))?.onDelete;
@@ -18,5 +18,19 @@ describe("claves foraneas de contrato de servicio", () => {
   // R-INM-14: borrar el inmueble borra sus contratos solo si la action lo permite (cascade en BD).
   it("property_id cae con el inmueble (la action lo rechaza antes con contratos)", () => {
     expect(onDelete(serviceContract, "property_id")).toBe("cascade");
+  });
+});
+
+describe("claves foraneas de plantilla recurrente", () => {
+  // R-REC-30: borrar el inmueble, el contrato enlazado o la cuenta borra sus plantillas.
+  it("caen con el inmueble, los contratos y la cuenta", () => {
+    expect(onDelete(recurringTemplate, "property_id")).toBe("cascade");
+    expect(onDelete(recurringTemplate, "service_contract_id")).toBe("cascade");
+    expect(onDelete(recurringTemplate, "lease_id")).toBe("cascade");
+    expect(onDelete(recurringTemplate, "owner_id")).toBe("cascade");
+  });
+  // R-REC-31: la categoria usada no se borra (la action la archiva).
+  it("category_id no borra en cascada", () => {
+    expect(onDelete(recurringTemplate, "category_id")).toBe("no action");
   });
 });

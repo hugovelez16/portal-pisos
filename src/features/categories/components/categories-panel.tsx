@@ -17,6 +17,7 @@ export async function CategoriesPanel() {
             kind: c.kind as "income" | "expense",
             archived: c.archivedAt !== null,
             transactions: c.transactions,
+            templates: c.templates,
           }))}
         />
       </section>

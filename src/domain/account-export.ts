@@ -99,6 +99,23 @@ export type AccountExportData = {
     sourceExpenseId: Text;
     position: number;
   }[];
+  recurringTemplates: {
+    id: string;
+    propertyId: string;
+    kind: string;
+    categoryId: string;
+    amountCents: number | null;
+    periodicity: string;
+    dayOfMonth: number;
+    startDate: string;
+    endDate: Text;
+    serviceContractId: Text;
+    leaseId: Text;
+    notes: Text;
+    nextDate: string;
+    paused: boolean;
+    createdAt: Date;
+  }[];
   categories: { id: string; name: string; kind: string; archivedAt: Stamp; createdAt: Date }[];
   contacts: {
     id: string;
@@ -230,6 +247,25 @@ const RENT_COLLECTION_LINE: Columns<Row<"rentCollectionLines">> = [
   ["posición", (r) => raw(String(r.position))],
 ];
 
+// R-REC-32: una fila por plantilla recurrente.
+const RECURRING_TEMPLATE: Columns<Row<"recurringTemplates">> = [
+  ["id", (r) => raw(r.id)],
+  ["inmueble", (r) => raw(r.propertyId)],
+  ["tipo", (r) => raw(r.kind)],
+  ["id de categoría", (r) => raw(r.categoryId)],
+  ["importe", (r) => cents(r.amountCents)],
+  ["periodicidad", (r) => raw(r.periodicity)],
+  ["día del mes", (r) => raw(String(r.dayOfMonth))],
+  ["primera fecha", (r) => raw(r.startDate)],
+  ["fecha de fin", (r) => raw(r.endDate)],
+  ["contrato de servicio", (r) => raw(r.serviceContractId)],
+  ["contrato de alquiler", (r) => raw(r.leaseId)],
+  ["notas", (r) => r.notes],
+  ["próxima fecha", (r) => raw(r.nextDate)],
+  ["pausada", (r) => raw(r.paused ? "sí" : "no")],
+  ["creada el", (r) => stamp(r.createdAt)],
+];
+
 const CATEGORY: Columns<Row<"categories">> = [
   ["id", (r) => raw(r.id)],
   ["nombre", (r) => r.name],
@@ -281,6 +317,7 @@ export function buildAccountExport(data: AccountExportData): ExportFile[] {
     csvFile("contratos-alquiler.csv", LEASE, data.leases),
     csvFile("movimientos.csv", TRANSACTION, data.transactions),
     csvFile("lineas-cobro.csv", RENT_COLLECTION_LINE, data.rentCollectionLines),
+    csvFile("plantillas-recurrentes.csv", RECURRING_TEMPLATE, data.recurringTemplates),
     csvFile("categorias.csv", CATEGORY, data.categories),
     csvFile("contactos.csv", CONTACT, data.contacts),
     csvFile("roles-contacto.csv", CONTACT_ROLE, data.contactRoles),

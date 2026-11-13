@@ -2,6 +2,7 @@
 
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { withEvent } from "@/lib/posthog";
 import {
   DELETE_BLOCKED_MESSAGE,
   canArchiveProperty,
@@ -50,7 +51,7 @@ export async function createPropertyAction(_prev: PropertyFormState, formData: F
     }
     throw error;
   }
-  redirect(`/inmuebles/${id}`);
+  redirect(withEvent(`/inmuebles/${id}`, "property_created"));
 }
 
 /** R-INM-03: la actualizacion nunca toca `owner_id`. R-INM-23: archivado es solo lectura. */

@@ -5,6 +5,18 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-13
+
+### Añadido
+
+- Novedades para usuarios: `/novedades` muestra a todos notas en lenguaje llano por versión (Nuevo, Mejorado y Corregido, de la más nueva a la más antigua, sin "En desarrollo"), escritas en `src/content/novedades.ts` en cada release, y el `CHANGELOG.md` técnico pasa a la pestaña "Changelog técnico" (`?vista=tecnico`), solo para admins (`canViewTechnicalChangelog`, R-USR-16); un usuario normal que fuerza la URL ve las notas; el skill `release` incluye el paso de redactar la entrada (#178)
+- Apuntes recurrentes: plantillas por inmueble (`/movimientos/recurrentes`: lista, alta, edición, pausa y borrado) que proponen los movimientos periódicos en su fecha, con periodicidades mensual, bimestral, trimestral, semestral y anual, día del mes (último día si el mes es más corto), primera fecha y fin opcional; las pendientes salen en el panel y en `/movimientos`, una por periodo atrasado, y la más antigua se confirma con el formulario de alta prellenado y editable (crea el movimiento y avanza la serie en la misma transacción) u omite; nada se apunta solo; "Hacer recurrente" en los contratos de servicio con importe y periodicidad y en los contratos de alquiler vigentes, cuya plantilla confirma un cobro con una sola línea de renta base vigente; el ZIP de exportación incluye `plantillas-recurrentes.csv`, la cuenta, el inmueble o el contrato borrados se llevan sus plantillas y una categoría usada por una plantilla se archiva en vez de borrarse; reglas `R-REC-01` a `R-REC-32` en `docs/dominio/recurrente.md`, que sustituyen P3b (#21)
+- Métricas de uso en PostHog: se envían siete eventos de negocio (`account_created`, `property_created`, `transaction_created`, `rent_collection_created`, `recurring_template_created`, `lease_created` y `account_export_downloaded`) solo tras guardar con éxito y con las propiedades justas (método de alta, tipo y origen del movimiento, origen de la plantilla); nunca importes, nombres, direcciones, documentos, emails, notas ni ids de registros; sin clave de PostHog no se envía nada y en `/admin` tampoco; sin dependencias nuevas ni cambios en la CSP; textos de privacidad y cookies ajustados (#176)
+
+### Cambiado
+
+- Landing más visual (propuesta A "Editorial" de `docs/diseno/prototipos/propuestas/landing.html`): cabecera fija con "Crear cuenta gratis" como CTA principal (también en el hero y en la banda final, hacia `/registro`) y "Entrar" y "Ya tengo cuenta" como enlaces secundarios; hero con el panel en un marco de navegador hecho con CSS y el cobro superpuesto, cómo funciona en 3 pasos, funciones en filas alternas de captura y texto (apuntes recurrentes, avisos de vencimiento, cobro y resumen), privacidad, preguntas frecuentes con `<details>` y banda final; solo la imagen del hero se precarga; la cuenta de demo siembra plantillas recurrentes con pendientes y `npm run capturas` genera también los detalles `avisos`, `pendientes` y `cobro-lineas` a doble densidad (dejan de usarse `inmueble` y `movimientos`); sin dependencias nuevas ni cambios en la CSP (#180)
+
 ## [0.2.0] - 2026-11-13
 
 ### Añadido

@@ -44,6 +44,12 @@ gh pr list --repo hugovelez16/portal-pisos --base develop --state open
    - añade encima un `## [Unreleased]` vacío.
 
    Es la excepción a la regla 4: este PR no añade una línea nueva.
+   - Redacta también la entrada de la versión en `src/content/novedades.ts`
+     (versión, fecha ISO y grupos Nuevo, Mejorado y Corregido, de 3 a 11
+     puntos en total), a partir de `[X.Y.Z]`, en lenguaje llano y sin detalles
+     internos (límites, CSP, contenedores, CI, IDs de reglas, rutas de código;
+     la seguridad sale como "Mejoras de seguridad"). La nueva entrada va la
+     primera de la lista. Se escribe en cada release, no en cada PR.
 4. Commit: `chore(release): prepara vX.Y.Z`, sin `Co-Authored-By` ni pies de
    atribución (AGENTS.md regla 3).
 5. Push de la rama y PR a `develop` con `Closes #<n>`. Merge con squash solo si

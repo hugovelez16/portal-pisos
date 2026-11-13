@@ -36,6 +36,8 @@ type Props = {
   cancelHref: string;
   /** Alta rapida: solo los campos obligatorios. */
   compact?: boolean;
+  /** R-REC-22: campos ocultos de la ocurrencia que se confirma. */
+  hiddenFields?: Record<string, string>;
 };
 
 const RECEIPT_HINT = "Un enlace a tu nube. No lo abrimos ni comprobamos.";
@@ -57,6 +59,7 @@ export function TransactionForm({
   submitLabel,
   cancelHref,
   compact,
+  hiddenFields = {},
 }: Props) {
   const [state, formAction, pending] = useActionState(action, null);
   const errors = state?.fieldErrors ?? {};
@@ -74,6 +77,9 @@ export function TransactionForm({
 
   return (
     <form action={formAction} className="grid gap-4" noValidate>
+      {Object.entries(hiddenFields).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       {state?.message ? (
         <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
           {state.message}

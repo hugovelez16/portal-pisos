@@ -1,7 +1,7 @@
-import { and, asc, count, eq, isNull, or } from "drizzle-orm";
+import { and, asc, countDistinct, eq, isNull, or } from "drizzle-orm";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { category, transaction } from "@/server/db/schema";
+import { category, recurringTemplate, transaction } from "@/server/db/schema";
 
 export type Category = typeof category.$inferSelect;
 
@@ -16,15 +16,19 @@ export async function listCategories(options: { includeArchived?: boolean } = {}
     .orderBy(asc(category.kind), asc(category.name));
 }
 
-/** R-MOV-41: categorias propias con su numero de movimientos. */
-export async function listOwnCategoriesWithUsage(): Promise<(Category & { transactions: number })[]> {
+/** R-MOV-41, R-REC-31: categorias propias con su numero de movimientos y de plantillas recurrentes. */
+export async function listOwnCategoriesWithUsage(): Promise<(Category & { transactions: number; templates: number })[]> {
   const actor = await requireUser();
   const rows = await getDb()
-    .select({ category, transactions: count(transaction.id) })
+    .select({ category, transactions: countDistinct(transaction.id), templates: countDistinct(recurringTemplate.id) })
     .from(category)
     .leftJoin(transaction, and(eq(transaction.categoryId, category.id), eq(transaction.ownerId, actor.id)))
+    .leftJoin(
+      recurringTemplate,
+      and(eq(recurringTemplate.categoryId, category.id), eq(recurringTemplate.ownerId, actor.id)),
+    )
     .where(eq(category.ownerId, actor.id))
     .groupBy(category.id)
     .orderBy(asc(category.kind), asc(category.name));
-  return rows.map((row) => ({ ...row.category, transactions: row.transactions }));
+  return rows.map((row) => ({ ...row.category, transactions: row.transactions, templates: row.templates }));
 }

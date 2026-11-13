@@ -2,12 +2,16 @@
 
 import { and, eq, isNull, or } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { withEvent } from "@/lib/posthog";
 import { categoryMatchesKind, type Kind } from "@/domain/category";
 import { validateContractLink } from "@/domain/service-contract";
 import { canModifyTransactions } from "@/domain/transaction";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
 import { category, serviceContract, transaction } from "@/server/db/schema";
+import { parseOccurrenceFields } from "@/features/recurring/schema";
+import { claimOccurrence } from "@/features/recurring/state";
+import { todayInSpain } from "./options";
 import { findOwnedProperty, findTransaction } from "./queries";
 import { formValues, parseTransactionForm, type FieldErrors } from "./schema";
 
@@ -73,7 +77,13 @@ async function checkReferences(
   return null;
 }
 
-/** R-MOV-01: el dueño es el usuario de la sesion. Tambien sirve para duplicar (R-MOV-26, R-MOV-27). */
+class ClaimError extends Error {}
+
+/**
+ * R-MOV-01: el dueño es el usuario de la sesion. Tambien sirve para duplicar (R-MOV-26, R-MOV-27)
+ * y para confirmar una plantilla recurrente (R-REC-21, R-REC-22): con los campos ocultos de la
+ * ocurrencia, el alta y el avance de `nextDate` van en la misma transaccion.
+ */
 export async function createTransactionAction(_prev: TransactionFormState, formData: FormData): Promise<TransactionFormState> {
   const actor = await requireUser();
   const parsed = parseTransactionForm(formData);
@@ -82,8 +92,28 @@ export async function createTransactionAction(_prev: TransactionFormState, formD
   if (problem) return fail(formData, problem);
 
   const { amount, ...rest } = parsed.data;
-  await getDb().insert(transaction).values({ ...rest, amountCents: amount, ownerId: actor.id });
-  redirect("/movimientos");
+  const values = { ...rest, amountCents: amount, ownerId: actor.id };
+  const occurrence = parseOccurrenceFields(formData);
+  const kind = parsed.data.kind;
+  if (occurrence === null) {
+    await getDb().insert(transaction).values(values);
+    // El campo oculto `source` solo lo pone el formulario de duplicar; cualquier otro valor cuenta como manual.
+    const source = formData.get("source") === "duplicate" ? "duplicate" : "manual";
+    redirect(withEvent("/movimientos", "transaction_created", { kind, source }));
+  }
+  try {
+    await getDb().transaction(async (tx) => {
+      const claim = await claimOccurrence(tx, actor.id, occurrence, todayInSpain());
+      if (!claim.ok) throw new ClaimError(claim.message);
+      // R-REC-24: la plantilla de alquiler se confirma como cobro, con su linea de renta base.
+      if (claim.template.leaseId) throw new ClaimError("Esta plantilla se confirma como cobro de alquiler");
+      await tx.insert(transaction).values(values);
+    });
+  } catch (error) {
+    if (error instanceof ClaimError) return fail(formData, { message: error.message });
+    throw error;
+  }
+  redirect(withEvent("/movimientos", "transaction_created", { kind, source: "recurring" }));
 }
 
 /** R-MOV-01: la actualizacion nunca toca `owner_id`. R-MOV-04: el de otro usuario no existe. */

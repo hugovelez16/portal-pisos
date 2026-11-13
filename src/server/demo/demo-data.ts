@@ -106,6 +106,22 @@ export type DemoTransaction = {
   lines: DemoLine[];
 };
 
+/** Plantilla recurrente de la demo (#21, R-REC-01 a R-REC-32), con pendientes hoy para las capturas (#180). */
+export type DemoRecurringTemplate = {
+  key: string;
+  propertyKey: string;
+  kind: "income" | "expense";
+  categoryCode: string;
+  amountCents: number | null;
+  periodicity: "monthly";
+  dayOfMonth: number;
+  startDate: string;
+  nextDate: string;
+  serviceContractKey: string | null;
+  leaseKey: string | null;
+  notes: string | null;
+};
+
 export type DemoData = {
   user: { email: string; name: string };
   properties: DemoProperty[];
@@ -114,6 +130,7 @@ export type DemoData = {
   serviceContracts: DemoServiceContract[];
   leases: DemoLease[];
   transactions: DemoTransaction[];
+  recurringTemplates: DemoRecurringTemplate[];
 };
 
 type Ymd = { y: number; m: number };
@@ -656,8 +673,58 @@ export function buildDemoData(today: string): DemoData {
     }
   }
 
+  // Plantillas recurrentes (R-REC-12): series ya avanzadas, no recien creadas, asi que `nextDate` no es
+  // `startDate` (R-REC-15 rige el alta). La hipoteca va al dia; el alquiler de Malasana y la comunidad de
+  // Ruzafa tienen pendiente el periodo de este mes, que por eso no se siembra (R-REC-17, R-REC-19).
+  const current = `${now.y}-${pad(now.m)}`;
+  const recurringTemplates: DemoRecurringTemplate[] = [
+    {
+      key: "alcala-hipoteca",
+      propertyKey: "alcala",
+      kind: "expense",
+      categoryCode: "mortgage",
+      amountCents: 41500,
+      periodicity: "monthly",
+      dayOfMonth: 1,
+      startDate: dateAt(now, -11, 1),
+      nextDate: dateAt(now, 1, 1),
+      serviceContractKey: null,
+      leaseKey: null,
+      notes: "Cuota de la hipoteca",
+    },
+    {
+      key: "malasana-alquiler",
+      propertyKey: "malasana",
+      kind: "income",
+      categoryCode: "rent",
+      amountCents: null,
+      periodicity: "monthly",
+      dayOfMonth: 5,
+      startDate: dateAt(now, -11, 5),
+      nextDate: dateAt(now, 0, 5),
+      serviceContractKey: null,
+      leaseKey: "malasana-karim",
+      notes: null,
+    },
+    {
+      key: "ruzafa-comunidad",
+      propertyKey: "ruzafa",
+      kind: "expense",
+      categoryCode: "community",
+      amountCents: 11000,
+      periodicity: "monthly",
+      dayOfMonth: 1,
+      startDate: dateAt(now, -11, 1),
+      nextDate: dateAt(now, 0, 1),
+      serviceContractKey: "ruzafa-comunidad",
+      leaseKey: null,
+      notes: null,
+    },
+  ];
+  const pendingKeys = new Set([`cobro-malasana-karim-${current}`, `ruzafa-comunidad-${current}`]);
+
   // Nunca se siembran apuntes posteriores a hoy.
-  const upToToday = transactions.filter((tx) => tx.date <= today);
+  const upToToday = transactions.filter((tx) => tx.date <= today && !pendingKeys.has(tx.key));
   const keys = new Set(upToToday.map((tx) => tx.key));
   for (const tx of upToToday) {
     for (const line of tx.lines) if (line.sourceKey !== null && !keys.has(line.sourceKey)) line.sourceKey = null;
@@ -672,5 +739,6 @@ export function buildDemoData(today: string): DemoData {
     serviceContracts,
     leases,
     transactions: upToToday,
+    recurringTemplates,
   };
 }

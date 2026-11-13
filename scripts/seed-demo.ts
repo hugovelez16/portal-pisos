@@ -141,6 +141,24 @@ async function main(): Promise<void> {
           })),
         );
       }
+
+      // Plantillas recurrentes (#21): dejan pendientes en el panel y en movimientos (R-REC-17).
+      for (const r of data.recurringTemplates) {
+        await tx.insert(s.recurringTemplate).values({
+          ownerId: userId,
+          propertyId: propertyIds.get(r.propertyKey)!,
+          kind: r.kind,
+          categoryId: categories.get(r.categoryCode)!,
+          amountCents: r.amountCents,
+          periodicity: r.periodicity,
+          dayOfMonth: r.dayOfMonth,
+          startDate: r.startDate,
+          serviceContractId: r.serviceContractKey ? contractIds.get(r.serviceContractKey)! : null,
+          leaseId: r.leaseKey ? leaseIds.get(r.leaseKey)! : null,
+          notes: r.notes,
+          nextDate: r.nextDate,
+        });
+      }
     });
 
     // Comprobacion: mismos datos, una sola cuenta de demo.
@@ -149,7 +167,7 @@ async function main(): Promise<void> {
     console.log(
       `[INFO] ${data.properties.length} inmuebles, ${data.tenants.length} inquilinos, ${data.contacts.length} contactos, ` +
         `${data.serviceContracts.length} contratos de servicio, ${data.leases.length} contratos de alquiler, ` +
-        `${data.transactions.length} movimientos.`,
+        `${data.transactions.length} movimientos, ${data.recurringTemplates.length} plantillas recurrentes.`,
     );
   } finally {
     await client.end();

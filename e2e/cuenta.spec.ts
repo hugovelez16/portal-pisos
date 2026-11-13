@@ -57,6 +57,8 @@ const FILES = [
   "inquilinos.csv",
   "lineas-cobro.csv",
   "movimientos.csv",
+  // R-REC-32
+  "plantillas-recurrentes.csv",
   "roles-contacto.csv",
   "vinculos.csv",
 ];

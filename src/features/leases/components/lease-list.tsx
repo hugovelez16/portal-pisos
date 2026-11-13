@@ -1,4 +1,4 @@
-import { Pencil, Receipt } from "lucide-react";
+import { Pencil, Receipt, Repeat } from "lucide-react";
 import Link from "next/link";
 import { effectiveEndDate, isLeaseActive } from "@/domain/lease";
 import { formatCents } from "@/domain/transaction";
@@ -66,6 +66,16 @@ export function LeaseList({ rows, propertyId, today, editable }: { rows: LeaseRo
               >
                 <Receipt className="size-3.5" /> Registrar cobro
               </Link>
+              {/* R-REC-28: solo un contrato vigente puede tener plantilla de cobro. */}
+              {isLeaseActive(row, today) ? (
+                <Link
+                  href={`/movimientos/recurrentes/nueva?alquiler=${row.id}`}
+                  aria-label={`Hacer recurrente el cobro de ${row.tenantName}`}
+                  className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <Repeat className="size-3.5" /> Hacer recurrente
+                </Link>
+              ) : null}
             </div>
           ) : null}
         </li>

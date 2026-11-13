@@ -39,7 +39,7 @@ export default function PrivacidadPage() {
       <Section title="4. Quién accede a tus datos">
         <p>
           Encargado del tratamiento: PostHog (PostHog Inc., servidores en la Unión Europea), para la analítica y las grabaciones de
-          sesión. Recibe las páginas que visitas y las acciones que haces, tu identificador interno de usuario (nunca tu correo ni
+          sesión. Recibe las páginas que visitas y avisos de uso (por ejemplo, que se ha guardado un inmueble, sin importes ni datos), tu identificador interno de usuario (nunca tu correo ni
           tu nombre) y las grabaciones. Las grabaciones enmascaran los datos que registras (importes, direcciones y datos
           registrales de los inmuebles, nombres, documentos de identidad, correos y teléfonos de inquilinos y contactos y notas)
           y todo lo que escribes en los formularios; las etiquetas, botones y textos fijos de la pantalla sí se ven. No se graban

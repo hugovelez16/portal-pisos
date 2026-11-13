@@ -12,6 +12,7 @@ import {
   lease,
   property,
   propertyContact,
+  recurringTemplate,
   rentCollectionLine,
   serviceContract,
   tenant,
@@ -34,7 +35,19 @@ async function loadAccountExport(actor: Actor, accountId: string): Promise<Accou
     .limit(1);
   if (!account) notFound();
 
-  const [properties, serviceContracts, tenants, leases, transactions, rentCollectionLines, categories, contacts, contactRoles, propertyContacts] =
+  const [
+    properties,
+    serviceContracts,
+    tenants,
+    leases,
+    transactions,
+    rentCollectionLines,
+    categories,
+    contacts,
+    contactRoles,
+    propertyContacts,
+    recurringTemplates,
+  ] =
     await Promise.all([
       db.select().from(property).where(eq(property.ownerId, accountId)).orderBy(asc(property.createdAt), asc(property.id)),
       db
@@ -69,6 +82,12 @@ async function loadAccountExport(actor: Actor, accountId: string): Promise<Accou
         .from(propertyContact)
         .where(eq(propertyContact.ownerId, accountId))
         .orderBy(asc(propertyContact.createdAt), asc(propertyContact.contactId)),
+      // R-REC-32, R-REC-02
+      db
+        .select()
+        .from(recurringTemplate)
+        .where(eq(recurringTemplate.ownerId, accountId))
+        .orderBy(asc(recurringTemplate.createdAt), asc(recurringTemplate.id)),
     ]);
 
   return {
@@ -83,6 +102,7 @@ async function loadAccountExport(actor: Actor, accountId: string): Promise<Accou
     contacts,
     contactRoles,
     propertyContacts,
+    recurringTemplates,
   };
 }
 
