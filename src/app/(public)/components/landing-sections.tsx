@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { LegalLinks } from "@/features/legal/components/legal-links";
 import { LandingShot } from "./landing-shot";
@@ -35,7 +36,10 @@ function AccessButtons({ size = "lg" }: { size?: "default" | "lg" }) {
 export function LandingHeader() {
   return (
     <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4">
-      <span className="font-display text-xl font-semibold">Portal Pisos</span>
+      <span className="flex items-center gap-2">
+        <Logo className="size-7 shrink-0 text-primary" />
+        <span className="font-display text-xl font-semibold">Portal Pisos</span>
+      </span>
       <nav aria-label="Acceso" className="flex items-center gap-2">
         <ThemeToggle />
         <Link href="/login" className={buttonVariants({ size: "sm", variant: "outline" })}>

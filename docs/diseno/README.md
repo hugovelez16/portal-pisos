@@ -18,6 +18,8 @@ Tailwind 4 por CDN con versión fijada.
 - `componentes.html`: los componentes base de la tabla "Componentes".
 - `propuestas/`: las tres direcciones visuales de la #68 (A. Cuaderno,
   B. Llave y C. Plano). Solo A se aplica; B y C quedan como referencia.
+- `propuestas/logo.html`: los tres símbolos del logo de la #167 (A. Puerta,
+  B. Llave y C. Cuaderno), sin texto, en tamaños, temas y monocromo.
 - Cada pantalla nueva es un `.html` que copia la cabecera de `login.html`
   (fuentes, `base.css`, `tema.js`, Tailwind, el bloque `@theme` y Lucide), usa solo tokens (`bg-primary`, `text-muted-foreground`...) y se
   añade como una línea en `index.html` y en "Pantallas previstas".

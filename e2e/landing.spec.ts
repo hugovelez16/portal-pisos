@@ -47,3 +47,16 @@ test("con sesion / lleva a /panel y al salir se ve la landing", async ({ page })
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("link", { name: "Entrar", exact: true }).first()).toBeVisible();
 });
+
+test("la landing enlaza favicon, apple-touch-icon e imagen Open Graph y pinta el simbolo (#167)", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="icon"][href^="/icon.svg"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="apple-touch-icon"][href^="/apple-touch-icon.png"]')).toHaveCount(1);
+  const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(ogImage).toMatch(/^http:\/\/localhost:\d+\/opengraph-image[-\w]*\.png/);
+  expect((await request.get(new URL(ogImage!).pathname + new URL(ogImage!).search)).headers()["content-type"]).toBe("image/png");
+  await expect(page.locator("header svg[data-logo]")).toBeVisible();
+  for (const src of ["/icon.svg", "/icon-maskable.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"]) {
+    expect((await request.get(src)).ok()).toBe(true);
+  }
+});
