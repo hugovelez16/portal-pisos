@@ -7,11 +7,12 @@ describe("NOVEDADES", () => {
     expect([...dates].sort().reverse()).toEqual(dates);
     const versions = NOVEDADES.map((n) => n.version);
     for (const v of versions) expect(v).toMatch(/^\d+\.\d+\.\d+$/);
-    const key = (v: string) => v.split(".").map(Number);
-    const sorted = [...versions].sort((a, b) => {
-      const [x, y] = [key(a), key(b)];
-      return y[0] - x[0] || y[1] - x[1] || y[2] - x[2];
-    });
+    const key = (v: string) =>
+      v
+        .split(".")
+        .map((n) => n.padStart(6, "0"))
+        .join(".");
+    const sorted = [...versions].sort((a, b) => key(b).localeCompare(key(a)));
     expect(versions).toEqual(sorted);
     expect(new Set(versions).size).toBe(versions.length);
     expect(versions).toContain("0.1.0");
