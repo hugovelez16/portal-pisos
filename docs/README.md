@@ -15,8 +15,7 @@ Las reglas generales están en [../AGENTS.md](../AGENTS.md).
 | [flujo/issues.md](flujo/issues.md) | Plantillas, labels, Project y criterio de "listo" | Al crear o refinar issues |
 | [flujo/despliegue-komodo.md](flujo/despliegue-komodo.md) | Alta del stack de dev en Komodo, NPM y secretos de GitHub, con las diferencias para prod | Al desplegar o al configurar un stack |
 | [flujo/orca.md](flujo/orca.md) | Ciclo con Orca y sin Orca, con los comandos | Al lanzar o limpiar un worktree |
-| [diseno/README.md](diseno/README.md) | Enlace a Figma, tokens y pantallas | Tareas de diseño o de frontend |
+| [diseno/README.md](diseno/README.md) | Prototipos HTML, tokens y pantallas | Tareas de diseño o de frontend |
 | [seguridad/revision-2026-11.md](seguridad/revision-2026-11.md) | Revisión de seguridad: hallazgos, estado y pasos para hacer público el repo | Tareas de seguridad o antes de cambiar la visibilidad del repo |
-| [specs/](specs/) | Specs aprobados de cada fase | Al planificar una fase |
-| [planes/](planes/) | Planes de implementación | Al ejecutar una fase |
+| [historico/](historico/) | Spec y plan de F0, ya ejecutados | Solo para saber cómo se montó el proyecto |
 | [preguntas-abiertas.md](preguntas-abiertas.md) | Lo que sigue sin decidir | Antes de preguntar algo al usuario |

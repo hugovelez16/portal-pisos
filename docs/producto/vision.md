@@ -45,8 +45,8 @@ registro es abierto. Cada usuario ve solo sus datos (ADR-0002).
 - **RGPD:** textos legales (aviso legal, privacidad y cookies técnicas),
   borrado de la cuenta con todos sus datos y exportación de los datos.
 
-El modelo de dominio detallado está en `docs/dominio/`. Mientras F1 no lo
-divida en un fichero por entidad, vive en `docs/dominio/borrador-modelo.md`.
+El modelo de dominio detallado está en `docs/dominio/`, con un fichero por
+entidad.
 
 ## Qué queda fuera de v1
 
