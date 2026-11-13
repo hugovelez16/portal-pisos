@@ -17,6 +17,26 @@ export type NovedadesEntry = {
  */
 export const NOVEDADES: NovedadesEntry[] = [
   {
+    version: "0.3.0",
+    date: "2026-11-13",
+    groups: [
+      {
+        title: "Nuevo",
+        items: [
+          "Apuntes recurrentes: crea plantillas para los gastos e ingresos que se repiten (comunidad, seguro, IBI, renta). La app te los propone en su fecha y los confirmas con un clic. Nada se apunta solo.",
+          "Desde un contrato de servicio o de alquiler puedes crear su apunte recurrente con un botón.",
+        ],
+      },
+      {
+        title: "Mejorado",
+        items: [
+          "La página de Novedades resume ahora cada versión en lenguaje sencillo.",
+          "Medimos qué funciones se usan (por ejemplo, cuántos inmuebles o movimientos se crean), sin importes ni datos personales.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.0",
     date: "2026-11-13",
     groups: [

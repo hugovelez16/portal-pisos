@@ -5,6 +5,8 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-13
+
 ### Añadido
 
 - Novedades para usuarios: `/novedades` muestra a todos notas en lenguaje llano por versión (Nuevo, Mejorado y Corregido, de la más nueva a la más antigua, sin "En desarrollo"), escritas en `src/content/novedades.ts` en cada release, y el `CHANGELOG.md` técnico pasa a la pestaña "Changelog técnico" (`?vista=tecnico`), solo para admins (`canViewTechnicalChangelog`, R-USR-16); un usuario normal que fuerza la URL ve las notas; el skill `release` incluye el paso de redactar la entrada (#178)

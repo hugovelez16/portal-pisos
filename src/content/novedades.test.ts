@@ -5,7 +5,17 @@ describe("NOVEDADES", () => {
   it("tiene versiones de la mas nueva a la mas antigua", () => {
     const dates = NOVEDADES.map((n) => n.date);
     expect([...dates].sort().reverse()).toEqual(dates);
-    expect(NOVEDADES.map((n) => n.version)).toEqual(["0.2.0", "0.1.0"]);
+    const versions = NOVEDADES.map((n) => n.version);
+    for (const v of versions) expect(v).toMatch(/^\d+\.\d+\.\d+$/);
+    const key = (v: string) =>
+      v
+        .split(".")
+        .map((n) => n.padStart(6, "0"))
+        .join(".");
+    const sorted = [...versions].sort((a, b) => key(b).localeCompare(key(a)));
+    expect(versions).toEqual(sorted);
+    expect(new Set(versions).size).toBe(versions.length);
+    expect(versions).toContain("0.1.0");
   });
 
   it("cada entrada tiene fecha ISO y de 3 a 11 puntos en grupos validos", () => {
