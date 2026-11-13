@@ -16,7 +16,7 @@ herramientas de lint se ejecutan con `npx --yes` y versión fijada.
 **Stack:** Node 22 (`node:test`, `node:child_process`), bash, `gh` CLI,
 `orca-ide`, markdownlint-cli2, lychee y GitHub Actions.
 
-**Spec:** `docs/specs/2026-11-09-base-proyecto-design.md`. Decisiones en
+**Spec:** `docs/historico/2026-11-09-base-proyecto-design.md`. Decisiones en
 `docs/preguntas-abiertas.md` (D1 a D29).
 
 ## Restricciones globales

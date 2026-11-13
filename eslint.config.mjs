@@ -5,7 +5,7 @@ const config = [
   ...coreWebVitals,
   ...typescript,
   {
-    ignores: [".next/**", "docs/**", "tests/**", ".claude/**", ".githooks/**", ".superpowers/**", "node_modules/**", "coverage/**", "playwright-report/**", "next-env.d.ts"],
+    ignores: [".next/**", "docs/**", "tests/estructura/**", "tests/hooks/**", ".claude/**", ".githooks/**", ".superpowers/**", "node_modules/**", "coverage/**", "playwright-report/**", "next-env.d.ts"],
   },
 ];
 

@@ -16,7 +16,7 @@ body:
       label: Contexto a leer
       description: Rutas exactas (y sección si el fichero es largo). Nunca "docs/".
       placeholder: |
-        - docs/dominio/borrador-modelo.md#inmueble-property
+        - docs/dominio/inmueble.md#campos
         - docs/producto/glosario.md
     validations:
       required: true

@@ -5,6 +5,10 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+### Cambiado
+
+- Estructura del repo limpia para publicarlo: `LICENSE` de todos los derechos reservados y `"license": "UNLICENSED"`, `README.md`, estado de `AGENTS.md` y `docs/README.md` al día, spec y plan de F0 en `docs/historico/`, `borrador-modelo.md` marcado como histórico, `lychee.toml` en `.github/`, Prettier eliminado y `e2e/` movido a `tests/e2e/` (#183)
+
 ## [0.3.0] - 2026-11-13
 
 ### Añadido

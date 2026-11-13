@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { PASSWORD, createVerifiedUser } from "./helpers";
-import { testPassword } from "../src/test/passwords";
+import { testPassword } from "../../src/test/passwords";
 
 const NEW_PASSWORD = testPassword();
 

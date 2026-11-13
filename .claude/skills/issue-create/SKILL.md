@@ -42,7 +42,7 @@ gh issue list --repo hugovelez16/portal-pisos --state all --search "<palabras cl
 | Idea sin refinar o futura | `idea.yml` | `### Problema`, `### Propuesta`, `### Prioridad sugerida` |
 
 En "Contexto a leer" van rutas exactas, por ejemplo
-`docs/dominio/borrador-modelo.md#inmueble-property`, nunca "docs/".
+`docs/dominio/inmueble.md#campos`, nunca "docs/".
 
 ### 3. Título y labels
 

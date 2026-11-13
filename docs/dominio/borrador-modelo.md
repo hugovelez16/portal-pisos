@@ -1,8 +1,8 @@
 # Borrador del modelo de dominio
 
-Estado: BORRADOR. Sale de las notas en papel del usuario (2026-11-09). Cuando
-se cierre, se separará en un fichero por agregado (`docs/dominio/<agregado>.md`)
-con sus reglas.
+Estado: histórico. Las reglas vigentes están en el fichero de cada entidad
+(`docs/dominio/<entidad>.md`). Sale de las notas en papel del usuario
+(2026-11-09).
 
 ## Idea central
 
