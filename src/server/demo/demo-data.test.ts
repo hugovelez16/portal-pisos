@@ -7,6 +7,7 @@ import { isValidCadastralReference, isValidPostalCode } from "@/domain/property"
 import { validateCollectionLines, collectionTotal, RENT_CATEGORY_CODE } from "@/domain/rent-collection";
 import { validateHolder, validateServiceContractDates } from "@/domain/service-contract";
 import { isValidEmail, isValidPhone, normalizeIdDocument } from "@/domain/tenant";
+import { isValidDayOfMonth, pendingDates, startDateMatchesDay, validateLeaseTemplate } from "@/domain/recurring";
 import { buildDemoData } from "./demo-data";
 
 const TODAY = "2026-11-12";
@@ -109,5 +110,46 @@ describe("buildDemoData", () => {
     const months = new Set(data.transactions.map((tx) => tx.date.slice(0, 7)));
     expect(months.size).toBe(12);
     expect(new Set(data.transactions.map((tx) => tx.key)).size).toBe(data.transactions.length);
+  });
+  it("las plantillas recurrentes cumplen R-REC-06 a R-REC-12 y dejan pendientes hoy sin apunte previo (R-REC-17, R-REC-19)", () => {
+    const categories = new Map(BASE_CATEGORIES.map((c) => [c.code, c.kind]));
+    const contracts = new Map(data.serviceContracts.map((c) => [c.key, c]));
+    const leases = new Map(data.leases.map((l) => [l.key, l]));
+    expect(data.recurringTemplates.length).toBeGreaterThanOrEqual(2);
+    let pending = 0;
+    for (const template of data.recurringTemplates) {
+      expect(categories.get(template.categoryCode)).toBe(template.kind);
+      expect(isValidDayOfMonth(template.dayOfMonth)).toBe(true);
+      expect(startDateMatchesDay(template.startDate, template.dayOfMonth)).toBe(true);
+      expect(template.serviceContractKey !== null && template.leaseKey !== null).toBe(false);
+      const contract = template.serviceContractKey ? contracts.get(template.serviceContractKey)! : null;
+      if (contract) expect(contract.propertyKey).toBe(template.propertyKey);
+      const lease = template.leaseKey ? leases.get(template.leaseKey)! : null;
+      if (lease) {
+        expect(lease.propertyKey).toBe(template.propertyKey);
+        expect(validateLeaseTemplate(template)).toBeNull();
+      } else {
+        expect(Number.isInteger(template.amountCents) && template.amountCents! > 0).toBe(true);
+      }
+      const dates = pendingDates(
+        {
+          ...template,
+          endDate: null,
+          paused: false,
+          propertyArchived: false,
+          serviceContractEndDate: contract?.endDate ?? null,
+          lease,
+        },
+        TODAY,
+      );
+      pending += dates.length;
+      for (const date of dates) {
+        const done = data.transactions.some(
+          (tx) => tx.propertyKey === template.propertyKey && tx.categoryCode === template.categoryCode && tx.date === date,
+        );
+        expect(done).toBe(false);
+      }
+    }
+    expect(pending).toBeGreaterThanOrEqual(2);
   });
 });

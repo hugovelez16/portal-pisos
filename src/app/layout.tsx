@@ -7,7 +7,8 @@ import { getPosthogKey } from "@/lib/posthog";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
+// Cursiva para las notas al margen de la landing (#180) y el logotipo.
+const fraunces = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-fraunces", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Portal Pisos",

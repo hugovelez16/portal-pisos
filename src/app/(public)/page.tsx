@@ -3,8 +3,10 @@ import { redirect } from "next/navigation";
 import { getSessionUser } from "@/server/auth/session";
 import {
   CallToAction,
+  Faq,
   Features,
   Hero,
+  HowItWorks,
   LandingFooter,
   LandingHeader,
   Privacy,
@@ -30,8 +32,10 @@ export default async function HomePage() {
       <LandingHeader />
       <main>
         <Hero />
+        <HowItWorks />
         <Features />
         <Privacy />
+        <Faq />
         <CallToAction />
       </main>
       <LandingFooter />

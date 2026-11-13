@@ -9,18 +9,39 @@ test("anonimo ve la landing y llega al login y al registro", async ({ page }) =>
   await expect(page).toHaveURL(/\/login$/);
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Crear cuenta", exact: true }).first().click();
+  await page.getByRole("link", { name: "Ya tengo cuenta", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("el CTA principal Crear cuenta gratis esta en cabecera, hero y banda y lleva a /registro (#180)", async ({ page }) => {
+  await page.goto("/");
+  const ctas = page.getByRole("link", { name: "Crear cuenta gratis" });
+  await expect(ctas).toHaveCount(3);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Crear cuenta gratis" })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Crear cuenta gratis" }).first().click();
   await expect(page).toHaveURL(/\/registro$/);
 });
 
-test("la landing muestra las 5 capturas reales con su texto alternativo", async ({ page }) => {
+test("la landing cabe a 375 px sin scroll horizontal y la cabecera queda fija (#180)", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  await page.mouse.wheel(0, 2000);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Crear cuenta gratis" })).toBeInViewport();
+});
+
+test("la landing muestra las 6 capturas reales con su texto alternativo", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const shots = page.locator('img[src*="landing"]');
-  await expect(shots).toHaveCount(5);
+  await expect(shots).toHaveCount(6);
   for (const shot of await shots.all()) {
     await shot.scrollIntoViewIfNeeded();
     await expect(shot).toHaveAttribute("alt", /.{20,}/);
-    expect(await shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   }
 });
 
