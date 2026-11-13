@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PASSWORD, createVerifiedUser } from "./helpers";
+import { PASSWORD, createVerifiedUser, goToUserMenu } from "./helpers";
 
 test("anonimo ve la landing y llega al login y al registro", async ({ page }) => {
   await page.goto("/");
@@ -43,9 +43,7 @@ test("con sesion / lleva a /panel y al salir se ve la landing", async ({ page })
   await page.goto("/");
   await expect(page).toHaveURL(/\/panel$/);
 
-  const abrir = page.getByRole("button", { name: "Abrir menú" });
-  if (await abrir.isVisible()) await abrir.click();
-  await page.getByRole("button", { name: "Salir" }).click();
+  await goToUserMenu(page, "Salir");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("link", { name: "Entrar", exact: true }).first()).toBeVisible();
 });
