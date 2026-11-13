@@ -31,9 +31,9 @@ export default function CookiesPage() {
       </Section>
       <Section title="Analítica y grabaciones de sesión (PostHog)">
         <p>
-          Usamos PostHog (servidores en la Unión Europea) para saber qué páginas se visitan y qué partes de la aplicación se usan, y
-          para grabar las sesiones de navegación. Todo se guarda solo en la memoria de la pestaña: no se escribe ninguna cookie ni
-          se usa el almacenamiento local, y al cerrar la pestaña se pierde el identificador. Las grabaciones enmascaran los datos
+          Usamos PostHog (servidores en la Unión Europea) para saber qué páginas se visitan y qué partes de la aplicación se usan (por ejemplo, que se ha
+          guardado un inmueble o un movimiento, sin importes ni datos), y para grabar las sesiones de navegación. Todo se guarda
+          solo en la memoria de la pestaña: no se escribe ninguna cookie ni se usa el almacenamiento local, y al cerrar la pestaña se pierde el identificador. Las grabaciones enmascaran los datos
           que has registrado (importes, direcciones, nombres, contactos y notas) y todo lo que escribes en los formularios. No se
           graban el panel de administración ni las pantallas de recuperación de contraseña y verificación del correo. Más detalle
           en la política de privacidad.
