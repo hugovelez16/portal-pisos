@@ -75,6 +75,23 @@ Desarrolla R-USR-07 y R-USR-38. Decisión del usuario (2026-11-12), versión
   por este flujo: la recuperación crea la contraseña y desde entonces se puede
   entrar de las dos formas (Google o email y contraseña).
 
+### Contraseña desde Ajustes
+
+Desarrolla R-USR-38 y R-USR-59. Decisión del usuario (2026-11-12): sección
+"Acceso" en `/ajustes`, solo para la cuenta de la sesión.
+
+- **R-USR-60.** `/ajustes` muestra las formas de entrada de la cuenta: "Email y
+  contraseña" si tiene contraseña y "Google" si tiene Google vinculado.
+- **R-USR-61.** Una cuenta con contraseña la cambia pidiendo la actual; la
+  contraseña nueva cumple R-USR-38 y se repite igual. Con la actual
+  equivocada no cambia nada.
+- **R-USR-62.** Al cambiar la contraseña se cierran las demás sesiones de la
+  cuenta; la sesión desde la que se cambia sigue abierta.
+- **R-USR-63.** Una cuenta sin contraseña (creada con Google) puede añadir una
+  sin pedir la actual; cumple R-USR-38 y se repite igual. Desde entonces entra
+  con Google o con email y contraseña (como R-USR-59).
+- **R-USR-64.** Desvincular Google no se ofrece en esta versión.
+
 ## Casos límite
 
 | Caso | Resultado | Regla |
@@ -101,6 +118,11 @@ Desarrolla R-USR-07 y R-USR-38. Decisión del usuario (2026-11-12), versión
 | Contraseña nueva de 9 caracteres o distinta en la repetición | Se rechaza; el enlace sigue vigente | R-USR-38, R-USR-58 |
 | Guardar la contraseña nueva con sesiones abiertas | Todas se cierran y se vuelve al login con aviso | R-USR-58 |
 | Recuperar la contraseña de una cuenta solo de Google | Se crea la contraseña; entra con Google o con email | R-USR-59 |
+| Cambiar la contraseña con la actual mal escrita | Se rechaza; no cambia nada | R-USR-61 |
+| Cambiar la contraseña con 9 caracteres o distinta en la repetición | Se rechaza | R-USR-38, R-USR-61 |
+| Cambiar la contraseña con otra sesión abierta | La otra se cierra; esta sigue | R-USR-62 |
+| Cuenta solo de Google en `/ajustes` | Muestra "Google" y ofrece añadir contraseña | R-USR-60, R-USR-63 |
+| Añadir contraseña a una cuenta solo de Google | Se crea sin pedir la actual; entra de las dos formas | R-USR-63 |
 
 ## Referencias
 
