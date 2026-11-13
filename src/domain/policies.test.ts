@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccessAdminPanel, canAccessOwned, canExportAccount, canLinkContact, canManageFeedback } from "./policies";
+import { canAccessAdminPanel, canAccessOwned, canExportAccount, canLinkContact, canManageFeedback, canViewTechnicalChangelog } from "./policies";
 
 const user = { id: "u1", role: "user" } as const;
 const admin = { id: "a1", role: "admin" } as const;
@@ -81,5 +81,16 @@ describe("canManageFeedback", () => {
   // R-COM-07, R-COM-08
   it("un usuario normal no lista ni revisa comentarios, ni siquiera los suyos", () => {
     expect(canManageFeedback(user)).toBe(false);
+  });
+});
+
+// R-USR-16
+describe("canViewTechnicalChangelog", () => {
+  it("el admin ve el changelog tecnico", () => {
+    expect(canViewTechnicalChangelog(admin)).toBe(true);
+  });
+
+  it("un usuario normal no lo ve", () => {
+    expect(canViewTechnicalChangelog(user)).toBe(false);
   });
 });

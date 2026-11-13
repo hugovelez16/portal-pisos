@@ -38,3 +38,11 @@ export function canExportAccount(actor: Actor, accountId: string): boolean {
 export function canManageFeedback(actor: Actor): boolean {
   return actor.role === "admin";
 }
+
+/**
+ * R-USR-16: solo `admin` ve el changelog técnico en `/novedades`; el resto ve las notas
+ * para usuarios.
+ */
+export function canViewTechnicalChangelog(actor: Actor): boolean {
+  return actor.role === "admin";
+}
