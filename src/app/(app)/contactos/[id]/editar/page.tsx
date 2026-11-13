@@ -36,7 +36,7 @@ export default async function EditContactPage({ params }: { params: Promise<{ id
             {properties.map((p) => (
               <li key={p.id}>
                 <Link href={`/inmuebles/${p.id}?pestana=contactos`} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold hover:bg-accent">
-                  <House className="size-3.5" aria-hidden="true" /> {p.alias}
+                  <House className="size-3.5" aria-hidden="true" /> <span data-sensitive>{p.alias}</span>
                   {p.archived ? " (archivado)" : ""}
                 </Link>
               </li>

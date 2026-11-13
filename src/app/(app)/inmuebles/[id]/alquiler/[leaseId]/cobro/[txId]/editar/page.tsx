@@ -27,11 +27,11 @@ export default async function EditCollectionPage({ params }: { params: Promise<{
   return (
     <main className="flex flex-col gap-4">
       <Link href={back} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> {p.alias}
+        <ArrowLeft className="size-4" /> <span data-sensitive>{p.alias}</span>
       </Link>
       <div>
         <h1 className="font-display text-3xl font-semibold">Editar cobro</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Contrato de {lease.tenantName}. Categoría: Alquiler.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Contrato de <span data-sensitive>{lease.tenantName}</span>. Categoría: Alquiler.</p>
       </div>
       {canModifyTransactions(p) ? (
         <>

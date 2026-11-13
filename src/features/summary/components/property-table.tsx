@@ -29,14 +29,14 @@ export function PropertyTable({
             <tr key={row.propertyId}>
               <td className="px-4 py-3">
                 <Link href={hrefFor(row.propertyId)} className="font-medium text-primary underline-offset-4 hover:underline">
-                  {row.alias}
+                  <span data-sensitive>{row.alias}</span>
                 </Link>
                 {row.archived ? (
                   <span className="ml-2 inline-flex rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">Archivado</span>
                 ) : null}
               </td>
-              <td className="px-4 py-3 text-right tabular-nums">{formatCents(row.incomeCents)}</td>
-              <td className="px-4 py-3 text-right tabular-nums">{formatCents(row.expenseCents)}</td>
+              <td data-sensitive className="px-4 py-3 text-right tabular-nums">{formatCents(row.incomeCents)}</td>
+              <td data-sensitive className="px-4 py-3 text-right tabular-nums">{formatCents(row.expenseCents)}</td>
               <td className="px-4 py-3 text-right font-medium"><NetText cents={row.netCents} /></td>
             </tr>
           ))}
@@ -44,8 +44,8 @@ export function PropertyTable({
         <tfoot className="border-t">
           <tr>
             <th className="px-4 py-2 text-left font-medium">Total</th>
-            <td className="px-4 py-2 text-right font-medium tabular-nums">{formatCents(total.incomeCents)}</td>
-            <td className="px-4 py-2 text-right font-medium tabular-nums">{formatCents(total.expenseCents)}</td>
+            <td data-sensitive className="px-4 py-2 text-right font-medium tabular-nums">{formatCents(total.incomeCents)}</td>
+            <td data-sensitive className="px-4 py-2 text-right font-medium tabular-nums">{formatCents(total.expenseCents)}</td>
             <td className="px-4 py-2 text-right font-semibold"><NetText cents={total.netCents} /></td>
           </tr>
         </tfoot>

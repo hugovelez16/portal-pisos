@@ -77,7 +77,7 @@ export function AppShell({
 
   const user = (
     <div className="min-w-0">
-      <p className="truncate text-sm font-medium">{userName}</p>
+      <p data-sensitive className="truncate text-sm font-medium">{userName}</p>
       <p className="text-xs text-muted-foreground">{roleLabel}</p>
     </div>
   );

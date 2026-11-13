@@ -120,7 +120,7 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
           <div className="grid gap-3 p-4 sm:grid-cols-12 sm:items-end">
             <div className="sm:col-span-8">
               <p className="font-medium">Renta base</p>
-              <p className="text-xs text-muted-foreground">{baseRentHint}</p>
+              <p data-sensitive className="text-xs text-muted-foreground">{baseRentHint}</p>
             </div>
             <div className="grid content-start gap-1.5 sm:col-span-4">
               <Label htmlFor="baseAmount">Importe de la renta base (€)</Label>
@@ -200,7 +200,7 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
                 >
                   <X className="size-4" />
                 </button>
-                {diff ? <p className="text-xs text-muted-foreground sm:col-span-12">{diff}</p> : null}
+                {diff ? <p data-sensitive className="text-xs text-muted-foreground sm:col-span-12">{diff}</p> : null}
               </div>
             );
           })}
@@ -231,7 +231,7 @@ export function CollectionForm({ action, initial, serviceTypes, expenses, baseRe
           </div>
           <div className="flex items-center justify-between gap-3 rounded-b-xl border-t bg-muted px-4 py-3">
             <span className="text-sm font-medium">Total del cobro</span>
-            <span className="font-display text-2xl font-semibold" aria-live="polite" data-testid="collection-total">
+            <span data-sensitive className="font-display text-2xl font-semibold" aria-live="polite" data-testid="collection-total">
               {formatCents(total)}
             </span>
           </div>

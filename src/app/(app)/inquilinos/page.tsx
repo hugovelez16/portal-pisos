@@ -51,8 +51,8 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
           {tenants.map((t) => (
             <li key={t.id}>
               <Link href={`/inquilinos/${t.id}/editar`} className="block rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent">
-                <p className="font-display text-lg font-semibold">{t.name}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p data-sensitive className="font-display text-lg font-semibold">{t.name}</p>
+                <p data-sensitive className="mt-1 text-sm text-muted-foreground">
                   {[t.idType ? `${ID_TYPE_LABELS[t.idType]} ${t.idNumber}` : null, t.phone, t.email].filter(Boolean).join(" · ") || "Sin datos de contacto"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">

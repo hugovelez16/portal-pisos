@@ -80,7 +80,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
           </div>
 
           <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-            {title} · {periodLabel(period)}
+            <span data-sensitive>{title}</span> · {periodLabel(period)}
           </h2>
 
           {selected ? (
@@ -170,8 +170,8 @@ async function PropertyView({
                       {monthName(row.month)}
                     </Link>
                   </td>
-                  <td className="px-4 py-2 text-right tabular-nums">{formatCents(row.incomeCents)}</td>
-                  <td className="px-4 py-2 text-right tabular-nums">{formatCents(row.expenseCents)}</td>
+                  <td data-sensitive className="px-4 py-2 text-right tabular-nums">{formatCents(row.incomeCents)}</td>
+                  <td data-sensitive className="px-4 py-2 text-right tabular-nums">{formatCents(row.expenseCents)}</td>
                   <td className="px-4 py-2 text-right font-medium"><NetText cents={row.netCents} /></td>
                 </tr>
               ))}
@@ -189,8 +189,8 @@ async function PropertyView({
             {categories.map((c) => (
               <li key={c.categoryId}>
                 <div className="flex justify-between gap-3">
-                  <span>{c.categoryName}</span>
-                  <span className="font-medium tabular-nums">{formatCents(c.cents)}</span>
+                  <span data-sensitive>{c.categoryName}</span>
+                  <span data-sensitive className="font-medium tabular-nums">{formatCents(c.cents)}</span>
                 </div>
                 <div className="mt-1 h-2 rounded-full bg-muted">
                   <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(2, Math.round((c.cents / maxCents) * 100))}%` }} />

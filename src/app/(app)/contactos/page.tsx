@@ -60,19 +60,19 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
             <li key={c.id}>
               <Link href={`/contactos/${c.id}/editar`} className="block rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent">
                 <p className="flex flex-wrap items-center gap-2 font-display text-lg font-semibold">
-                  {c.name}
+                  <span data-sensitive>{c.name}</span>
                   {c.roleName ? (
                     <span className="inline-flex rounded-full border border-border px-2.5 py-0.5 font-sans text-xs font-semibold">{c.roleName}</span>
                   ) : null}
                 </p>
                 <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                   {c.phone ? (
-                    <span className="inline-flex items-center gap-1">
+                    <span data-sensitive className="inline-flex items-center gap-1">
                       <Phone className="size-4" aria-hidden="true" /> {c.phone}
                     </span>
                   ) : null}
                   {c.email ? (
-                    <span className="inline-flex items-center gap-1 break-all">
+                    <span data-sensitive className="inline-flex items-center gap-1 break-all">
                       <Mail className="size-4 shrink-0" aria-hidden="true" /> {c.email}
                     </span>
                   ) : null}

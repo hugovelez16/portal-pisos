@@ -70,7 +70,7 @@ function CategoryRow({ row }: { row: Row }) {
       <div className="flex flex-wrap items-center gap-2">
         {row.archived ? (
           <p className="font-medium">
-            {row.name} <span className="text-xs font-normal text-muted-foreground">(archivada)</span>
+            <span data-sensitive>{row.name}</span> <span className="text-xs font-normal text-muted-foreground">(archivada)</span>
           </p>
         ) : (
           <form action={rename} className="flex flex-1 items-center gap-2" noValidate>

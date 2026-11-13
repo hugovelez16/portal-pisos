@@ -25,7 +25,7 @@ export function AccountList({ accounts, actor }: { accounts: AccountRow[]; actor
         return (
           <li key={account.id} data-account={account.email} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <p className="font-medium break-all">
+              <p data-sensitive className="font-medium break-all">
                 {account.email} {own ? <span className="font-normal text-muted-foreground">(tú)</span> : null}
               </p>
               <p className="mt-1 flex flex-wrap gap-1.5">
