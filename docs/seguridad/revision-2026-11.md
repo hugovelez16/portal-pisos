@@ -131,24 +131,27 @@ Los hace el usuario, en este orden:
 1. Hacer merge de #112 en `develop` y, si se quiere, en `main`.
 2. Decidir #118 (dominio de dev). Si se cambia antes, las docs no publicarán
    un dominio ajeno.
-3. Revisar que no queden datos personales en issues, PR y comentarios. Esta
+3. Comprobar que `LICENSE` (todos los derechos reservados) y
+   `"license": "UNLICENSED"` en `package.json` siguen siendo lo que se quiere
+   publicar: sin licencia libre, el código es visible pero no reutilizable.
+4. Revisar que no queden datos personales en issues, PR y comentarios. Esta
    revisión no encontró más que lo de SEG-10.
-4. Hacer público el repo: Settings, General, Danger Zone, Change visibility.
-5. En Settings, Code security, activar:
+5. Hacer público el repo: Settings, General, Danger Zone, Change visibility.
+6. En Settings, Code security, activar:
    - Secret scanning y Push protection.
    - Private vulnerability reporting (lo cita `SECURITY.md`).
    - Dependabot alerts y Dependabot security updates.
    - Dependabot version updates, con un `.github/dependabot.yml` para `npm`,
      `docker` y `github-actions` (issue aparte si se quiere).
-6. Protección de ramas para `main` y `develop` (#31, descartada por ser
+7. Protección de ramas para `main` y `develop` (#31, descartada por ser
    privado): PR obligatorio, checks del CI en verde, sin force-push ni
    borrado.
-7. En Settings, Actions, General: "Require approval for all external
+8. En Settings, Actions, General: "Require approval for all external
    contributors" en los workflows de PR de forks.
-8. Paquetes de GHCR (`app`, `app-tools`, `app-gateway` y `app-backup`):
+9. Paquetes de GHCR (`app`, `app-tools`, `app-gateway` y `app-backup`):
    decidir la visibilidad. Si pasan a públicos, Komodo puede bajarlos sin
    token; si siguen privados, no cambia nada. Ninguna imagen contiene
    secretos (`.env*` está en `.dockerignore`).
-9. Comprobar que los secretos de GitHub (`KOMODO_WEBHOOK_URL_*` y
-   `KOMODO_WEBHOOK_SECRET`) siguen siendo secretos de repositorio y no
-   variables.
+10. Comprobar que los secretos de GitHub (`KOMODO_WEBHOOK_URL_*` y
+    `KOMODO_WEBHOOK_SECRET`) siguen siendo secretos de repositorio y no
+    variables.
