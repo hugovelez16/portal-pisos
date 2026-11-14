@@ -218,6 +218,25 @@ export const HELP_ROUTES: HelpRoute[] = [
       },
     ],
   },
+  {
+    id: "recibos",
+    title: "Recibos",
+    match: /^\/recibos$/,
+    sections: [
+      {
+        heading: "Recibo informal",
+        body: "Un justificante en tamaño A7 para entregar al inquilino cuando cobras. No se guarda en la app: cada vez que lo necesitas lo generas de nuevo.",
+      },
+      {
+        heading: "Desde un cobro o en blanco",
+        body: "Con Generar recibo en el detalle de un cobro, el formulario sale relleno con la fecha, el importe, el asunto y los inquilinos. Desde el menú Recibos sale en blanco. En los dos casos puedes retocar cualquier campo.",
+      },
+      {
+        heading: "Imprimir o guardar como PDF",
+        body: "Generar recibo abre la hoja A7 con recuadro para la firma. Pulsa Imprimir y elige la impresora o Guardar como PDF en el diálogo del navegador.",
+      },
+    ],
+  },
 ];
 
 /** Ayuda de la ruta actual, o `null` si esa pagina no tiene. */

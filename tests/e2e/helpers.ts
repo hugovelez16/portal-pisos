@@ -118,3 +118,26 @@ export async function userModuleOf(email: string, code: string): Promise<{ enabl
     await sql.end();
   }
 }
+
+/** Activa un modulo para una cuenta (fila de `user_module` con `enabled`); no toca el estado del modulo. */
+export async function enableModuleFor(email: string, code: string): Promise<void> {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    await sql`insert into "user_module" (owner_id, module_code, enabled)
+      select id, ${code}, true from "user" where email = ${email}
+      on conflict (owner_id, module_code) do update set enabled = true`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Quita la fila de `user_module` de una cuenta para un modulo. */
+export async function disableModuleFor(email: string, code: string): Promise<void> {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    await sql`delete from "user_module" where module_code = ${code}
+      and owner_id in (select id from "user" where email = ${email})`;
+  } finally {
+    await sql.end();
+  }
+}
