@@ -19,6 +19,7 @@ test("un usuario envía un fallo y una mejora y el admin los ve y los marca como
   const tag = `${Date.now()}`;
   const bugText = `La lista de movimientos no se actualiza al guardar ${tag}`;
   const ideaText = `Me gustaría exportar el resumen a PDF ${tag}`;
+  const questionText = `¿Cómo se archiva un inmueble vendido? ${tag}`;
   await createVerifiedUser(author, "Autora");
   await login(page, author);
 
@@ -45,6 +46,14 @@ test("un usuario envía un fallo y una mejora y el admin los ve y los marca como
   await page.getByRole("button", { name: "Enviar comentario" }).click();
   await expect(page.getByRole("status")).toContainText("hemos recibido tu comentario");
 
+  // R-COM-12: desde /comentarios también se puede enviar una pregunta, sin sección y con aviso del email.
+  await page.getByLabel("Una pregunta").check();
+  await expect(page.getByLabel("Sección donde ocurrió")).toHaveCount(0);
+  await expect(page.getByText(`Te responderemos a ${author}`, { exact: true })).toBeVisible();
+  await page.getByLabel("Qué quieres preguntar").fill(questionText);
+  await page.getByRole("button", { name: "Enviar pregunta" }).click();
+  await expect(page.getByRole("status")).toContainText("hemos recibido tu pregunta");
+
   // R-COM-07, R-COM-08: el autor no accede a la lista.
   expect((await page.goto("/admin?pestana=comentarios"))?.status()).toBe(404);
 
@@ -64,6 +73,10 @@ test("un usuario envía un fallo y una mejora y el admin los ve y los marca como
   const idea = adminPage.locator("li[data-feedback]").filter({ hasText: ideaText });
   await expect(idea).toContainText("Mejora");
   await expect(idea).not.toContainText("Sección:");
+
+  const question = adminPage.locator("li[data-feedback]").filter({ hasText: questionText });
+  await expect(question).toContainText("Pregunta");
+  await expect(question.getByRole("link", { name: "Responder por correo" })).toHaveAttribute("href", new RegExp(`^mailto:${author}`));
 
   // R-COM-08: filtro por tipo y sección.
   await chooseOption(adminPage.getByLabel("Tipo"), "Mejora");
