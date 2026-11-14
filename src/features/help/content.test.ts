@@ -12,6 +12,7 @@ const LISTED_PATHS = [
   "/movimientos/recurrentes",
   "/resumen",
   "/ajustes",
+  "/recibos",
 ];
 
 describe("contenido de ayuda por ruta", () => {
