@@ -20,7 +20,7 @@ export default async function EditLeasePage({ params }: { params: Promise<{ id: 
   const back = `/inmuebles/${id}?pestana=alquiler`;
   // R-ALQ-16: los contratos de un inmueble archivado son de solo lectura.
   if (!canModifyLease(p)) redirect(back);
-  const tenants = await listTenantOptions(current.tenantId);
+  const tenants = await listTenantOptions(current.tenantIds);
 
   return (
     <main className="flex flex-col gap-4">
@@ -32,7 +32,7 @@ export default async function EditLeasePage({ params }: { params: Promise<{ id: 
         action={updateLeaseAction.bind(null, leaseId)}
         initial={{
           propertyId: id,
-          tenantId: current.tenantId,
+          tenantIds: current.tenantIds,
           startDate: current.startDate,
           endDate: current.endDate,
           terminationDate: current.terminationDate ?? "",

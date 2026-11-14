@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Un contrato de alquiler admite varios inquilinos cotitulares en pie de igualdad (R-ALQ-17): el alta y la edición los eligen con casillas (al menos uno, sin repetidos), el listado del inmueble los muestra todos, la ficha de cada inquilino lista sus contratos y la exportación de cuenta los incluye; la migración conserva el inquilino actual de cada contrato en la nueva tabla `lease_tenant` (#188)
 - Botón de ayuda (interrogación, esquina inferior derecha) en Panel, Inmuebles (lista y ficha), Inquilinos, Contactos, Movimientos, Apuntes recurrentes, Resumen y Ajustes que abre un panel lateral con cada apartado de la página y qué hace; los textos viven en `src/features/help/content.ts`, un módulo por ruta; se cierra con Esc y devuelve el foco al botón (#190)
 
 ### Cambiado

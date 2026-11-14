@@ -212,10 +212,6 @@ export const lease = pgTable(
     propertyId: uuid("property_id")
       .notNull()
       .references(() => property.id, { onDelete: "cascade" }),
-    // R-ALQ-17: un unico titular. R-ALQ-28: el inquilino con contratos no se borra.
-    tenantId: uuid("tenant_id")
-      .notNull()
-      .references(() => tenant.id, { onDelete: "no action" }),
     startDate: date("start_date", { mode: "string" }).notNull(),
     endDate: date("end_date", { mode: "string" }).notNull(),
     terminationDate: date("termination_date", { mode: "string" }),
@@ -232,7 +228,6 @@ export const lease = pgTable(
   (table) => [
     index("lease_owner_id_idx").on(table.ownerId),
     index("lease_property_id_idx").on(table.propertyId),
-    index("lease_tenant_id_idx").on(table.tenantId),
     check("lease_end_after_start_check", sql`${table.endDate} > ${table.startDate}`),
     check(
       "lease_termination_range_check",
@@ -240,6 +235,31 @@ export const lease = pgTable(
     ),
     check("lease_base_rent_check", sql`${table.baseRentCents} > 0`),
     check("lease_deposit_check", sql`${table.depositCents} is null or ${table.depositCents} > 0`),
+  ],
+);
+
+/**
+ * Inquilinos cotitulares de un contrato (R-ALQ-17): 1..N, sin repetidos. `owner_id` es el del contrato
+ * (R-ALQ-05). R-ALQ-28: el inquilino con contratos no se borra.
+ */
+export const leaseTenant = pgTable(
+  "lease_tenant",
+  {
+    leaseId: uuid("lease_id")
+      .notNull()
+      .references(() => lease.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenant.id, { onDelete: "no action" }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.leaseId, table.tenantId] }),
+    index("lease_tenant_tenant_id_idx").on(table.tenantId),
+    index("lease_tenant_owner_id_idx").on(table.ownerId),
   ],
 );
 

@@ -65,7 +65,8 @@ export type AccountExportData = {
   leases: {
     id: string;
     propertyId: string;
-    tenantId: string;
+    /** R-ALQ-17: todos los inquilinos cotitulares del contrato. */
+    tenantIds: string[];
     startDate: string;
     endDate: string;
     terminationDate: Text;
@@ -210,7 +211,7 @@ const TENANT: Columns<Row<"tenants">> = [
 const LEASE: Columns<Row<"leases">> = [
   ["id", (r) => raw(r.id)],
   ["inmueble", (r) => raw(r.propertyId)],
-  ["inquilino", (r) => raw(r.tenantId)],
+  ["inquilinos", (r) => raw(r.tenantIds.join(", ") || null)],
   ["fecha de inicio", (r) => raw(r.startDate)],
   ["fecha de fin", (r) => raw(r.endDate)],
   ["fecha de resolución", (r) => raw(r.terminationDate)],
