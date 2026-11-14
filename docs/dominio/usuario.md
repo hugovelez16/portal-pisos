@@ -149,10 +149,10 @@ Las reglas R-USR-01 a R-USR-09, R-USR-37, R-USR-38 y R-USR-48 a R-USR-53
 - **R-USR-66.** Terminar el tutorial o saltarlo (botón Saltar o Esc) rellena
   `tourSeenAt` con el momento actual, solo en la cuenta de la sesión
   (R-USR-13), y no vuelve a salir solo. Si ya tenía valor, no cambia.
-- **R-USR-67.** "Ver tutorial", en el menú del nombre de usuario, lo abre
-  cuando se quiera, en cualquier dispositivo y las veces que haga falta; no
-  cambia `tourSeenAt`. Cada paso resalta un elemento de la pantalla, con
-  Siguiente, Anterior y Saltar; en móvil abre antes el menú plegable.
+- **R-USR-67.** "Ver tutorial", en el menú del nombre, lo abre cuando se
+  quiera sin cambiar `tourSeenAt`. Recorre cada pantalla (ficha del primer
+  inmueble y módulos activos incluidos) y acaba en el botón de ayuda. Cada paso
+  resalta un elemento, o centra el diálogo si falta; en móvil abre el menú.
 
 ## Casos límite
 
