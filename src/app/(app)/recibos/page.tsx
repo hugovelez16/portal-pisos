@@ -1,75 +1,67 @@
-import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { todayInSpain } from "@/features/transactions/options";
+import { formatDate } from "@/components/ui/detail";
+import { formatCents } from "@/domain/transaction";
+import { formatReceiptNumber } from "@/modules/recibos/formal";
+import { findReceiptsView } from "@/modules/recibos/view";
 import { requireModule, requireUser } from "@/server/auth/authorization";
-import { parseInformalReceipt, type InformalField } from "@/modules/recibos/informal";
-import { findReceiptPrefill } from "@/modules/recibos/queries";
 
 export const dynamic = "force-dynamic";
 
-type Params = { cobro?: string; revisar?: string } & Partial<Record<InformalField, string>>;
-
-/**
- * Recibo informal (R-RCB-05 a R-RCB-11): el formulario sale relleno desde un cobro (`?cobro=`) o en blanco,
- * y todo se puede retocar. No se guarda nada: el formulario es un GET que abre la hoja A7.
- */
-export default async function ReceiptFormPage({ searchParams }: { searchParams: Promise<Params> }) {
+/** R-RCB-24: lista de recibos formales del usuario, con filtro por inmueble. R-RCB-01: exige el modulo. */
+export default async function ReceiptsPage({ searchParams }: { searchParams: Promise<{ inmueble?: string }> }) {
   const actor = await requireUser();
-  await requireModule(actor, "recibos"); // R-RCB-01
-  const params = await searchParams;
-
-  let values = { fecha: todayInSpain(), importe: "", asunto: "", paga: "", cobra: actor.name };
-  if (params.cobro) {
-    const prefill = await findReceiptPrefill(params.cobro);
-    if (!prefill) notFound(); // R-RCB-03, R-RCB-04
-    values = prefill;
-  }
-  // Al volver de la hoja con datos invalidos se conserva lo escrito.
-  if (params.revisar) {
-    values = {
-      fecha: params.fecha ?? values.fecha,
-      importe: params.importe ?? values.importe,
-      asunto: params.asunto ?? values.asunto,
-      paga: params.paga ?? values.paga,
-      cobra: params.cobra ?? values.cobra,
-    };
-  }
-  const parsed = params.revisar ? parseInformalReceipt(values) : null;
-  const errors = parsed && !parsed.ok ? parsed.errors : {};
+  await requireModule(actor, "recibos");
+  const { inmueble } = await searchParams;
+  const { rows, addresses } = await findReceiptsView(inmueble);
 
   return (
     <main className="flex flex-col gap-4">
-      <div>
-        <h1 className="font-display text-3xl font-semibold">Recibos</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Justificante informal en A7 para entregar al cobrar. No se guarda: se imprime o se guarda como PDF desde el navegador.
-        </p>
-      </div>
-      <form action="/recibos/informal" method="get" className="grid max-w-xl gap-4 rounded-xl border bg-card p-4 text-card-foreground sm:p-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="fecha" label="Fecha" error={errors.fecha}>
-            <Input id="fecha" name="fecha" type="date" defaultValue={values.fecha} required />
-          </Field>
-          <Field id="importe" label="Importe (€)" error={errors.importe}>
-            <Input id="importe" name="importe" inputMode="decimal" defaultValue={values.importe} required />
-          </Field>
-        </div>
-        <Field id="asunto" label="Asunto" error={errors.asunto}>
-          <Input id="asunto" name="asunto" defaultValue={values.asunto} required />
-        </Field>
-        <Field id="paga" label="Quién paga" hint="Si son varios, sepáralos con comas." error={errors.paga}>
-          <Textarea id="paga" name="paga" rows={2} defaultValue={values.paga} required />
-        </Field>
-        <Field id="cobra" label="Quién cobra" error={errors.cobra}>
-          <Input id="cobra" name="cobra" defaultValue={values.cobra} required />
-        </Field>
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Button type="submit">Generar recibo</Button>
+          <h1 className="font-display text-3xl font-semibold">Recibos</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Recibos formales numerados. Una vez emitidos no se editan: si hay un error, se anulan.</p>
         </div>
-      </form>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild>
+            <Link href="/recibos/nuevo">Nuevo recibo formal</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/recibos/informal/nuevo">Recibo informal</Link>
+          </Button>
+        </div>
+      </div>
+      {addresses.length > 0 ? (
+        <form method="get" className="flex flex-wrap items-end gap-2">
+          <div className="grid gap-1.5">
+            <label htmlFor="inmueble" className="text-sm font-medium">Inmueble</label>
+            <select id="inmueble" name="inmueble" defaultValue={inmueble ?? ""} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+              <option value="">Todos</option>
+              {addresses.map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </div>
+          <Button type="submit" variant="outline" size="sm">Filtrar</Button>
+        </form>
+      ) : null}
+      {rows.length === 0 ? (
+        <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">Todavía no has emitido ningún recibo formal.</p>
+      ) : (
+        <ul aria-label="Recibos" className="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground">
+          {rows.map((r) => (
+            <li key={r.id}>
+              <Link href={`/recibos/${r.id}`} className="grid gap-1 p-4 text-sm hover:bg-muted/50 sm:grid-cols-[6rem_8rem_1fr_8rem_6rem] sm:items-center">
+                <span className="font-semibold">{formatReceiptNumber(r.number)}</span>
+                <span>{formatDate(r.issueDate)}</span>
+                <span className="min-w-0 truncate">{r.payerNames}</span>
+                <span data-sensitive className="font-semibold tabular-nums">{formatCents(r.amountCents)}</span>
+                <span className={r.voidedAt ? "text-destructive" : "text-muted-foreground"}>{r.voidedAt ? "Anulado" : "Emitido"}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

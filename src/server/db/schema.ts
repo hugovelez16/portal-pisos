@@ -569,3 +569,55 @@ export const userModule = pgTable(
   },
   (table) => [primaryKey({ columns: [table.ownerId, table.moduleCode] })],
 );
+
+/**
+ * Datos para recibos de un usuario: quien cobra (R-RCB-12, docs/dominio/recibo.md). Uno por usuario;
+ * borrar la cuenta los borra (R-RCB-28).
+ */
+export const receiptIssuer = pgTable("receipt_issuer", {
+  ownerId: text("owner_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  issuerName: text("issuer_name").notNull().default(""),
+  issuerId: text("issuer_id").notNull().default(""),
+  issuerAddress: text("issuer_address").notNull().default(""),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/**
+ * Recibo formal (R-RCB-12 a R-RCB-23). No se edita ni se borra: solo se anula (R-RCB-17, R-RCB-18).
+ * Los datos de pagadores, emisor e inmueble son copias al emitir (R-RCB-16). Borrar la cuenta los borra (R-RCB-28).
+ */
+export const receipt = pgTable(
+  "receipt",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // R-RCB-02: dueño = usuario de la sesion; no cambia.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // R-RCB-14: correlativo por usuario.
+    number: integer("number").notNull(),
+    issueDate: date("issue_date", { mode: "string" }).notNull(),
+    period: text("period").notNull(),
+    // R-RCB-13: centimos enteros, mayor que 0.
+    amountCents: bigint("amount_cents", { mode: "number" }).notNull(),
+    concept: text("concept").notNull(),
+    payerNames: text("payer_names").notNull(),
+    payerIds: text("payer_ids"),
+    issuerName: text("issuer_name").notNull(),
+    issuerId: text("issuer_id").notNull(),
+    issuerAddress: text("issuer_address").notNull(),
+    propertyAddress: text("property_address").notNull(),
+    // R-RCB-20: si se borra el cobro, el recibo se conserva y esto pasa a vacio.
+    transactionId: uuid("transaction_id").references(() => transaction.id, { onDelete: "set null" }),
+    // R-RCB-18: con valor, el recibo esta anulado.
+    voidedAt: timestamp("voided_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("receipt_owner_number_uidx").on(table.ownerId, table.number),
+    index("receipt_transaction_id_idx").on(table.transactionId),
+    check("receipt_amount_check", sql`${table.amountCents} > 0`),
+  ],
+);

@@ -10,6 +10,8 @@ import { findTransactionDetail } from "@/features/transactions/queries";
 import { KIND_LABELS, SERVICE_TYPE_LABELS } from "@/lib/labels";
 import { isModuleEnabled } from "@/modules/enabled";
 import { MODULE_REGISTRY } from "@/modules/registry";
+import { formatReceiptNumber } from "@/modules/recibos/formal";
+import { listReceiptsForTransaction } from "@/modules/recibos/receipts";
 import { requireUser } from "@/server/auth/authorization";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +30,8 @@ export default async function TransactionDetailPage({ params }: { params: Promis
     .filter(([code]) => isModuleEnabled(enabledModules, code))
     .flatMap(([, definition]) => definition.pageActions.filter((a) => a.slot === "cobro-detalle"))
     .map((a) => ({ label: a.label, href: a.href.replace("{id}", t.id) }));
+  // R-RCB-26: enlaces a los recibos formales del cobro, si los hay y el modulo esta activo.
+  const receipts = t.leaseId && isModuleEnabled(enabledModules, "recibos") ? await listReceiptsForTransaction(t.id) : [];
   const editable = canModifyTransactions({ archivedAt: detail.propertyArchived ? new Date() : null });
   // R-MOV-15: un cobro se edita en su pantalla.
   const editHref = t.leaseId ? `/inmuebles/${t.propertyId}/alquiler/${t.leaseId}/cobro/${t.id}/editar` : `/movimientos/${t.id}/editar`;
@@ -67,6 +71,21 @@ export default async function TransactionDetailPage({ params }: { params: Promis
             </Button>
           ))}
         </div>
+      ) : null}
+      {receipts.length > 0 ? (
+        <section className="grid gap-2">
+          <h2 className="font-semibold">Recibos formales</h2>
+          <ul className="flex flex-wrap gap-2">
+            {receipts.map((r) => (
+              <li key={r.id}>
+                <Link href={`/recibos/${r.id}`} className="text-sm text-primary underline-offset-4 hover:underline">
+                  {formatReceiptNumber(r.number)}
+                  {r.voidedAt ? " (anulado)" : ""}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       {t.leaseId ? (
         <section className="grid gap-2">

@@ -23,7 +23,7 @@ export default async function InformalReceiptPage({ searchParams }: { searchPara
   if (!parsed.ok) {
     const back = new URLSearchParams({ revisar: "1" });
     for (const f of FIELDS) if (params[f] !== undefined) back.set(f, params[f]);
-    redirect(`/recibos?${back.toString()}`);
+    redirect(`/recibos/informal/nuevo?${back.toString()}`);
   }
   const { date, amountCents, subject, payer, issuer } = parsed.value;
 

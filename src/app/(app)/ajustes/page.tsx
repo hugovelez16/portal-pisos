@@ -4,6 +4,10 @@ import { CategoriesPanel } from "@/features/categories/components/categories-pan
 import { ExportButton } from "@/features/account/components/export-button";
 import { DeleteAccount } from "@/features/account/components/delete-account";
 import { getExpiryNoticeDays, getSignInMethods } from "@/features/account/queries";
+import { listEnabledModuleCodes } from "@/features/modules/queries";
+import { isModuleEnabled } from "@/modules/enabled";
+import { IssuerForm } from "@/modules/recibos/components/issuer-form";
+import { getIssuer } from "@/modules/recibos/receipts";
 import { requireUser } from "@/server/auth/authorization";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +16,9 @@ export default async function SettingsPage() {
   const current = await requireUser();
   const days = await getExpiryNoticeDays();
   const methods = await getSignInMethods();
+  // R-MOD-19, R-RCB-12: la seccion solo sale con el modulo activo.
+  const receiptsOn = isModuleEnabled(await listEnabledModuleCodes(current), "recibos");
+  const issuer = receiptsOn ? await getIssuer() : null;
   return (
     <main className="flex flex-col gap-6">
       <div data-tour="ajustes-cabecera">
@@ -61,6 +68,16 @@ export default async function SettingsPage() {
           <CategoriesPanel />
         </div>
       </section>
+
+      {receiptsOn ? (
+        <section id="datos-recibos" aria-labelledby="datos-recibos-titulo" className="rounded-xl border border-border bg-card text-card-foreground">
+          <div className="border-b border-border p-4 sm:p-6">
+            <h2 id="datos-recibos-titulo" className="font-display text-xl font-semibold">Datos para recibos</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Quién cobra, tal como saldrá en tus recibos formales. Hacen falta los tres para emitir.</p>
+          </div>
+          <IssuerForm issuer={issuer} />
+        </section>
+      ) : null}
 
       <section aria-labelledby="exportar" data-tour="ajustes-exportar" className="rounded-xl border border-border bg-card text-card-foreground">
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
