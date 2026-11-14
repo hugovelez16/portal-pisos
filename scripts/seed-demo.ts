@@ -26,7 +26,7 @@ async function main(): Promise<void> {
       await tx.delete(s.user).where(eq(s.user.email, DEMO_EMAIL));
 
       const userId = randomUUID();
-      await tx.insert(s.user).values({ id: userId, name: data.user.name, email: DEMO_EMAIL, emailVerified: true });
+      await tx.insert(s.user).values({ id: userId, name: data.user.name, email: DEMO_EMAIL, emailVerified: true, tourSeenAt: new Date() });
       await tx.insert(s.account).values({ id: randomUUID(), accountId: userId, providerId: "credential", userId, password });
 
       const categories = new Map(
