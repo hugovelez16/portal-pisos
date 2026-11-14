@@ -102,3 +102,15 @@ describe("marca data-sensitive en los componentes de datos", () => {
     expect(read(file)).toMatch(re);
   });
 });
+
+describe("captura de excepciones del navegador (#211)", () => {
+  it("activa capture_exceptions", () => {
+    expect(buildPosthogConfig("/panel").capture_exceptions).toBe(true);
+  });
+
+  it("descarta $exception en /admin y conserva las demas", () => {
+    const ev = (event: string, url: string) => ({ uuid: "u", event, properties: { $current_url: url } });
+    expect(sanitizeEvent(ev("$exception", "https://x.test/admin/usuarios?a=1"))).toBeNull();
+    expect(sanitizeEvent(ev("$exception", "https://x.test/panel?a=1"))?.properties.$current_url).toBe("https://x.test/panel");
+  });
+});

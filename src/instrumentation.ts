@@ -8,3 +8,21 @@ export async function register(): Promise<void> {
   const { startScheduledAccountPurge } = await import("@/server/account-purge");
   startScheduledAccountPurge();
 }
+
+/**
+ * #211: errores no controlados del servidor (render, server actions, rutas) a PostHog Error
+ * Tracking. Solo en Node; un fallo del reporte nunca rompe la peticion.
+ */
+export async function onRequestError(
+  error: unknown,
+  request: { path: string; method: string; headers: unknown },
+  context: { routerKind: string; routePath: string; routeType: string; renderSource: string },
+): Promise<void> {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  try {
+    const { reportRequestError } = await import("@/server/error-reporting");
+    await reportRequestError(error, request, context);
+  } catch {
+    // El reporte es best effort.
+  }
+}
