@@ -1,9 +1,10 @@
-import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { isArchived } from "@/domain/property";
 import { PropertyActions } from "@/features/properties/components/property-actions";
 import { getProperty } from "@/features/properties/queries";
 import { Button } from "@/components/ui/button";
+import { DocumentLink } from "@/components/ui/document-link";
 import { LinkContactForm, UnlinkContactButton } from "@/features/contacts/components/property-contacts";
 import { listLinkableContacts, listPropertyContacts } from "@/features/contacts/queries";
 import { listNotices } from "@/features/notices/queries";
@@ -239,13 +240,7 @@ export default async function PropertyPage({
               <div>
                 <dt className="text-muted-foreground">Escritura</dt>
                 <dd>
-                  {p.deedUrl ? (
-                    <a href={p.deedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">
-                      Abrir enlace <ExternalLink className="size-3.5" />
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">-</span>
-                  )}
+                  {p.deedUrl ? <DocumentLink href={p.deedUrl} label="escritura" className="-m-2" /> : <span className="text-muted-foreground">-</span>}
                 </dd>
               </div>
             </dl>

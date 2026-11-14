@@ -1,5 +1,6 @@
 import { Copy, Pencil } from "lucide-react";
 import Link from "next/link";
+import { DocumentLink } from "@/components/ui/document-link";
 import { formatCents } from "@/domain/transaction";
 import { KIND_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export function TransactionList({ rows, showProperty = true }: { rows: Transacti
               {row.kind === "income" ? "+" : "-"}
               {formatCents(row.amountCents)}
             </p>
+            <DocumentLink href={row.receiptUrl} label="justificante" />
             {row.propertyArchived ? (
               <span className="text-xs text-muted-foreground">Solo lectura</span>
             ) : (

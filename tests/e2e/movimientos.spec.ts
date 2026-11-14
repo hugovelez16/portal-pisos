@@ -219,3 +219,34 @@ test("la zona de movimientos redirige al login sin sesion", async ({ page }) => 
   await page.goto("/movimientos");
   await expect(page).toHaveURL(/\/login$/);
 });
+
+// R-MOV-12, ADR-0005: el justificante se abre con un clic desde la lista, sin entrar en la edicion.
+test("el justificante de un movimiento se abre desde la lista", async ({ page }) => {
+  await newUser(page, "movs-doc");
+  await newProperty(page, "Piso Documentos");
+
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await fillTransaction(page, { kind: "Gasto", amount: "30", date: "2026-11-10", property: "Piso Documentos", category: "Luz" });
+  await page.getByLabel("Justificante").fill("https://example.com/justificante.pdf");
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page).toHaveURL(/\/movimientos$/);
+
+  const link = page.getByRole("link", { name: "Abrir justificante" });
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveAttribute("href", "https://example.com/justificante.pdf");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+  const popup = page.waitForEvent("popup");
+  await link.click();
+  await popup;
+  await expect(page).toHaveURL(/\/movimientos$/);
+
+  // Sin justificante no hay boton.
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await fillTransaction(page, { kind: "Gasto", amount: "12", date: "2026-11-11", property: "Piso Documentos", category: "Agua" });
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page.getByText("-12,00 €")).toBeVisible();
+  // Siguen siendo 2 movimientos y solo uno (el de 30 €) tiene boton.
+  await expect(page.getByRole("link", { name: "Abrir justificante" })).toHaveCount(1);
+});
