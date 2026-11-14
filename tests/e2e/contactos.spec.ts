@@ -72,6 +72,7 @@ test("alta, validacion, edicion y filtro por rol de contactos", async ({ page })
 
   await page.goto("/contactos");
   await page.getByRole("link", { name: /Juan Fontanero/ }).first().click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await page.getByLabel("Nombre", { exact: true }).fill("Juan Fontanero SL");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByRole("link", { name: /Juan Fontanero SL/ })).toBeVisible();
@@ -156,6 +157,7 @@ test("vincular, desvincular y borrar contactos e inmuebles", async ({ page }) =>
   await expect(page.getByRole("link", { name: "Ana Electricidad" })).toBeVisible();
   await page.goto("/contactos");
   await page.getByRole("link", { name: /Ana Electricidad/ }).click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await expect(page.getByRole("link", { name: /Piso Centro/ })).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Borrar contacto" }).click();
@@ -210,7 +212,7 @@ test("un usuario no ve ni edita los contactos, roles e inmuebles de otro", async
   await createContact(page, "Contacto Privado", "+34 622 333 444", "Fontanero");
   await page.goto("/contactos");
   await page.getByRole("link", { name: /Contacto Privado/ }).click();
-  await page.waitForURL(/\/contactos\/.+\/editar$/);
+  await page.waitForURL(/\/contactos\/[^/]+$/);
   const contactUrl = page.url();
   await page.goto("/contactos/roles");
   await page.getByLabel("Nombre del rol").fill("Rol Privado");

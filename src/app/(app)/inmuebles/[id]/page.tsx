@@ -185,7 +185,7 @@ export default async function PropertyPage({
               {linkedContacts.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <Link href={`/contactos/${c.id}/editar`} className="font-medium hover:underline">
+                    <Link href={`/contactos/${c.id}`} className="font-medium hover:underline">
                       <span data-sensitive>{c.name}</span>
                     </Link>
                     <p data-sensitive className="truncate text-sm text-muted-foreground">{[c.roleName, c.phone, c.email].filter(Boolean).join(" · ")}</p>

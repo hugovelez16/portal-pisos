@@ -1,4 +1,4 @@
-import { Pencil, Receipt, Repeat } from "lucide-react";
+import { Eye, Receipt, Repeat } from "lucide-react";
 import Link from "next/link";
 import { DocumentLink } from "@/components/ui/document-link";
 import { effectiveEndDate, isLeaseActive } from "@/domain/lease";
@@ -54,34 +54,36 @@ export function LeaseList({ rows, propertyId, today, editable }: { rows: LeaseRo
               </dd>
             </div>
           </dl>
-          {editable ? (
-            <div className="mt-3 flex flex-wrap items-center gap-4">
-              <Link
-                href={`/inmuebles/${propertyId}/alquiler/${row.id}/editar`}
-                aria-label={`Editar contrato de ${row.tenantName}`}
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-              >
-                <Pencil className="size-3.5" /> Editar
-              </Link>
-              <Link
-                href={`/inmuebles/${propertyId}/alquiler/${row.id}/cobro/nuevo`}
-                aria-label={`Registrar cobro de ${row.tenantName}`}
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-              >
-                <Receipt className="size-3.5" /> Registrar cobro
-              </Link>
-              {/* R-REC-28: solo un contrato vigente puede tener plantilla de cobro. */}
-              {isLeaseActive(row, today) ? (
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <Link
+              href={`/inmuebles/${propertyId}/alquiler/${row.id}`}
+              aria-label={`Ver contrato de ${row.tenantName}`}
+              className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              <Eye className="size-3.5" /> Ver
+            </Link>
+            {editable ? (
+              <>
                 <Link
-                  href={`/movimientos/recurrentes/nueva?alquiler=${row.id}`}
-                  aria-label={`Hacer recurrente el cobro de ${row.tenantName}`}
+                  href={`/inmuebles/${propertyId}/alquiler/${row.id}/cobro/nuevo`}
+                  aria-label={`Registrar cobro de ${row.tenantName}`}
                   className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
                 >
-                  <Repeat className="size-3.5" /> Hacer recurrente
+                  <Receipt className="size-3.5" /> Registrar cobro
                 </Link>
-              ) : null}
-            </div>
-          ) : null}
+                {/* R-REC-28: solo un contrato vigente puede tener plantilla de cobro. */}
+                {isLeaseActive(row, today) ? (
+                  <Link
+                    href={`/movimientos/recurrentes/nueva?alquiler=${row.id}`}
+                    aria-label={`Hacer recurrente el cobro de ${row.tenantName}`}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    <Repeat className="size-3.5" /> Hacer recurrente
+                  </Link>
+                ) : null}
+              </>
+            ) : null}
+          </div>
         </li>
       ))}
     </ul>

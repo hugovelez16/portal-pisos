@@ -58,7 +58,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
         <ul className="grid gap-3">
           {contacts.map((c) => (
             <li key={c.id}>
-              <Link href={`/contactos/${c.id}/editar`} className="block rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent">
+              <Link href={`/contactos/${c.id}`} className="block rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent">
                 <p className="flex flex-wrap items-center gap-2 font-display text-lg font-semibold">
                   <span data-sensitive>{c.name}</span>
                   {c.roleName ? (

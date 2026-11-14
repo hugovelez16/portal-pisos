@@ -66,11 +66,13 @@ test("alta, edicion y archivado de inquilinos con validacion de DNI", async ({ p
   await expect(page.getByText("DNI 12345678Z")).toBeVisible();
 
   await page.getByRole("link", { name: /Ana López/ }).click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await page.getByLabel("Teléfono").fill("+34 600 123 456");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText("+34 600 123 456")).toBeVisible();
 
   await page.getByRole("link", { name: /Ana López/ }).click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Archivar" }).click();
   await expect(page.getByText("Aún no tienes inquilinos")).toBeVisible();
@@ -122,7 +124,9 @@ test("contratos: alta, solape, rescision, inquilino archivado y archivado del in
   await expect(page.getByText("contrato de alquiler vigente o futuro")).toBeVisible();
 
   // R-ALQ-31: rescision fuera de rango y luego correcta (ayer).
-  await page.getByRole("link", { name: "Editar contrato de Carlos Ruiz" }).click();
+  await page.getByRole("link", { name: "Ver contrato de Carlos Ruiz" }).click();
+  await expect(page).toHaveURL(/\/alquiler\/[^/]+$/);
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await page.getByLabel("Fecha de rescisión (opcional)").fill(iso(400));
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText("La rescisión debe estar entre")).toBeVisible();
@@ -134,6 +138,7 @@ test("contratos: alta, solape, rescision, inquilino archivado y archivado del in
   // Archivar al inquilino de un contrato: no se ofrece en altas nuevas (R-ALQ-29).
   await page.goto("/inquilinos", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: /Carlos Ruiz/ }).click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Archivar" }).click();
   await expect(page).toHaveURL(/\/inquilinos$/);
@@ -143,7 +148,9 @@ test("contratos: alta, solape, rescision, inquilino archivado y archivado del in
 
   // Termina tambien el segundo contrato y archiva el inmueble: ya se puede.
   await page.goto(`${path}?pestana=alquiler`, { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: "Editar contrato de Marta Gil" }).click();
+  await page.getByRole("link", { name: "Ver contrato de Marta Gil" }).click();
+  await expect(page).toHaveURL(/\/alquiler\/[^/]+$/);
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await page.getByLabel("Fecha de rescisión (opcional)").fill(iso(-1));
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText("Vigente")).toHaveCount(0);
@@ -154,7 +161,8 @@ test("contratos: alta, solape, rescision, inquilino archivado y archivado del in
   // R-ALQ-15, R-ALQ-16: archivado = solo lectura.
   await page.goto(`${path}?pestana=alquiler`, { waitUntil: "networkidle" });
   await expect(page.getByRole("link", { name: "Añadir contrato" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Editar contrato de/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Ver contrato de/ })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: /Registrar cobro de/ })).toHaveCount(0);
 });
 
 // R-ALQ-03, R-ALQ-04, R-ALQ-05
@@ -167,11 +175,15 @@ test("un usuario no ve ni modifica los inquilinos ni contratos de otro", async (
   await owner.goto(`${path}/alquiler/nuevo`, { waitUntil: "networkidle" });
   await fillLease(owner, { tenant: "Inquilino Secreto", start: iso(-5), end: iso(360), rent: "900" });
   await owner.getByRole("button", { name: "Guardar contrato" }).click();
-  await owner.getByRole("link", { name: /Editar contrato de Inquilino Secreto/ }).click();
+  await owner.getByRole("link", { name: /Ver contrato de Inquilino Secreto/ }).click();
+  await expect(owner).toHaveURL(/\/alquiler\/[^/]+$/);
+  await owner.getByRole("link", { name: "Editar", exact: true }).click();
   await expect(owner).toHaveURL(/\/alquiler\/[^/]+\/editar$/);
   const leaseEditPath = new URL(owner.url()).pathname;
   await owner.goto("/inquilinos", { waitUntil: "networkidle" });
   await owner.getByRole("link", { name: /Inquilino Secreto/ }).click();
+  await expect(owner).toHaveURL(/\/inquilinos\/[^/]+$/);
+  await owner.getByRole("link", { name: "Editar", exact: true }).click();
   await expect(owner).toHaveURL(/\/inquilinos\/[^/]+\/editar$/);
   const tenantEditPath = new URL(owner.url()).pathname;
 
@@ -237,7 +249,9 @@ test("alta de un contrato con dos inquilinos y edicion para quitar uno", async (
   await expect(page.getByRole("link", { name: "Piso Pareja" })).toBeVisible();
 
   await page.goto(`${path}?pestana=alquiler`, { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: /Editar contrato de Elena Mora, Pablo Sanz/ }).click();
+  await page.getByRole("link", { name: /Ver contrato de Elena Mora, Pablo Sanz/ }).click();
+  await expect(page).toHaveURL(/\/alquiler\/[^/]+$/);
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await page.getByLabel("Pablo Sanz", { exact: true }).uncheck();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page).toHaveURL(/pestana=alquiler$/);
