@@ -68,10 +68,10 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 
 ### Entrada del formulario
 
-- **R-RCB-05.** Desde un cobro, el botón "Generar recibo" ofrece "Informal" o
-  "Formal" y rellena el formulario con la fecha del cobro, el importe total,
-  el asunto, todos los inquilinos del contrato como pagadores, el nombre del
-  usuario como quien cobra y la dirección del inmueble.
+- **R-RCB-05.** Desde un cobro, el detalle ofrece dos botones, "Generar recibo
+  informal" y "Generar recibo formal". Ambos rellenan el formulario con la fecha
+  del cobro, el importe total, el asunto, todos los inquilinos del contrato como
+  pagadores, el nombre del usuario como quien cobra y la dirección del inmueble.
 - **R-RCB-06.** El asunto propuesto sale de las líneas del cobro: la línea
   `baseRent` da "Renta <mes> <año>" y cada línea `passThrough` añade
   "+ <servicio> repercutido" (R-MOV-16). Ejemplo: "Renta noviembre 2026 +
