@@ -99,8 +99,8 @@ autoalojado para no gastar los 2.000 minutos mensuales de Actions.
 | Etiquetas | `self-hosted`, `linux`, `x64`, `portal-pisos` |
 | `runs-on` | `[self-hosted, portal-pisos]` en todos los jobs |
 
-El runner tiene instalados Node 22, Docker y las dependencias del sistema de
-Chromium. Los workflows no usan `sudo`: Playwright solo descarga el navegador
+El runner tiene Docker y las dependencias del sistema de Chromium; Node 22 lo
+instala `actions/setup-node`. Los workflows no usan `sudo`: Playwright solo descarga el navegador
 (`npx playwright install chromium`, sin `--with-deps`).
 
 Como dos E2E pueden coincidir en la VM, el Postgres del servicio se publica en

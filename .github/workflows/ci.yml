@@ -65,6 +65,10 @@ jobs:
       BETTER_AUTH_SECRET: ci-secreto-de-prueba-0123456789abcdef0123456789abcdef
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
       # `job` no existe en el `env` del job: el puerto de Postgres y el de la
       # app se resuelven aquí y pasan a los pasos siguientes.
       - name: Puertos y URLs de la prueba
@@ -78,10 +82,6 @@ jobs:
             echo "BETTER_AUTH_URL=http://localhost:${app_port}"
           } >> "$GITHUB_ENV"
           echo "[INFO] Postgres en ${PG_PORT}, app en ${app_port}"
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-          cache: npm
       - name: Instalar dependencias
         run: npm ci
       - name: Migrar la base de datos
