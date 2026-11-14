@@ -84,3 +84,37 @@ export async function optionTexts(trigger: Locator): Promise<string[]> {
   await page.keyboard.press("Escape");
   return texts.map((t) => t.trim());
 }
+
+/** Siembra (o actualiza) la fila del modulo de prueba en `module`; solo existe en los tests (R-MOD-04). */
+export async function seedTestModule(status: "available" | "beta" | "hidden" | "disabled", name = "Módulo de prueba"): Promise<void> {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    await sql`insert into "module" (code, name, description, status, sort_order)
+      values ('prueba', ${name}, 'Módulo solo para las pruebas.', ${status}, 999)
+      on conflict (code) do update set name = ${name}, status = ${status}`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Borra la fila del modulo de prueba; sus `user_module` caen en cascada. */
+export async function removeTestModule(): Promise<void> {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    await sql`delete from "module" where code = 'prueba'`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Fila de `user_module` de una cuenta para un modulo, o null si no existe. */
+export async function userModuleOf(email: string, code: string): Promise<{ enabled: boolean; betaGranted: boolean } | null> {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    const [row] = await sql`select um.enabled, um.beta_granted from "user_module" um
+      join "user" u on u.id = um.owner_id where u.email = ${email} and um.module_code = ${code}`;
+    return row ? { enabled: Boolean(row.enabled), betaGranted: Boolean(row.beta_granted) } : null;
+  } finally {
+    await sql.end();
+  }
+}
