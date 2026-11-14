@@ -7,5 +7,15 @@ export const recibos: ModuleDefinition = {
   pageActions: [{ slot: "cobro-detalle", label: "Generar recibo", href: "/recibos?cobro={id}" }],
   settingsSections: [],
   help: [],
-  tourSteps: [],
+  // R-MOD-20, R-USR-67: el tutorial solo lo explica con el modulo activo.
+  tourSteps: [
+    {
+      id: "recibos",
+      path: null,
+      target: "nav-recibos",
+      needsMenu: true,
+      title: "Recibos",
+      body: "Prepara un recibo en A7 listo para imprimir. En el detalle de un cobro, Generar recibo lo rellena por ti.",
+    },
+  ],
 };

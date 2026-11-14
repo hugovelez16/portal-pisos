@@ -39,7 +39,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     <main className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold">Movimientos</h1>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" data-tour="movimientos-acciones">
           <Button asChild variant="outline" size="sm">
             {/* R-MOV-32: descarga exactamente los movimientos del filtro activo. */}
             <a href={`/movimientos/exportar${exportQuery}`} download>
@@ -82,6 +82,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         </details>
       )}
 
+      <div data-tour="movimientos-filtros">
       <FilterPanel key={JSON.stringify(filters)} activeCount={activeFilters}>
         <form
           method="get"
@@ -137,13 +138,16 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           </div>
         </form>
       </FilterPanel>
+      </div>
 
       {rows.length === 0 ? (
-        <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+        <p data-tour="movimientos-lista" className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
           {hasFilters ? "Ningún movimiento coincide con el filtro." : "Aún no tienes movimientos."}
         </p>
       ) : (
-        <TransactionList rows={rows} />
+        <div data-tour="movimientos-lista">
+          <TransactionList rows={rows} />
+        </div>
       )}
     </main>
   );
