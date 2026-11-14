@@ -10,6 +10,7 @@ import { DeleteTransactionButton } from "@/features/transactions/components/dele
 import { TransactionForm } from "@/features/transactions/components/transaction-form";
 import { loadFormOptions } from "@/features/transactions/options";
 import { findTransaction } from "@/features/transactions/queries";
+import { linksToFormValue } from "@/domain/links";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export default async function EditTransactionPage({ params }: { params: Promise<
               amount: centsToInput(current.amountCents),
               categoryId: current.categoryId,
               serviceContractId: current.serviceContractId ?? "",
-              receiptUrl: current.receiptUrl ?? "",
+              links: linksToFormValue(current.links),
               notes: current.notes ?? "",
             }}
             properties={options.properties}

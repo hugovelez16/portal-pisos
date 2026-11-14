@@ -26,7 +26,7 @@ usuario (P3).
 | Categoría | `categoryId` | referencia a `Category` | Sí | |
 | Contrato de servicio | `serviceContractId` | referencia a `ServiceContract` | No | |
 | Contrato de alquiler | `leaseId` | referencia a `Lease` | No | |
-| Justificante | `receiptUrl` | URL | No | Enlace al documento (ADR-0005) |
+| Enlaces | `links` | lista de enlaces | No | Justificantes (R-ENL-01) |
 | Notas | `notes` | texto | No | Texto libre |
 
 ### Línea de cobro (`RentCollectionLine`)
@@ -72,9 +72,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - **R-MOV-10.** El contrato enlazado es del mismo inmueble que el movimiento.
 - **R-MOV-11.** Un movimiento enlazado a un contrato de servicio conserva el
   enlace cuando el contrato se da de baja (Q4).
-- **R-MOV-12.** `receiptUrl`, si tiene valor, es una URL absoluta con esquema
-  `http` o `https`; otro esquema se rechaza. La app no comprueba su contenido
-  (ADR-0005, igual que R-INM-09 y R-INM-10).
+- **R-MOV-12.** `links` (antes `receiptUrl`): de 0 a 10 enlaces con nombre,
+  con las reglas de R-ENL-01 a R-ENL-06 (ADR-0005).
 - **R-MOV-13.** `notes` y los textos se guardan sin espacios al principio ni
   al final; un opcional vacío o con solo espacios se guarda sin valor.
 - **R-MOV-14.** Los movimientos de un inmueble archivado están en solo
@@ -125,7 +124,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   resúmenes (R-INM-25).
 - **R-MOV-32.** La exportación CSV contiene exactamente los movimientos del
   filtro activo, con una fila por movimiento y las columnas fecha, inmueble
-  (`alias`), tipo, categoría, importe, contrato enlazado, justificante y
+  (`alias`), tipo, categoría, importe, contrato enlazado, enlaces (nombre: URL, separados por " | ") y
   notas. Usa `;` como separador y coma decimal, en UTF-8 con BOM.
 
 ## Casos límite
@@ -140,7 +139,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Movimiento con `serviceContractId` y `leaseId` | Se rechaza | R-MOV-09 |
 | Gasto del piso A enlazado a un contrato del piso B | Se rechaza | R-MOV-10 |
 | Factura de luz enlazada a un contrato ya dado de baja | Se acepta | R-MOV-11 |
-| `receiptUrl` = `"javascript:alert(1)"` | Se rechaza | R-MOV-12 |
+| `links[].url` = `"javascript:alert(1)"` | Se rechaza | R-MOV-12 |
 | Crear, editar o borrar un movimiento de un inmueble archivado | Se rechaza | R-MOV-14 |
 | Cobro sin líneas o con dos líneas `baseRent` | Se rechaza | R-MOV-15, R-MOV-16 |
 | Cobro solo con una línea de luz repercutida | Se rechaza | R-MOV-16 |

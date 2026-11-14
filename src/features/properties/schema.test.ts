@@ -23,7 +23,7 @@ describe("propertySchema", () => {
     const result = propertySchema.parse(VALID);
     expect(result.block).toBeNull();
     expect(result.cadastralReference).toBeNull();
-    expect(result.deedUrl).toBeNull();
+    expect(result.links).toEqual([]);
     expect(result.notes).toBeNull();
   });
 
@@ -66,12 +66,13 @@ describe("propertySchema", () => {
   });
 
   // R-INM-09
-  it("rechaza una escritura que no sea http o https", () => {
-    expect(fieldErrors({ ...VALID, deedUrl: "javascript:alert(1)" }).deedUrl).toBeDefined();
-    expect(fieldErrors({ ...VALID, deedUrl: "drive.google.com/x" }).deedUrl).toBeDefined();
-    expect(propertySchema.parse({ ...VALID, deedUrl: "https://drive.google.com/x" }).deedUrl).toBe(
-      "https://drive.google.com/x",
-    );
+  it("rechaza un enlace que no sea http o https", () => {
+    const links = (url: string) => JSON.stringify([{ name: "Escritura", url }]);
+    expect(fieldErrors({ ...VALID, links: links("javascript:alert(1)") }).links).toBeDefined();
+    expect(fieldErrors({ ...VALID, links: links("drive.google.com/x") }).links).toBeDefined();
+    expect(propertySchema.parse({ ...VALID, links: links("https://drive.google.com/x") }).links).toEqual([
+      { name: "Escritura", url: "https://drive.google.com/x" },
+    ]);
   });
 
   // R-INM-02, R-INM-03

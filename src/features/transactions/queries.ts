@@ -151,7 +151,7 @@ export async function listTransactionsForCsv(filters: TransactionFilters): Promi
       : row.tenantName
         ? `Alquiler - ${row.tenantName}`
         : null,
-    receiptUrl: row.transaction.receiptUrl,
+    links: row.transaction.links,
     notes: row.transaction.notes,
   }));
 }

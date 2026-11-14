@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { linksInput } from "@/domain/links-schema";
 import { SERVICE_TYPES } from "@/domain/lease";
-import { isValidDate, isValidReceiptUrl, normalizeOptionalText, parseAmountToCents } from "@/domain/transaction";
+import { isValidDate, normalizeOptionalText, parseAmountToCents } from "@/domain/transaction";
 
 const AMOUNT_MESSAGE = "El importe debe ser mayor que 0, con 2 decimales como máximo";
 
@@ -39,11 +40,8 @@ export const collectionSchema = z.object({
   date: z.string("Indica la fecha").refine(isValidDate, "Indica una fecha válida"),
   baseAmountCents: amount,
   lines: z.array(lineSchema),
-  // R-MOV-12, R-MOV-13
-  receiptUrl: optionalText.refine(
-    (value) => value === null || isValidReceiptUrl(value),
-    "Escribe un enlace completo que empiece por http:// o https://",
-  ),
+  // R-MOV-12, R-ENL-01 a R-ENL-06
+  links: linksInput,
   notes: optionalText,
 });
 
@@ -63,7 +61,7 @@ export function collectionValues(formData: FormData): unknown {
   return {
     date: text("date"),
     baseAmountCents: text("baseAmount"),
-    receiptUrl: text("receiptUrl"),
+    links: text("links"),
     notes: text("notes"),
     lines: types.map((serviceType, index) => ({
       serviceType,
@@ -73,7 +71,7 @@ export function collectionValues(formData: FormData): unknown {
   };
 }
 
-/** Clave de error de la UI: `date`, `baseAmount`, `receiptUrl`, `line.<i>.amount`, etc. */
+/** Clave de error de la UI: `date`, `baseAmount`, `links`, `line.<i>.amount`, etc. */
 function errorKey(path: PropertyKey[]): string {
   if (path[0] === "lines") {
     const field = path[2] === "amountCents" ? "amount" : String(path[2]);

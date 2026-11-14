@@ -5,6 +5,7 @@ import { listTenantLeases } from "@/features/leases/queries";
 import { TenantActions } from "@/features/tenants/components/tenant-actions";
 import { TenantForm } from "@/features/tenants/components/tenant-form";
 import { getTenant } from "@/features/tenants/queries";
+import { linksToFormValue } from "@/domain/links";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ export default async function EditTenantPage({ params }: { params: Promise<{ id:
           idNumber: t.idNumber ?? "",
           phone: t.phone ?? "",
           email: t.email ?? "",
-          idDocumentUrl: t.idDocumentUrl ?? "",
+          links: linksToFormValue(t.links),
           notes: t.notes ?? "",
         }}
         submitLabel="Guardar cambios"

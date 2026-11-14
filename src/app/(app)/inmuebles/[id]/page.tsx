@@ -240,7 +240,7 @@ export default async function PropertyPage({
               <div>
                 <dt className="text-muted-foreground">Escritura</dt>
                 <dd>
-                  {p.deedUrl ? <DocumentLink href={p.deedUrl} label="escritura" className="-m-2" /> : <span className="text-muted-foreground">-</span>}
+                  {p.links.length > 0 ? <DocumentLink links={p.links} label="escritura" className="-m-2" /> : <span className="text-muted-foreground">-</span>}
                 </dd>
               </div>
             </dl>

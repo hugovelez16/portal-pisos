@@ -59,7 +59,7 @@ export default async function LeaseDetailPage({ params }: { params: Promise<{ id
         />
         <div>
           <dt className="text-muted-foreground">Contrato firmado</dt>
-          <dd>{l.signedContractUrl ? <DocumentLink href={l.signedContractUrl} label="contrato firmado" className="-m-2" /> : <span className="text-muted-foreground">-</span>}</dd>
+          <dd>{l.links.length > 0 ? <DocumentLink links={l.links} label="contrato firmado" className="-m-2" /> : <span className="text-muted-foreground">-</span>}</dd>
         </div>
         <DetailItem wide multiline label="Notas" value={l.notes} />
       </DetailSection>

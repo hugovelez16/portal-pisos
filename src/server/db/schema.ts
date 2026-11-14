@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { type AnyPgColumn, bigint, boolean, check, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { DocLink } from "@/domain/links";
+import { type AnyPgColumn, bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 // Tablas requeridas por Better Auth.
 export const user = pgTable("user", {
@@ -86,7 +87,8 @@ export const property = pgTable(
     province: text("province").notNull(),
     addressExtra: text("address_extra"),
     landRegistry: text("land_registry"),
-    deedUrl: text("deed_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     cadastralReference: text("cadastral_reference"),
     notes: text("notes"),
     // R-INM-11: archivado si y solo si tiene valor.
@@ -154,7 +156,8 @@ export const transaction = pgTable(
     serviceContractId: uuid("service_contract_id").references((): AnyPgColumn => serviceContract.id, {
       onDelete: "no action",
     }),
-    receiptUrl: text("receipt_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -188,7 +191,8 @@ export const tenant = pgTable(
     idNumber: text("id_number"),
     phone: text("phone"),
     email: text("email"),
-    idDocumentUrl: text("id_document_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     notes: text("notes"),
     // R-ALQ-28: archivado si y solo si tiene valor.
     archivedAt: timestamp("archived_at"),
@@ -222,7 +226,8 @@ export const lease = pgTable(
     depositCents: bigint("deposit_cents", { mode: "number" }),
     // R-ALQ-19: tipos de servicio repercutidos, sin repetidos.
     passThroughServiceTypes: text("pass_through_service_types").array().notNull().default(sql`'{}'::text[]`),
-    signedContractUrl: text("signed_contract_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -293,7 +298,8 @@ export const serviceContract = pgTable(
     startDate: date("start_date", { mode: "string" }),
     endDate: date("end_date", { mode: "string" }),
     renewalDate: date("renewal_date", { mode: "string" }),
-    documentUrl: text("document_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),

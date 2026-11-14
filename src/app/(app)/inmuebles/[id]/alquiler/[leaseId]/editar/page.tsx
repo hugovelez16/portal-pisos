@@ -8,6 +8,7 @@ import { LeaseForm } from "@/features/leases/components/lease-form";
 import { findLease } from "@/features/leases/queries";
 import { getProperty } from "@/features/properties/queries";
 import { listTenantOptions } from "@/features/tenants/queries";
+import { linksToFormValue } from "@/domain/links";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function EditLeasePage({ params }: { params: Promise<{ id: 
           terminationDate: current.terminationDate ?? "",
           baseRent: centsToInput(current.baseRentCents),
           deposit: current.depositCents === null ? "" : centsToInput(current.depositCents),
-          signedContractUrl: current.signedContractUrl ?? "",
+          links: linksToFormValue(current.links),
           notes: current.notes ?? "",
           passThroughServiceTypes: current.passThroughServiceTypes,
         }}

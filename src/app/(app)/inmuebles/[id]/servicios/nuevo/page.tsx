@@ -39,7 +39,7 @@ export default async function NewServiceContractPage({ params }: { params: Promi
           startDate: "",
           endDate: "",
           renewalDate: "",
-          documentUrl: "",
+          links: "[]",
           notes: "",
         }}
         tenants={tenants}

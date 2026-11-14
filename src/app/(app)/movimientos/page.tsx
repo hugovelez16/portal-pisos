@@ -72,7 +72,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             <TransactionForm
               compact
               action={createTransactionAction}
-              initial={{ propertyId: "", kind: "expense", date: today, amount: "", categoryId: "", serviceContractId: "", receiptUrl: "", notes: "" }}
+              initial={{ propertyId: "", kind: "expense", date: today, amount: "", categoryId: "", serviceContractId: "", links: "[]", notes: "" }}
               properties={options.properties}
               categories={options.categories}
               submitLabel="Guardar movimiento"

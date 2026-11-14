@@ -8,7 +8,7 @@ const row: TransactionCsvRow = {
   categoryName: "Luz",
   amountCents: 123450,
   contractLabel: "Luz - Iberdrola",
-  receiptUrl: "https://example.com/f.pdf",
+  links: [{ name: "Factura", url: "https://example.com/f.pdf" }],
   notes: "enero; febrero",
 };
 
@@ -24,22 +24,22 @@ describe("transactionsToCsv", () => {
       "categoría",
       "importe",
       "contrato enlazado",
-      "justificante",
+      "enlaces",
       "notas",
     ]);
-    expect(lines[1]).toBe('2026-03-05;Piso Centro;Gasto;Luz;1234,50;Luz - Iberdrola;https://example.com/f.pdf;"enero; febrero"');
-    expect(lines[2]).toBe("2026-03-05;Piso Centro;Ingreso;Luz;0,05;Luz - Iberdrola;https://example.com/f.pdf;\"enero; febrero\"");
+    expect(lines[1]).toBe('2026-03-05;Piso Centro;Gasto;Luz;1234,50;Luz - Iberdrola;Factura: https://example.com/f.pdf;"enero; febrero"');
+    expect(lines[2]).toBe("2026-03-05;Piso Centro;Ingreso;Luz;0,05;Luz - Iberdrola;Factura: https://example.com/f.pdf;\"enero; febrero\"");
     expect(lines).toHaveLength(4);
   });
 
   it("deja vacios los campos opcionales ausentes", () => {
-    const csv = transactionsToCsv([{ ...row, contractLabel: null, receiptUrl: null, notes: null }]);
+    const csv = transactionsToCsv([{ ...row, contractLabel: null, links: [], notes: null }]);
     expect(csv.split("\r\n")[1]).toBe("2026-03-05;Piso Centro;Gasto;Luz;1234,50;;;");
   });
 
   it("neutraliza formulas en textos de usuario pero no en el importe", () => {
     const csv = transactionsToCsv([{ ...row, propertyAlias: "=A1", notes: "@x" }]);
-    expect(csv.split("\r\n")[1]).toBe("2026-03-05;'=A1;Gasto;Luz;1234,50;Luz - Iberdrola;https://example.com/f.pdf;'@x");
+    expect(csv.split("\r\n")[1]).toBe("2026-03-05;'=A1;Gasto;Luz;1234,50;Luz - Iberdrola;Factura: https://example.com/f.pdf;'@x");
   });
 });
 

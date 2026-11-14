@@ -132,11 +132,11 @@ export function ServiceContractList({
                   <dd className="font-medium">{formatDate(row.renewalDate)}</dd>
                 </div>
               ) : null}
-              {row.documentUrl ? (
+              {row.links.length > 0 ? (
                 <div>
-                  <dt className="text-muted-foreground">Documento</dt>
+                  <dt className="text-muted-foreground">Enlaces</dt>
                   <dd>
-                    <DocumentLink href={row.documentUrl} label="documento del contrato" className="-m-2" />
+                    <DocumentLink links={row.links} label="documento del contrato" className="-m-2" />
                   </dd>
                 </div>
               ) : null}

@@ -44,7 +44,7 @@ export default async function TransactionDetailPage({ params }: { params: Promis
         ) : null}
         <div>
           <dt className="text-muted-foreground">Justificante</dt>
-          <dd>{t.receiptUrl ? <DocumentLink href={t.receiptUrl} label="justificante" className="-m-2" /> : <span className="text-muted-foreground">-</span>}</dd>
+          <dd>{t.links.length > 0 ? <DocumentLink links={t.links} label="justificante" className="-m-2" /> : <span className="text-muted-foreground">-</span>}</dd>
         </div>
         <DetailItem wide multiline label="Notas" value={t.notes} />
       </DetailSection>

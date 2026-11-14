@@ -1,7 +1,7 @@
 import { z } from "zod";
+import { linksInput } from "@/domain/links-schema";
 import {
   isValidDate,
-  isValidReceiptUrl,
   normalizeOptionalText,
   parseAmountToCents,
 } from "@/domain/transaction";
@@ -38,11 +38,8 @@ export const transactionSchema = z.object({
     (value) => value === null || z.uuid().safeParse(value).success,
     "Elige un contrato de servicio",
   ),
-  // R-MOV-12, R-MOV-13
-  receiptUrl: optionalText.refine(
-    (value) => value === null || isValidReceiptUrl(value),
-    "Escribe un enlace completo que empiece por http:// o https://",
-  ),
+  // R-MOV-12, R-ENL-01 a R-ENL-06
+  links: linksInput,
   notes: optionalText,
 });
 

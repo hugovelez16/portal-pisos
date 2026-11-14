@@ -106,6 +106,9 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
   await page.getByRole("link", { name: "Editar", exact: true }).click();
   await expect(page.getByLabel("Factura de origen 1")).not.toHaveText("Sin factura");
   await page.getByLabel("Importe de la renta base (€)").fill("650");
+  await page.getByRole("button", { name: "Añadir enlace" }).click();
+  await page.getByLabel("Nombre del enlace 1").fill("Recibo");
+  await page.getByLabel("Dirección del enlace 1").fill("https://example.com/recibo.pdf");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page).toHaveURL(/pestana=movimientos$/);
   await expect(page.getByText("+695,00 €")).toBeVisible();
@@ -113,6 +116,8 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
   // R-MOV-28: duplicar copia las lineas sin factura de origen.
   await page.getByRole("link", { name: /^Duplicar Alquiler/ }).click();
   await expect(page.getByLabel("Importe del suministro 1 (€)")).toHaveValue("45,00");
+  // R-ENL-10: duplicar copia los enlaces.
+  await expect(page.getByLabel("Nombre del enlace 1")).toHaveValue("Recibo");
   await expect(page.getByLabel("Factura de origen 1")).toHaveText("Sin factura");
   await page.getByRole("button", { name: "Guardar cobro" }).click();
   await expect(page.getByText("+695,00 €")).toHaveCount(2);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { LinksField } from "@/components/ui/links-field";
 import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -15,11 +16,11 @@ export type TenantFormValues = {
   idNumber: string;
   phone: string;
   email: string;
-  idDocumentUrl: string;
+  links: string;
   notes: string;
 };
 
-export const EMPTY_TENANT: TenantFormValues = { name: "", idType: "", idNumber: "", phone: "", email: "", idDocumentUrl: "", notes: "" };
+export const EMPTY_TENANT: TenantFormValues = { name: "", idType: "", idNumber: "", phone: "", email: "", links: "[]", notes: "" };
 
 const ID_TYPE_LABELS = { dni: "DNI", nie: "NIE", passport: "Pasaporte", other: "Otro" } as const;
 
@@ -79,7 +80,7 @@ export function TenantForm({ action, initial, submitLabel, cancelHref }: Props) 
         {text("phone", "Teléfono", { type: "tel", placeholder: "+34 600 123 456" })}
         {text("email", "Email", { type: "email", placeholder: "nombre@dominio.es" })}
       </FieldRow>
-      {text("idDocumentUrl", "Enlace al documento de identidad", { type: "url", placeholder: "https://drive.google.com/..." })}
+      <LinksField defaultValue={values.links} error={errors.links} />
       <Field id="notes" label="Notas" optional>
         <Textarea id="notes" name="notes" rows={3} defaultValue={values.notes} />
       </Field>

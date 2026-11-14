@@ -28,7 +28,7 @@ registrales y notas libres. Cuelgan de él los contratos de servicio
 | Provincia | `province` | texto | Sí | |
 | Dirección extra | `addressExtra` | texto | No | Texto libre para casos raros |
 | Registro de la propiedad | `landRegistry` | texto | No | Registro y datos de la finca, texto libre |
-| Escritura | `deedUrl` | URL | No | Enlace al documento (ADR-0005) |
+| Enlaces | `links` | lista de enlaces | No | Escritura u otros (R-ENL-01) |
 | Referencia catastral | `cadastralReference` | texto | No | 20 caracteres alfanuméricos (R-INM-19) |
 | Notas | `notes` | texto | No | Texto libre |
 | Archivado | `archivedAt` | fecha y hora | No | Vacío: activo. Con valor: archivado |
@@ -58,10 +58,10 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   principio ni al final.
 - **R-INM-08.** Un campo opcional vacío o con solo espacios se guarda como
   vacío (sin valor).
-- **R-INM-09.** `deedUrl`, si tiene valor, es una URL absoluta con esquema
-  `http` o `https`. Cualquier otro esquema (por ejemplo `javascript:`,
-  `data:` o `file:`) se rechaza.
-- **R-INM-10.** La app no descarga ni comprueba el contenido de `deedUrl`; un
+- **R-INM-09.** `links` (antes `deedUrl`): de 0 a 10 enlaces con nombre, con
+  las reglas de R-ENL-01 a R-ENL-06. Un esquema distinto de `http` o `https`
+  (`javascript:`, `data:`, `file:`) se rechaza.
+- **R-INM-10.** La app no descarga ni comprueba el contenido de los enlaces; un
   enlace roto no es un error de validación (ADR-0005).
 - **R-INM-17.** `postalCode` tiene exactamente 5 dígitos (0 a 9).
 - **R-INM-18.** `streetNumber` es texto: admite valores como `12`, `12 bis` o
@@ -134,9 +134,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Dos inmuebles del mismo usuario con igual `cadastralReference` | Se rechaza el segundo | R-INM-20 |
 | Dos inmuebles del mismo usuario con igual dirección | Se aceptan | R-INM-21 |
 | `notes` = `"  "` | Se guarda vacío | R-INM-08 |
-| `deedUrl` = `"javascript:alert(1)"` | Se rechaza | R-INM-09 |
-| `deedUrl` = `"drive.google.com/x"` (sin esquema) | Se rechaza | R-INM-09 |
-| `deedUrl` válida pero el fichero ya no existe | Se acepta | R-INM-10 |
+| `links[].url` = `"javascript:alert(1)"` | Se rechaza | R-INM-09 |
+| `links[].url` = `"drive.google.com/x"` (sin esquema) | Se rechaza | R-INM-09 |
+| `links[].url` válida pero el fichero ya no existe | Se acepta | R-INM-10 |
 | La petición de alta trae otro `owner_id` | Se usa el de la sesión | R-INM-02 |
 | Editar con `owner_id` distinto | No cambia el dueño | R-INM-03 |
 | Leer o borrar el `id` de un inmueble de otro usuario | Falla como "no existe" | R-INM-04, R-INM-05 |

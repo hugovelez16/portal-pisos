@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { linksInput } from "@/domain/links-schema";
+import type { DocLink } from "@/domain/links";
 import {
   SERVICE_TYPES,
   hasDuplicates,
@@ -6,7 +8,7 @@ import {
   validateLeaseDates,
   type ServiceType,
 } from "@/domain/lease";
-import { isValidDate, isValidReceiptUrl, normalizeOptionalText, parseAmountToCents } from "@/domain/transaction";
+import { isValidDate, normalizeOptionalText, parseAmountToCents } from "@/domain/transaction";
 
 const optionalText = z
   .string()
@@ -20,7 +22,7 @@ const FIELDS = [
   "terminationDate",
   "baseRent",
   "deposit",
-  "signedContractUrl",
+  "links",
   "notes",
 ] as const;
 export type LeaseField = (typeof FIELDS)[number] | "passThroughServiceTypes" | "tenantIds";
@@ -36,7 +38,7 @@ export type LeaseInput = {
   baseRentCents: number;
   depositCents: number | null;
   passThroughServiceTypes: ServiceType[];
-  signedContractUrl: string | null;
+  links: DocLink[];
   notes: string | null;
 };
 
@@ -57,8 +59,8 @@ export const leaseSchema = z
     terminationDate: optionalText,
     baseRent: z.string("Indica la renta mensual"),
     deposit: optionalText,
-    // R-ALQ-07
-    signedContractUrl: optionalText,
+    // R-ALQ-07, R-ENL-01 a R-ENL-06
+    links: linksInput,
     notes: optionalText,
     passThroughServiceTypes: z.array(z.string()).default([]),
   })
@@ -87,9 +89,6 @@ export const leaseSchema = z
     if (value.deposit !== null && depositCents === null) {
       fail("deposit", "La fianza debe ser mayor que 0, con 2 decimales como máximo");
     }
-    if (value.signedContractUrl !== null && !isValidReceiptUrl(value.signedContractUrl)) {
-      fail("signedContractUrl", "Escribe un enlace completo que empiece por http:// o https://");
-    }
     // R-ALQ-19
     const types = value.passThroughServiceTypes;
     if (types.some((type) => !(SERVICE_TYPES as readonly string[]).includes(type)) || hasDuplicates(types)) {
@@ -105,7 +104,7 @@ export const leaseSchema = z
       baseRentCents: baseRentCents ?? 0,
       depositCents,
       passThroughServiceTypes: types as ServiceType[],
-      signedContractUrl: value.signedContractUrl,
+      links: value.links,
       notes: value.notes,
     };
   });
