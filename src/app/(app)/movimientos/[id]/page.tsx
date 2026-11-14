@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { Badge, DetailHeader, DetailItem, DetailSection, formatDate } from "@/components/ui/detail";
 import { DocumentLink } from "@/components/ui/document-link";
 import { canModifyTransactions, formatCents } from "@/domain/transaction";
+import { listEnabledModuleCodes } from "@/features/modules/queries";
 import { findCollection } from "@/features/rent-collections/queries";
 import { findTransactionDetail } from "@/features/transactions/queries";
 import { KIND_LABELS, SERVICE_TYPE_LABELS } from "@/lib/labels";
+import { isModuleEnabled } from "@/modules/enabled";
+import { MODULE_REGISTRY } from "@/modules/registry";
+import { requireUser } from "@/server/auth/authorization";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +22,12 @@ export default async function TransactionDetailPage({ params }: { params: Promis
   const { transaction: t } = detail;
   // R-MOV-15 a R-MOV-21: el cobro se desglosa en lineas (renta base y suministros repercutidos).
   const lines = t.leaseId ? ((await findCollection(t.id))?.lines ?? []) : [];
+  // R-MOD-19, R-MOD-20, R-RCB-08: los botones de un modulo en este slot solo salen con el modulo activo.
+  const enabledModules = t.leaseId ? await listEnabledModuleCodes(await requireUser()) : [];
+  const moduleActions = Object.entries(MODULE_REGISTRY)
+    .filter(([code]) => isModuleEnabled(enabledModules, code))
+    .flatMap(([, definition]) => definition.pageActions.filter((a) => a.slot === "cobro-detalle"))
+    .map((a) => ({ label: a.label, href: a.href.replace("{id}", t.id) }));
   const editable = canModifyTransactions({ archivedAt: detail.propertyArchived ? new Date() : null });
   // R-MOV-15: un cobro se edita en su pantalla.
   const editHref = t.leaseId ? `/inmuebles/${t.propertyId}/alquiler/${t.leaseId}/cobro/${t.id}/editar` : `/movimientos/${t.id}/editar`;
@@ -48,6 +59,15 @@ export default async function TransactionDetailPage({ params }: { params: Promis
         </div>
         <DetailItem wide multiline label="Notas" value={t.notes} />
       </DetailSection>
+      {moduleActions.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {moduleActions.map((a) => (
+            <Button key={a.href} asChild variant="outline" size="sm">
+              <Link href={a.href}>{a.label}</Link>
+            </Button>
+          ))}
+        </div>
+      ) : null}
       {t.leaseId ? (
         <section className="grid gap-2">
           <h2 className="font-semibold">Líneas del cobro</h2>

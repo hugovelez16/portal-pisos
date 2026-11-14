@@ -1,6 +1,7 @@
 import type { HelpRoute } from "@/features/help/content";
 import type { TourStep } from "@/features/tour/steps";
 import { prueba } from "./prueba";
+import { recibos } from "./recibos";
 
 /** Iconos que un modulo puede pedir para el menu; `app-shell.tsx` los traduce a componentes. */
 export type ModuleIconName = "Puzzle" | "FileText";
@@ -27,6 +28,7 @@ export type ModuleDefinition = {
 export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
   // Modulo de prueba: su fila en `module` solo existe en los tests e2e, nunca en una migracion.
   prueba,
+  recibos,
 };
 
 export function getModuleDefinition(code: string): ModuleDefinition | null {
