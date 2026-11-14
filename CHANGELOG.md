@@ -5,6 +5,10 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+### Añadido
+
+- Botón de ayuda (interrogación, esquina inferior derecha) en Panel, Inmuebles (lista y ficha), Inquilinos, Contactos, Movimientos, Apuntes recurrentes, Resumen y Ajustes que abre un panel lateral con cada apartado de la página y qué hace; los textos viven en `src/features/help/content.ts`, un módulo por ruta; se cierra con Esc y devuelve el foco al botón (#190)
+
 ### Cambiado
 
 - Quitados `.prettierrc.json` y `.prettierignore`, que se quedaron al quitar Prettier (#183)
