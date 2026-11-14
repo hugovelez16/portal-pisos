@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { stepAfter, stepBefore } from "@/domain/tour";
-import type { TourStep } from "../steps";
+import { placeCard, type Rect } from "../placement";
+import { screenLabel, type TourStep } from "../steps";
 
-type Rect = { top: number; left: number; width: number; height: number };
 /** Medida de un paso: la pagina de destino tarda en pintarse y una medida vieja no vale para otro paso. */
 type Measured = { stepId: string; rect: Rect };
 
@@ -104,9 +104,13 @@ export function Tour({
     else setIndex(to);
   }
 
-  const cardStyle = rect
-    ? ({ "--tour-left": `${Math.min(rect.left + rect.width + 16, 9999)}px`, "--tour-top": `${Math.max(16, Math.min(rect.top, window.innerHeight - 260))}px` } as React.CSSProperties)
-    : ({ "--tour-left": "calc(50% - 10rem)", "--tour-top": "30%" } as React.CSSProperties);
+  // Escritorio: el globo se coloca junto al elemento sin salirse de la pantalla. Movil: ocupa el borde
+  // inferior, o el superior si el elemento esta en la mitad de abajo (el boton de ayuda, por ejemplo).
+  const browser = open && typeof window !== "undefined";
+  const place = browser ? placeCard(rect, window.innerWidth, window.innerHeight) : { left: 0, top: 0 };
+  const cardStyle = { "--tour-left": `${place.left}px`, "--tour-top": `${place.top}px` } as React.CSSProperties;
+  const mobileTop = browser && rect !== null && rect.top + rect.height / 2 > window.innerHeight / 2;
+  const label = screenLabel(step.path);
 
   return (
     <Dialog.Root open={open} onOpenChange={(value) => (value ? undefined : close())}>
@@ -114,7 +118,7 @@ export function Tour({
         {rect ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed z-[45] rounded-md ring-2 ring-primary shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]"
+            className="pointer-events-none fixed z-[45] rounded-md ring-2 ring-primary shadow-[0_0_0_9999px_rgba(0,0,0,0.5)] transition-[top,left,width,height] duration-300 ease-out motion-reduce:transition-none"
             style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height }}
           />
         ) : (
@@ -123,8 +127,13 @@ export function Tour({
         <Dialog.Content
           style={cardStyle}
           data-tour-card
-          className="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-3 rounded-lg border border-border bg-card p-5 text-card-foreground shadow-xl md:inset-x-auto md:bottom-auto md:left-[var(--tour-left)] md:top-[var(--tour-top)] md:w-80 md:max-w-[calc(100vw-2rem)]"
+          className={`fixed inset-x-4 ${mobileTop ? "top-4" : "bottom-4"} z-50 flex flex-col gap-3 rounded-lg border border-border bg-card p-5 text-card-foreground shadow-xl md:inset-x-auto md:bottom-auto md:left-[var(--tour-left)] md:top-[var(--tour-top)] md:w-80 md:max-w-[calc(100vw-2rem)] md:transition-[left,top] md:duration-300 md:ease-out motion-reduce:transition-none`}
         >
+          {label ? (
+            <p data-tour-screen className="-mb-2 text-xs font-medium uppercase tracking-wide text-primary">
+              {label}
+            </p>
+          ) : null}
           <div className="flex items-start justify-between gap-2">
             <Dialog.Title className="font-display text-lg font-semibold">{step.title}</Dialog.Title>
             <Dialog.Close asChild>

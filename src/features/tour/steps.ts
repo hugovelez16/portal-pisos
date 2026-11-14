@@ -223,18 +223,39 @@ export const TOUR_STEPS: TourStep[] = [
     target: "ayuda",
     needsMenu: false,
     title: "Botón de ayuda",
-    body: "El botón de ayuda, la interrogación de abajo a la derecha, explica en cada pantalla qué es cada apartado de la página y para qué sirve.",
+    body: "El botón de ayuda, la interrogación de abajo a la derecha, explica en cada pantalla qué es cada apartado. Puedes repetir este recorrido desde el menú de tu nombre, en Ver tutorial.",
   },
 ];
 
+const SCREENS: [string, string][] = [
+  ["/movimientos/recurrentes", "Recurrentes"],
+  ["/inmuebles/", "Ficha del inmueble"],
+  ["/panel", "Panel"],
+  ["/inmuebles", "Inmuebles"],
+  ["/inquilinos", "Inquilinos"],
+  ["/contactos", "Contactos"],
+  ["/movimientos", "Movimientos"],
+  ["/resumen", "Resumen"],
+  ["/ajustes", "Ajustes"],
+];
+
+/** R-USR-67: nombre de la pantalla de una ruta, para rotular el globo mientras la pagina carga. `null` si no hay ruta. */
+export function screenLabel(path: string | null): string | null {
+  if (!path) return null;
+  const pathname = path.split("?")[0]!;
+  return SCREENS.find(([prefix]) => (prefix.endsWith("/") ? pathname.startsWith(prefix) : pathname === prefix))?.[1] ?? null;
+}
+
+const GROWTH_NOTICE = " Cuando añadas tu primer inmueble, el tutorial mostrará también su ficha; repítelo desde Ver tutorial.";
+
 /**
  * R-USR-67: los pasos de esta cuenta. Quita los de la ficha si no hay inmueble activo, pone el id del
- * primero en sus rutas e inserta los pasos de los modulos activos antes de Ajustes.
+ * primero en sus rutas, avisa en Inmuebles de que la ficha se anadira con el primer inmueble e inserta los pasos de los modulos activos antes de Ajustes.
  */
 export function buildTourSteps({ moduleSteps, propertyId }: { moduleSteps: TourStep[]; propertyId: string | null }): TourStep[] {
-  const base = TOUR_STEPS.filter((s) => propertyId !== null || !s.requiresProperty).map((s) =>
-    propertyId && s.path ? { ...s, path: s.path.replace("{inmueble}", propertyId) } : s,
-  );
+  const base = TOUR_STEPS.filter((s) => propertyId !== null || !s.requiresProperty)
+    .map((s) => (propertyId && s.path ? { ...s, path: s.path.replace("{inmueble}", propertyId) } : s))
+    .map((s) => (propertyId === null && s.id === "inmuebles-filtro" ? { ...s, body: s.body + GROWTH_NOTICE } : s));
   const at = base.findIndex((s) => s.id === "ajustes");
   return [...base.slice(0, at), ...moduleSteps, ...base.slice(at)];
 }
