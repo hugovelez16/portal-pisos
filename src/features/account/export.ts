@@ -13,6 +13,7 @@ import {
   property,
   propertyContact,
   recurringTemplate,
+  leaseTenant,
   rentCollectionLine,
   serviceContract,
   tenant,
@@ -40,6 +41,7 @@ async function loadAccountExport(actor: Actor, accountId: string): Promise<Accou
     serviceContracts,
     tenants,
     leases,
+    leaseTenants,
     transactions,
     rentCollectionLines,
     categories,
@@ -57,6 +59,11 @@ async function loadAccountExport(actor: Actor, accountId: string): Promise<Accou
         .orderBy(asc(serviceContract.createdAt), asc(serviceContract.id)),
       db.select().from(tenant).where(eq(tenant.ownerId, accountId)).orderBy(asc(tenant.createdAt), asc(tenant.id)),
       db.select().from(lease).where(eq(lease.ownerId, accountId)).orderBy(asc(lease.createdAt), asc(lease.id)),
+      db
+        .select({ leaseId: leaseTenant.leaseId, tenantId: leaseTenant.tenantId })
+        .from(leaseTenant)
+        .where(eq(leaseTenant.ownerId, accountId))
+        .orderBy(asc(leaseTenant.createdAt), asc(leaseTenant.tenantId)),
       db
         .select({ ...getTableColumns(transaction), categoryName: category.name })
         .from(transaction)
@@ -95,7 +102,10 @@ async function loadAccountExport(actor: Actor, accountId: string): Promise<Accou
     properties,
     serviceContracts,
     tenants,
-    leases,
+    leases: leases.map((row) => ({
+      ...row,
+      tenantIds: leaseTenants.filter((link) => link.leaseId === row.id).map((link) => link.tenantId),
+    })),
     transactions,
     rentCollectionLines,
     categories,

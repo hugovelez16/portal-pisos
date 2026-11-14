@@ -70,7 +70,7 @@ function sample(): AccountExportData {
       {
         id: "l1",
         propertyId: "p1",
-        tenantId: "t1",
+        tenantIds: ["t1", "t2"],
         startDate: "2026-01-01",
         endDate: "2027-01-01",
         terminationDate: null,
@@ -204,6 +204,8 @@ describe("buildAccountExport", () => {
     );
     expect(lines[1]).toBe("m1;p1;income;2026-02-01;1234,50;c0;Alquiler;l1;;;\"enero; febrero\";2026-01-02T03:04:05.000Z");
     expect(file("contratos-alquiler.csv")).toContain(";water, gas;");
+    // R-ALQ-17: todos los inquilinos cotitulares salen en el contrato.
+    expect(file("contratos-alquiler.csv")).toContain("l1;p1;t1, t2;");
     expect(file("vinculos.csv").slice(1)).toBe("contacto;inmueble;creado el\r\nk1;p1;2026-01-02T03:04:05.000Z\r\n");
   });
 

@@ -97,7 +97,6 @@ async function main(): Promise<void> {
           .values({
             ownerId: userId,
             propertyId: propertyIds.get(l.propertyKey)!,
-            tenantId: tenantIds.get(l.tenantKey)!,
             startDate: l.startDate,
             endDate: l.endDate,
             terminationDate: l.terminationDate,
@@ -107,6 +106,9 @@ async function main(): Promise<void> {
           })
           .returning({ id: s.lease.id });
         leaseIds.set(l.key, row!.id);
+        await tx
+          .insert(s.leaseTenant)
+          .values(l.tenantKeys.map((key) => ({ leaseId: row!.id, tenantId: tenantIds.get(key)!, ownerId: userId })));
       }
 
       // Primero los movimientos (los gastos de origen deben existir antes de las lineas).

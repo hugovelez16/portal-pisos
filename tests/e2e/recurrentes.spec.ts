@@ -39,9 +39,11 @@ async function createLeaseFor(email: string, propertyId: string, tenantName: str
   try {
     const [tenant] = await sql`insert into "tenant" (owner_id, name)
       select id, ${tenantName} from "user" where email = ${email} returning id`;
-    await sql`insert into "lease" (owner_id, property_id, tenant_id, start_date, end_date, base_rent_cents)
-      select id, ${propertyId}, ${tenant!.id}, ${firstOfMonth(-1)}, ${firstOfMonth(12)}, ${baseRentCents}
-      from "user" where email = ${email}`;
+    const [lease] = await sql`insert into "lease" (owner_id, property_id, start_date, end_date, base_rent_cents)
+      select id, ${propertyId}, ${firstOfMonth(-1)}, ${firstOfMonth(12)}, ${baseRentCents}
+      from "user" where email = ${email} returning id`;
+    await sql`insert into "lease_tenant" (lease_id, tenant_id, owner_id)
+      select ${lease!.id}, ${tenant!.id}, id from "user" where email = ${email}`;
   } finally {
     await sql.end();
   }
