@@ -75,6 +75,7 @@ function Brand() {
 
 export function AppShell({
   userName,
+  userEmail,
   roleLabel,
   isAdmin,
   enabledModules,
@@ -84,6 +85,7 @@ export function AppShell({
   children,
 }: {
   userName: string;
+  userEmail: string;
   roleLabel: string;
   isAdmin: boolean;
   /** R-MOD-19: codigos de los modulos que el usuario puede usar; solo decide que se muestra. */
@@ -172,7 +174,7 @@ export function AppShell({
         <div className="mx-auto max-w-4xl">{children}</div>
       </main>
 
-      <HelpPanel pathname={pathname} />
+      <HelpPanel pathname={pathname} email={userEmail} />
       <Tour open={tourOpen} steps={tourSteps} onClose={closeTour} onStepChange={onTourStep} />
     </div>
   );

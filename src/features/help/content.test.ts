@@ -33,6 +33,27 @@ describe("contenido de ayuda por ruta", () => {
     },
   );
 
+  // Issue #215: bloque "Definiciones" con los terminos de la pagina
+  it.each(LISTED_PATHS)("%s tiene definiciones con término y texto", (path) => {
+    const help = getHelpContent(path);
+    expect(help!.definitions.length).toBeGreaterThan(0);
+    const terms = help!.definitions.map((d) => d.term);
+    expect(new Set(terms).size).toBe(terms.length);
+    for (const d of help!.definitions) {
+      expect(d.term.trim()).not.toBe("");
+      expect(d.meaning.trim().length).toBeGreaterThan(10);
+    }
+  });
+
+  it("define los términos de negocio de cada página", () => {
+    const terms = (path: string) => getHelpContent(path)!.definitions.map((d) => d.term);
+    expect(terms("/inmuebles/0b1d6f1e-0000-4000-8000-000000000001")).toEqual(
+      expect.arrayContaining(["Contrato de servicio", "Contrato de alquiler", "Repercutir", "Cobro de alquiler"]),
+    );
+    expect(terms("/movimientos/recurrentes")).toEqual(expect.arrayContaining(["Plantilla recurrente", "Pendiente"]));
+    expect(terms("/panel")).toEqual(expect.arrayContaining(["Balance", "Pendiente"]));
+  });
+
   it("cada entrada tiene un id unico", () => {
     const ids = HELP_ROUTES.map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
