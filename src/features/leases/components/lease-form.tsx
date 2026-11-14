@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { LinksField } from "@/components/ui/links-field";
 import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -143,6 +144,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
           <Link href={cancelHref}>Cancelar</Link>
         </Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

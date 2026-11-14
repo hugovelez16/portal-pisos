@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PASSWORD_MIN_LENGTH } from "@/domain/password";
@@ -37,6 +38,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
     }
     setError(result.message);
   }
+
+  // Un objeto nuevo por error, para que el aviso salte aunque el texto se repita.
+  const failure = useMemo(() => (error ? { message: error } : null), [error]);
 
   if (linkFailed) {
     // R-USR-57: el enlace dejo de servir mientras se escribia la contraseña.
@@ -81,6 +85,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Guardando..." : "Guardar contraseña"}
       </Button>
+      <FormFeedback state={failure} />
     </form>
   );
 }

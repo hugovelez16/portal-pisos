@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldRow, fieldDescribedBy } from "@/components/ui/field";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -224,6 +225,7 @@ export function TemplateForm({
           <Link href={cancelHref}>Cancelar</Link>
         </Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

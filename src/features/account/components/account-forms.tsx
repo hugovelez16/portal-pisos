@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldRow, fieldDescribedBy } from "@/components/ui/field";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { updateNoticeDaysAction, updateProfileAction, type AccountState } from "../actions";
 
@@ -28,6 +29,7 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
         <Saved state={state} />
         <Button type="submit" disabled={pending}>Guardar</Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }
@@ -60,6 +62,7 @@ export function NoticeDaysForm({ days }: { days: number }) {
         <Saved state={state} />
         <Button type="submit" disabled={pending}>Guardar</Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

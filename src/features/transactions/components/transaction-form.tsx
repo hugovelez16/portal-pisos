@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { LinksField } from "@/components/ui/links-field";
 import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -192,6 +193,7 @@ export function TransactionForm({
           </Button>
         )}
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }
