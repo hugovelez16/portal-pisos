@@ -1,5 +1,8 @@
 import { notFound, redirect } from "next/navigation";
-import { canAccessAdminPanel, canAccessOwned, canManageFeedback } from "@/domain/policies";
+import { canUseModule } from "@/domain/module";
+import { canAccessAdminPanel, canAccessOwned, canManageFeedback, canManageModules } from "@/domain/policies";
+import { getModuleDefinition } from "@/modules/registry";
+import { findModuleAccess } from "./modules";
 import { getSessionUser, type SessionUser } from "./session";
 
 /**
@@ -36,4 +39,21 @@ export async function requireFeedbackAdmin(): Promise<SessionUser> {
   const current = await requireUser();
   if (!canManageFeedback(current)) notFound();
   return current;
+}
+
+/** R-MOD-23: solo `admin` edita el catalogo de modulos y gestiona las invitaciones; el resto recibe 404. */
+export async function requireModuleAdmin(): Promise<SessionUser> {
+  const current = await requireUser();
+  if (!canManageModules(current)) notFound();
+  return current;
+}
+
+/**
+ * R-MOD-17, R-MOD-18: va en cada ruta y accion de un modulo. 404 si el modulo no existe o no tiene
+ * codigo en el registro (R-MOD-07), esta apagado, el usuario no lo ve segun su estado o no lo tiene activado.
+ */
+export async function requireModule(session: SessionUser, code: string): Promise<void> {
+  if (!getModuleDefinition(code)) notFound();
+  const access = await findModuleAccess(session.id, code);
+  if (!access || !canUseModule(session, access)) notFound();
 }

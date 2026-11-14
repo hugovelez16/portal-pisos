@@ -1,6 +1,6 @@
 "use client";
 
-import { BookUser, ChartColumn, House, LayoutDashboard, Menu, Receipt, Shield, Users, X } from "lucide-react";
+import { BookUser, ChartColumn, FileText, House, LayoutDashboard, Menu, Puzzle, Receipt, Shield, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useState } from "react";
@@ -12,6 +12,8 @@ import { markTourSeenAction } from "@/features/tour/actions";
 import { Tour } from "@/features/tour/components/tour";
 import type { TourStep } from "@/features/tour/steps";
 import { cn } from "@/lib/utils";
+import { isModuleEnabled } from "@/modules/enabled";
+import { MODULE_REGISTRY, type ModuleIconName } from "@/modules/registry";
 
 // Solo rutas que existen. Las entradas futuras (servicios...) se anaden con su ruta.
 const NAV_ITEMS = [
@@ -21,13 +23,20 @@ const NAV_ITEMS = [
   { href: "/contactos", label: "Contactos", icon: BookUser },
   { href: "/movimientos", label: "Movimientos", icon: Receipt },
   { href: "/resumen", label: "Resumen", icon: ChartColumn },
+  { href: "/modulos", label: "Módulos", icon: Puzzle },
 ] as const;
+
+const MODULE_ICONS: Record<ModuleIconName, typeof Puzzle> = { Puzzle, FileText };
 
 // R-USR-16: la entrada solo se muestra al rol `admin`; la ruta se protege igualmente en el servidor.
 const ADMIN_ITEM = { href: "/admin", label: "Administración", icon: Shield } as const;
 
-function NavLinks({ pathname, isAdmin }: { pathname: string; isAdmin: boolean }) {
-  const items = isAdmin ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS;
+function NavLinks({ pathname, isAdmin, enabledModules }: { pathname: string; isAdmin: boolean; enabledModules: string[] }) {
+  // R-MOD-19, R-MOD-20: las entradas de un modulo solo salen si esta activo; la barrera real es requireModule.
+  const moduleItems = Object.entries(MODULE_REGISTRY)
+    .filter(([code]) => isModuleEnabled(enabledModules, code))
+    .flatMap(([, definition]) => definition.menu.map((item) => ({ ...item, icon: MODULE_ICONS[item.icon] })));
+  const items = [...NAV_ITEMS, ...moduleItems, ...(isAdmin ? [ADMIN_ITEM] : [])];
   return (
     <ul className="flex flex-col gap-1">
       {items.map(({ href, label, icon: Icon }) => {
@@ -68,6 +77,7 @@ export function AppShell({
   userName,
   roleLabel,
   isAdmin,
+  enabledModules,
   version,
   autoStartTour,
   children,
@@ -75,6 +85,8 @@ export function AppShell({
   userName: string;
   roleLabel: string;
   isAdmin: boolean;
+  /** R-MOD-19: codigos de los modulos que el usuario puede usar; solo decide que se muestra. */
+  enabledModules: string[];
   version: string;
   /** R-USR-65: el tutorial se abre solo en el primer acceso. */
   autoStartTour: boolean;
@@ -109,7 +121,7 @@ export function AppShell({
           <Brand />
         </Link>
         <nav aria-label="Principal" data-tour="nav" className="flex-1">
-          <NavLinks pathname={pathname} isAdmin={isAdmin} />
+          <NavLinks pathname={pathname} isAdmin={isAdmin} enabledModules={enabledModules} />
         </nav>
         <div className="flex flex-col gap-3 border-t border-border pt-4">
           {user}
@@ -136,7 +148,7 @@ export function AppShell({
         {open ? (
           <div id="menu-movil" className="flex flex-col gap-4 border-b border-border bg-card px-4 py-3">
             <nav aria-label="Principal" data-tour="nav">
-              <NavLinks pathname={pathname} isAdmin={isAdmin} />
+              <NavLinks pathname={pathname} isAdmin={isAdmin} enabledModules={enabledModules} />
             </nav>
             <div className="border-t border-border pt-3">{user}</div>
             {versionLink}
