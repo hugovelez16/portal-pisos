@@ -8,11 +8,13 @@ export const ADMIN_EMAIL = "admin-e2e@example.com";
 export const PASSWORD = process.env.E2E_PASSWORD ?? testPassword();
 
 /** Crea una cuenta con email verificado directamente en la base (no hay proveedor de email en e2e). */
-export async function createVerifiedUser(email: string, name: string): Promise<void> {
+export async function createVerifiedUser(email: string, name: string, options: { tourSeen?: boolean } = {}): Promise<void> {
   const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
   try {
     const id = randomUUID();
-    await sql`insert into "user" (id, name, email, email_verified) values (${id}, ${name}, ${email}, true)`;
+    // R-USR-65: por defecto el tutorial ya esta visto para que no tape las demas pruebas.
+    const tourSeenAt = options.tourSeen === false ? null : new Date();
+    await sql`insert into "user" (id, name, email, email_verified, tour_seen_at) values (${id}, ${name}, ${email}, true, ${tourSeenAt})`;
     await sql`insert into "account" (id, account_id, provider_id, user_id, password)
       values (${randomUUID()}, ${id}, 'credential', ${id}, ${await hashPassword(PASSWORD)})`;
   } finally {

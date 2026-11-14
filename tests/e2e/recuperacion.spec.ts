@@ -11,7 +11,7 @@ async function createGoogleOnlyUser(email: string): Promise<void> {
   const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
   try {
     const id = randomUUID();
-    await sql`insert into "user" (id, name, email, email_verified) values (${id}, 'Solo Google', ${email}, true)`;
+    await sql`insert into "user" (id, name, email, email_verified, tour_seen_at) values (${id}, 'Solo Google', ${email}, true, now())`;
     await sql`insert into "account" (id, account_id, provider_id, user_id)
       values (${randomUUID()}, ${`google-${id}`}, 'google', ${id})`;
   } finally {

@@ -3,11 +3,14 @@
 import { BookUser, ChartColumn, House, LayoutDashboard, Menu, Receipt, Shield, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/user-menu";
 import { HelpPanel } from "@/features/help/components/help-panel";
+import { markTourSeenAction } from "@/features/tour/actions";
+import { Tour } from "@/features/tour/components/tour";
+import type { TourStep } from "@/features/tour/steps";
 import { cn } from "@/lib/utils";
 
 // Solo rutas que existen. Las entradas futuras (servicios...) se anaden con su ruta.
@@ -33,6 +36,7 @@ function NavLinks({ pathname, isAdmin }: { pathname: string; isAdmin: boolean })
           <li key={href}>
             <Link
               href={href}
+              data-tour={`nav-${href.slice(1)}`}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-2 rounded-md px-2 py-2 text-sm",
@@ -65,20 +69,32 @@ export function AppShell({
   roleLabel,
   isAdmin,
   version,
+  autoStartTour,
   children,
 }: {
   userName: string;
   roleLabel: string;
   isAdmin: boolean;
   version: string;
+  /** R-USR-65: el tutorial se abre solo en el primer acceso. */
+  autoStartTour: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   // El menu movil se cierra solo al cambiar de ruta: guarda la ruta donde se abrio.
   const [openedAt, setOpenedAt] = useState<string | null>(null);
-  const open = openedAt === pathname;
+  // R-USR-67: el tutorial abre el menu movil mientras el paso resalta algo de ese menu.
+  const [tourOpen, setTourOpen] = useState(autoStartTour);
+  const [tourNeedsMenu, setTourNeedsMenu] = useState(false);
+  const open = openedAt === pathname || tourNeedsMenu;
+  const onTourStep = useCallback((step: TourStep | null) => setTourNeedsMenu(step?.needsMenu ?? false), []);
+  // R-USR-66: terminar o saltar lo marca como visto.
+  const closeTour = useCallback(() => {
+    setTourOpen(false);
+    void markTourSeenAction();
+  }, []);
 
-  const user = <UserMenu userName={userName} roleLabel={roleLabel} />;
+  const user = <UserMenu userName={userName} roleLabel={roleLabel} onStartTour={() => setTourOpen(true)} />;
 
   const versionLink = (
     <Link href="/novedades" className="text-xs text-muted-foreground hover:text-foreground hover:underline">
@@ -92,7 +108,7 @@ export function AppShell({
         <Link href="/panel" className="px-2 pb-4">
           <Brand />
         </Link>
-        <nav aria-label="Principal" className="flex-1">
+        <nav aria-label="Principal" data-tour="nav" className="flex-1">
           <NavLinks pathname={pathname} isAdmin={isAdmin} />
         </nav>
         <div className="flex flex-col gap-3 border-t border-border pt-4">
@@ -119,7 +135,7 @@ export function AppShell({
         </div>
         {open ? (
           <div id="menu-movil" className="flex flex-col gap-4 border-b border-border bg-card px-4 py-3">
-            <nav aria-label="Principal">
+            <nav aria-label="Principal" data-tour="nav">
               <NavLinks pathname={pathname} isAdmin={isAdmin} />
             </nav>
             <div className="border-t border-border pt-3">{user}</div>
@@ -133,6 +149,7 @@ export function AppShell({
       </main>
 
       <HelpPanel pathname={pathname} />
+      <Tour open={tourOpen} onClose={closeTour} onStepChange={onTourStep} />
     </div>
   );
 }
