@@ -1,9 +1,9 @@
-import { and, asc, count, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { lease, tenant } from "@/server/db/schema";
+import { lease, property, tenant } from "@/server/db/schema";
 
 export type Tenant = typeof tenant.$inferSelect;
 export type TenantStatus = "active" | "archived";
@@ -65,4 +65,24 @@ export async function listTenantOptions(keepId?: string): Promise<{ id: string; 
   return rows
     .filter((row) => row.archivedAt === null || row.id === keepId)
     .map((row) => ({ id: row.id, label: row.archivedAt ? `${row.name} (archivado)` : row.name }));
+}
+
+export type TenantLease = { id: string; propertyId: string; propertyAlias: string; startDate: string; endDate: string; terminationDate: string | null };
+
+/** R-ALQ-03: contratos del inquilino, del mas reciente al mas antiguo; los joins filtran por dueño. */
+export async function listTenantLeases(tenantId: string): Promise<TenantLease[]> {
+  const actor = await requireUser();
+  return getDb()
+    .select({
+      id: lease.id,
+      propertyId: lease.propertyId,
+      propertyAlias: property.alias,
+      startDate: lease.startDate,
+      endDate: lease.endDate,
+      terminationDate: lease.terminationDate,
+    })
+    .from(lease)
+    .innerJoin(property, and(eq(property.id, lease.propertyId), eq(property.ownerId, actor.id)))
+    .where(and(eq(lease.tenantId, tenantId), eq(lease.ownerId, actor.id)))
+    .orderBy(desc(lease.startDate));
 }
