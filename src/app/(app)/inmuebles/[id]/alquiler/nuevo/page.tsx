@@ -27,7 +27,7 @@ export default async function NewLeasePage({ params }: { params: Promise<{ id: s
         action={createLeaseAction.bind(null, id)}
         initial={{
           propertyId: id,
-          tenantId: "",
+          tenantIds: [],
           startDate: "",
           endDate: "",
           terminationDate: "",

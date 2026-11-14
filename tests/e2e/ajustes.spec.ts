@@ -22,8 +22,9 @@ async function addContracts(email: string, propertyId: string, leaseDays: number
   try {
     const [owner] = await sql`select id from "user" where email = ${email}`;
     const [tenant] = await sql`insert into tenant (owner_id, name) values (${owner!.id}, 'Inquilino Aviso') returning id`;
-    await sql`insert into lease (owner_id, property_id, tenant_id, start_date, end_date, base_rent_cents)
-      values (${owner!.id}, ${propertyId}, ${tenant!.id}, ${inDays(-100)}, ${inDays(leaseDays)}, 80000)`;
+    const [lease] = await sql`insert into lease (owner_id, property_id, start_date, end_date, base_rent_cents)
+      values (${owner!.id}, ${propertyId}, ${inDays(-100)}, ${inDays(leaseDays)}, 80000) returning id`;
+    await sql`insert into lease_tenant (lease_id, tenant_id, owner_id) values (${lease!.id}, ${tenant!.id}, ${owner!.id})`;
     await sql`insert into service_contract (owner_id, property_id, service_type, provider, holder, renewal_date)
       values (${owner!.id}, ${propertyId}, 'insurance', 'Seguro Aviso', 'owner', ${inDays(serviceDays)})`;
   } finally {

@@ -1,6 +1,7 @@
 import { Badge, DetailHeader, DetailItem, DetailSection, formatDate } from "@/components/ui/detail";
 import { DocumentLink } from "@/components/ui/document-link";
-import { getTenant, listTenantLeases } from "@/features/tenants/queries";
+import { listTenantLeases } from "@/features/leases/queries";
+import { getTenant } from "@/features/tenants/queries";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";

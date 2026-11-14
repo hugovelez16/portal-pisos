@@ -15,7 +15,6 @@ const optionalText = z
 
 const FIELDS = [
   "propertyId",
-  "tenantId",
   "startDate",
   "endDate",
   "terminationDate",
@@ -24,12 +23,13 @@ const FIELDS = [
   "signedContractUrl",
   "notes",
 ] as const;
-export type LeaseField = (typeof FIELDS)[number] | "passThroughServiceTypes";
+export type LeaseField = (typeof FIELDS)[number] | "passThroughServiceTypes" | "tenantIds";
 export type FieldErrors = Partial<Record<LeaseField, string>>;
 
 export type LeaseInput = {
   propertyId: string;
-  tenantId: string;
+  /** R-ALQ-17: uno o mas cotitulares, sin repetidos. */
+  tenantIds: string[];
   startDate: string;
   endDate: string;
   terminationDate: string | null;
@@ -49,7 +49,8 @@ const dateField = (message: string) => z.string(message).refine(isValidDate, mes
 export const leaseSchema = z
   .object({
     propertyId: z.uuid("Elige un inmueble"),
-    tenantId: z.uuid("Elige un inquilino"),
+    // R-ALQ-17: al menos uno, sin repetidos.
+    tenantIds: z.array(z.uuid("Elige un inquilino")).min(1, "Elige al menos un inquilino").default([]),
     startDate: dateField("Indica la fecha de inicio"),
     // R-ALQ-11: obligatoria.
     endDate: dateField("Indica la fecha de fin"),
@@ -75,6 +76,9 @@ export const leaseSchema = z
       }
     }
 
+    // R-ALQ-17
+    if (hasDuplicates(value.tenantIds)) fail("tenantIds", "Un inquilino no puede estar repetido");
+
     // R-ALQ-12
     const baseRentCents = parseAmountToCents(value.baseRent);
     if (baseRentCents === null) fail("baseRent", "La renta debe ser mayor que 0, con 2 decimales como máximo");
@@ -94,7 +98,7 @@ export const leaseSchema = z
 
     return {
       propertyId: value.propertyId,
-      tenantId: value.tenantId,
+      tenantIds: value.tenantIds,
       startDate: value.startDate,
       endDate: value.endDate,
       terminationDate: value.terminationDate,
@@ -117,6 +121,10 @@ export function formValues(formData: FormData): Record<string, string> {
     .getAll("passThroughServiceTypes")
     .filter((value): value is string => typeof value === "string")
     .join(",");
+  raw.tenantIds = formData
+    .getAll("tenantIds")
+    .filter((value): value is string => typeof value === "string")
+    .join(",");
   return raw;
 }
 
@@ -127,6 +135,7 @@ export function parseLeaseForm(formData: FormData):
   const result = leaseSchema.safeParse({
     ...raw,
     passThroughServiceTypes: formData.getAll("passThroughServiceTypes").filter((v) => typeof v === "string"),
+    tenantIds: formData.getAll("tenantIds").filter((v) => typeof v === "string"),
   });
   if (result.success) return { ok: true, data: result.data };
   const fieldErrors: FieldErrors = {};

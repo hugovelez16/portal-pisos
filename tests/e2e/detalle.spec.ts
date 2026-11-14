@@ -40,8 +40,11 @@ async function seed(email: string): Promise<Seed> {
     const [contact] = await sql`insert into "contact" (owner_id, name, phone) values (${ownerId}, 'Fontanero Detalle', '600333444') returning id`;
     const [contract] = await sql`insert into service_contract (owner_id, property_id, service_type, provider, holder)
       values (${ownerId}, ${propertyId}, 'gas', 'Naturgy Detalle', 'owner') returning id`;
-    const [lease] = await sql`insert into lease (owner_id, property_id, tenant_id, start_date, end_date, base_rent_cents)
-      values (${ownerId}, ${propertyId}, ${tenant!.id}, '2025-01-01', '2035-01-01', 80000) returning id`;
+    const [second] = await sql`insert into "tenant" (owner_id, name, phone) values (${ownerId}, 'Cotitular Detalle', '600555666') returning id`;
+    const [lease] = await sql`insert into lease (owner_id, property_id, start_date, end_date, base_rent_cents)
+      values (${ownerId}, ${propertyId}, '2025-01-01', '2035-01-01', 80000) returning id`;
+    // R-ALQ-17: dos inquilinos cotitulares.
+    await sql`insert into lease_tenant (lease_id, tenant_id, owner_id) values (${lease!.id}, ${tenant!.id}, ${ownerId}), (${lease!.id}, ${second!.id}, ${ownerId})`;
     const [cat] = await sql`select id from category where owner_id is null and kind = 'expense' order by name limit 1`;
     const [tx] = await sql`insert into "transaction" (owner_id, property_id, kind, date, amount_cents, category_id, notes)
       values (${ownerId}, ${propertyId}, 'expense', '2026-03-05', 12345, ${cat!.id}, 'Nota del movimiento') returning id`;
@@ -75,7 +78,7 @@ function detailPaths(s: Seed): { path: string; heading: RegExp }[] {
     { path: `/inquilinos/${s.tenantId}`, heading: /Inquilina Detalle/ },
     { path: `/contactos/${s.contactId}`, heading: /Fontanero Detalle/ },
     { path: `/inmuebles/${s.propertyId}/servicios/${s.contractId}`, heading: /Naturgy Detalle/ },
-    { path: `/inmuebles/${s.propertyId}/alquiler/${s.leaseId}`, heading: /Inquilina Detalle/ },
+    { path: `/inmuebles/${s.propertyId}/alquiler/${s.leaseId}`, heading: /Cotitular Detalle, Inquilina Detalle|Inquilina Detalle, Cotitular Detalle/ },
     { path: `/movimientos/recurrentes/${s.templateId}`, heading: new RegExp(s.categoryName) },
   ];
 }
@@ -95,6 +98,7 @@ test("cada detalle muestra los datos y su botón Editar lleva a la ruta de edici
   // Los relacionados van enlazados.
   await page.goto(`/inmuebles/${s.propertyId}/alquiler/${s.leaseId}`, { waitUntil: "networkidle" });
   await expect(page.getByRole("link", { name: "Inquilina Detalle" })).toHaveAttribute("href", `/inquilinos/${s.tenantId}`);
+  await expect(page.getByRole("link", { name: "Cotitular Detalle" })).toBeVisible();
   await expect(page.locator(`a[href="/inmuebles/${s.propertyId}"]`)).toHaveText("Piso Detalle");
 });
 

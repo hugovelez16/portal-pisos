@@ -38,7 +38,7 @@ async function newLease(page: Page, path: string, tenant: string, rent: string, 
   await page.getByRole("button", { name: "Guardar inquilino" }).click();
   await expect(page).toHaveURL(/\/inquilinos$/);
   await page.goto(`${path}/alquiler/nuevo`, { waitUntil: "networkidle" });
-  await chooseOption(page.getByLabel("Inquilino titular"), tenant);
+  await page.getByLabel(tenant, { exact: true }).check();
   await page.getByLabel("Fecha de inicio").fill(iso(-60));
   await page.getByLabel("Fecha de fin").fill(iso(300));
   await page.getByLabel("Renta mensual (€)").fill(rent);

@@ -20,7 +20,7 @@ export default async function EditServiceContractPage({ params }: { params: Prom
   const back = `/inmuebles/${id}?pestana=servicios`;
   // R-SRV-31: los contratos de un inmueble archivado son de solo lectura.
   if (!canModifyServiceContract(p)) redirect(back);
-  const [tenants, contacts] = await Promise.all([listTenantOptions(current.tenantId ?? undefined), listContactOptions()]);
+  const [tenants, contacts] = await Promise.all([listTenantOptions(current.tenantId ? [current.tenantId] : []), listContactOptions()]);
 
   return (
     <main className="flex flex-col gap-4">

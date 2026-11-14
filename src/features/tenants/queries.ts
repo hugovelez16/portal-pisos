@@ -1,9 +1,9 @@
-import { and, asc, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, count, eq, isNotNull, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { lease, property, tenant } from "@/server/db/schema";
+import { leaseTenant, tenant } from "@/server/db/schema";
 
 export type Tenant = typeof tenant.$inferSelect;
 export type TenantStatus = "active" | "archived";
@@ -12,9 +12,9 @@ export type TenantStatus = "active" | "archived";
 export async function listTenants(status: TenantStatus): Promise<(Tenant & { leaseCount: number })[]> {
   const actor = await requireUser();
   const rows = await getDb()
-    .select({ tenant, leaseCount: count(lease.id) })
+    .select({ tenant, leaseCount: count(leaseTenant.leaseId) })
     .from(tenant)
-    .leftJoin(lease, and(eq(lease.tenantId, tenant.id), eq(lease.ownerId, actor.id)))
+    .leftJoin(leaseTenant, and(eq(leaseTenant.tenantId, tenant.id), eq(leaseTenant.ownerId, actor.id)))
     .where(and(eq(tenant.ownerId, actor.id), status === "active" ? isNull(tenant.archivedAt) : isNotNull(tenant.archivedAt)))
     .groupBy(tenant.id)
     .orderBy(asc(tenant.name));
@@ -54,8 +54,8 @@ export async function getTenant(id: string): Promise<Tenant> {
   return found;
 }
 
-/** R-ALQ-29: los activos se ofrecen como titular; `keepId` conserva el titular actual aunque este archivado. */
-export async function listTenantOptions(keepId?: string): Promise<{ id: string; label: string }[]> {
+/** R-ALQ-29: los activos se ofrecen como titular; `keepIds` conserva los titulares actuales aunque esten archivados. */
+export async function listTenantOptions(keepIds: string[] = []): Promise<{ id: string; label: string }[]> {
   const actor = await requireUser();
   const rows = await getDb()
     .select({ id: tenant.id, name: tenant.name, archivedAt: tenant.archivedAt })
@@ -63,26 +63,6 @@ export async function listTenantOptions(keepId?: string): Promise<{ id: string; 
     .where(eq(tenant.ownerId, actor.id))
     .orderBy(asc(tenant.name));
   return rows
-    .filter((row) => row.archivedAt === null || row.id === keepId)
+    .filter((row) => row.archivedAt === null || keepIds.includes(row.id))
     .map((row) => ({ id: row.id, label: row.archivedAt ? `${row.name} (archivado)` : row.name }));
-}
-
-export type TenantLease = { id: string; propertyId: string; propertyAlias: string; startDate: string; endDate: string; terminationDate: string | null };
-
-/** R-ALQ-03: contratos del inquilino, del mas reciente al mas antiguo; los joins filtran por dueño. */
-export async function listTenantLeases(tenantId: string): Promise<TenantLease[]> {
-  const actor = await requireUser();
-  return getDb()
-    .select({
-      id: lease.id,
-      propertyId: lease.propertyId,
-      propertyAlias: property.alias,
-      startDate: lease.startDate,
-      endDate: lease.endDate,
-      terminationDate: lease.terminationDate,
-    })
-    .from(lease)
-    .innerJoin(property, and(eq(property.id, lease.propertyId), eq(property.ownerId, actor.id)))
-    .where(and(eq(lease.tenantId, tenantId), eq(lease.ownerId, actor.id)))
-    .orderBy(desc(lease.startDate));
 }

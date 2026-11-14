@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, DetailHeader, DetailItem, DetailSection, formatDate } from "@/components/ui/detail";
 import { DocumentLink } from "@/components/ui/document-link";
@@ -16,7 +17,8 @@ export default async function LeaseDetailPage({ params }: { params: Promise<{ id
   const p = await getProperty(id);
   const l = await findLease(leaseId);
   if (!l || l.propertyId !== p.id) notFound();
-  const tenant = await findTenant(l.tenantId);
+  // R-ALQ-17: un contrato tiene de 1 a N inquilinos cotitulares.
+  const tenants = (await Promise.all(l.tenantIds.map((tenantId) => findTenant(tenantId)))).filter((t) => t !== null);
   const today = todayIso();
   const status = isLeaseActive(l, today) ? "Vigente" : effectiveEndDate(l) < today ? "Finalizado" : "Futuro";
 
@@ -25,14 +27,27 @@ export default async function LeaseDetailPage({ params }: { params: Promise<{ id
       <DetailHeader
         backHref={`/inmuebles/${id}?pestana=alquiler`}
         backLabel={<span data-sensitive>{p.alias}</span>}
-        title={<span data-sensitive>{tenant?.name ?? "Contrato de alquiler"}</span>}
+        title={<span data-sensitive>{tenants.map((t) => t.name).join(", ") || "Contrato de alquiler"}</span>}
         subtitle="Contrato de alquiler"
         badges={<Badge>{status}</Badge>}
         editHref={canModifyLease(p) ? `/inmuebles/${id}/alquiler/${l.id}/editar` : null}
       />
       <DetailSection title="Contrato">
         <DetailItem label="Inmueble" value={p.alias} href={`/inmuebles/${p.id}`} />
-        <DetailItem label="Inquilino" value={tenant?.name} href={tenant ? `/inquilinos/${tenant.id}` : undefined} />
+        <DetailItem
+          wide
+          label={tenants.length > 1 ? "Inquilinos" : "Inquilino"}
+          value={
+            tenants.length === 0
+              ? null
+              : tenants.map((t, i) => (
+                  <span key={t.id}>
+                    {i > 0 ? ", " : ""}
+                    <Link href={`/inquilinos/${t.id}`} className="text-primary underline-offset-4 hover:underline">{t.name}</Link>
+                  </span>
+                ))
+          }
+        />
         <DetailItem label="Inicio" value={formatDate(l.startDate)} />
         <DetailItem label="Fin" value={formatDate(l.endDate)} />
         <DetailItem label="Rescisión" value={l.terminationDate ? formatDate(l.terminationDate) : null} />

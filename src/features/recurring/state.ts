@@ -1,8 +1,8 @@
-import { and, asc, eq, type SQL } from "drizzle-orm";
+import { and, asc, eq, sql, type SQL } from "drizzle-orm";
 import { validateClaim, type PendingSource, type TemplateState } from "@/domain/recurring";
 import type { Periodicity } from "@/domain/service-contract";
 import type { Database } from "@/server/db/client";
-import { category, lease, property, recurringTemplate, serviceContract, tenant } from "@/server/db/schema";
+import { category, lease, leaseTenant, property, recurringTemplate, serviceContract, tenant } from "@/server/db/schema";
 import { SERVICE_TYPE_LABELS } from "@/lib/labels";
 
 /**
@@ -40,7 +40,8 @@ function query(db: Reader, ownerId: string, extra: SQL[] = []) {
       leaseEndDate: lease.endDate,
       leaseTerminationDate: lease.terminationDate,
       leaseBaseRentCents: lease.baseRentCents,
-      tenantName: tenant.name,
+      // R-ALQ-17: todos los inquilinos del contrato, por `owner_id`.
+      tenantName: sql<string | null>`(select string_agg(${tenant.name}, ', ' order by ${tenant.name}) from ${leaseTenant} inner join ${tenant} on ${tenant.id} = ${leaseTenant.tenantId} where ${leaseTenant.leaseId} = ${lease.id} and ${leaseTenant.ownerId} = ${ownerId} and ${tenant.ownerId} = ${ownerId})`,
     })
     .from(recurringTemplate)
     .innerJoin(property, and(eq(property.id, recurringTemplate.propertyId), eq(property.ownerId, ownerId)))
@@ -50,7 +51,6 @@ function query(db: Reader, ownerId: string, extra: SQL[] = []) {
       and(eq(serviceContract.id, recurringTemplate.serviceContractId), eq(serviceContract.ownerId, ownerId)),
     )
     .leftJoin(lease, and(eq(lease.id, recurringTemplate.leaseId), eq(lease.ownerId, ownerId)))
-    .leftJoin(tenant, and(eq(tenant.id, lease.tenantId), eq(tenant.ownerId, ownerId)))
     .where(and(eq(recurringTemplate.ownerId, ownerId), ...extra));
 }
 

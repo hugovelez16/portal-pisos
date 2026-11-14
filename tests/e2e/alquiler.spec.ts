@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, chooseOption, createVerifiedUser, optionTexts } from "./helpers";
+import { PASSWORD, chooseOption, createVerifiedUser } from "./helpers";
 
 async function newUser(page: Page, tag: string) {
   const email = `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -33,8 +33,8 @@ async function newTenant(page: Page, name: string) {
   await expect(page.getByText(name)).toBeVisible();
 }
 
-async function fillLease(page: Page, v: { tenant: string; start: string; end: string; rent: string }) {
-  await chooseOption(page.getByLabel("Inquilino titular"), v.tenant);
+async function fillLease(page: Page, v: { tenant: string | string[]; start: string; end: string; rent: string }) {
+  for (const name of Array.isArray(v.tenant) ? v.tenant : [v.tenant]) await page.getByLabel(name, { exact: true }).check();
   await page.getByLabel("Fecha de inicio").fill(v.start);
   await page.getByLabel("Fecha de fin").fill(v.end);
   await page.getByLabel("Renta mensual (€)").fill(v.rent);
@@ -143,7 +143,8 @@ test("contratos: alta, solape, rescision, inquilino archivado y archivado del in
   await page.getByRole("button", { name: "Archivar" }).click();
   await expect(page).toHaveURL(/\/inquilinos$/);
   await page.goto(`${path}/alquiler/nuevo`, { waitUntil: "networkidle" });
-  expect((await optionTexts(page.getByLabel("Inquilino titular"))).filter((t) => t.includes("Carlos Ruiz"))).toHaveLength(0);
+  await expect(page.getByLabel("Carlos Ruiz")).toHaveCount(0);
+  await expect(page.getByLabel("Marta Gil", { exact: true })).toBeVisible();
 
   // Termina tambien el segundo contrato y archiva el inmueble: ya se puede.
   await page.goto(`${path}?pestana=alquiler`, { waitUntil: "networkidle" });
@@ -203,8 +204,12 @@ test("un usuario no ve ni modifica los inquilinos ni contratos de otro", async (
   await other.getByLabel("Fecha de inicio").fill(iso(-5));
   await other.getByLabel("Fecha de fin").fill(iso(360));
   await other.getByLabel("Renta mensual (€)").fill("100");
-  await other.locator("input[name=tenantId]").evaluate((input, id) => {
-    (input as HTMLInputElement).value = id;
+  await other.locator("form").evaluate((form, id) => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "tenantIds";
+    input.value = id;
+    form.appendChild(input);
   }, ownerTenantId);
   await other.getByRole("button", { name: "Guardar contrato" }).click();
   await expect(other.getByText("Ese inquilino no existe")).toBeVisible();
@@ -218,6 +223,40 @@ test("un usuario no ve ni modifica los inquilinos ni contratos de otro", async (
 
   await ownerContext.close();
   await otherContext.close();
+});
+
+// R-ALQ-17: un contrato con dos inquilinos cotitulares; al menos uno es obligatorio.
+test("alta de un contrato con dos inquilinos y edicion para quitar uno", async ({ page }) => {
+  await newUser(page, "cotit");
+  const path = await newProperty(page, "Piso Pareja");
+  await newTenant(page, "Elena Mora");
+  await newTenant(page, "Pablo Sanz");
+
+  await page.goto(`${path}/alquiler/nuevo`, { waitUntil: "networkidle" });
+  await fillLease(page, { tenant: [], start: iso(-5), end: iso(360), rent: "850" });
+  await page.getByRole("button", { name: "Guardar contrato" }).click();
+  await expect(page.getByText("Elige al menos un inquilino")).toBeVisible();
+
+  await fillLease(page, { tenant: ["Elena Mora", "Pablo Sanz"], start: iso(-5), end: iso(360), rent: "850" });
+  await page.getByRole("button", { name: "Guardar contrato" }).click();
+  await expect(page).toHaveURL(/pestana=alquiler$/);
+  await expect(page.getByText("Elena Mora, Pablo Sanz")).toBeVisible();
+  await expect(page.getByText("850,00 €")).toBeVisible();
+
+  // La ficha de cada inquilino muestra el contrato.
+  await page.goto("/inquilinos", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: /Pablo Sanz/ }).click();
+  await expect(page.getByRole("link", { name: "Piso Pareja" })).toBeVisible();
+
+  await page.goto(`${path}?pestana=alquiler`, { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: /Ver contrato de Elena Mora, Pablo Sanz/ }).click();
+  await expect(page).toHaveURL(/\/alquiler\/[^/]+$/);
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
+  await page.getByLabel("Pablo Sanz", { exact: true }).uncheck();
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page).toHaveURL(/pestana=alquiler$/);
+  await expect(page.getByText("Elena Mora, Pablo Sanz")).toHaveCount(0);
+  await expect(page.getByText("Elena Mora")).toBeVisible();
 });
 
 test("la zona de inquilinos redirige al login sin sesion", async ({ page }) => {
