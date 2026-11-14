@@ -1,9 +1,10 @@
 "use client";
 
-import { ExternalLink, Pencil, Repeat, Trash2, CircleOff } from "lucide-react";
+import { Pencil, Repeat, Trash2, CircleOff } from "lucide-react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { DocumentLink } from "@/components/ui/document-link";
 import { formatCents } from "@/domain/transaction";
 import { isServiceContractActive } from "@/domain/service-contract";
 import { HOLDER_LABELS, PERIODICITY_LABELS, SERVICE_TYPE_LABELS } from "@/lib/labels";
@@ -135,9 +136,7 @@ export function ServiceContractList({
                 <div>
                   <dt className="text-muted-foreground">Documento</dt>
                   <dd>
-                    <a href={row.documentUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">
-                      Abrir enlace <ExternalLink className="size-3.5" />
-                    </a>
+                    <DocumentLink href={row.documentUrl} label="documento del contrato" className="-m-2" />
                   </dd>
                 </div>
               ) : null}

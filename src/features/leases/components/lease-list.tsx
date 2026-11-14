@@ -1,5 +1,6 @@
 import { Pencil, Receipt, Repeat } from "lucide-react";
 import Link from "next/link";
+import { DocumentLink } from "@/components/ui/document-link";
 import { effectiveEndDate, isLeaseActive } from "@/domain/lease";
 import { formatCents } from "@/domain/transaction";
 import { SERVICE_TYPE_LABELS } from "@/lib/labels";
@@ -28,9 +29,12 @@ export function LeaseList({ rows, propertyId, today, editable }: { rows: LeaseRo
                 {row.terminationDate ? ` · rescindido el ${formatDate(row.terminationDate)}` : ""}
               </p>
             </div>
-            <span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
-              {status(row, today)}
-            </span>
+            <div className="flex items-center gap-1">
+              <DocumentLink href={row.signedContractUrl} label="contrato firmado" />
+              <span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
+                {status(row, today)}
+              </span>
+            </div>
           </div>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <div>
