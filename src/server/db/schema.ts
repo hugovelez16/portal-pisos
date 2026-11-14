@@ -498,7 +498,7 @@ export const propertyContact = pgTable(
 );
 
 /**
- * Comentario de un usuario: fallo o mejora (R-COM-*, docs/dominio/comentario.md). Borrar la cuenta
+ * Comentario de un usuario: fallo, mejora o pregunta (R-COM-*, docs/dominio/comentario.md). Borrar la cuenta
  * borra sus comentarios (R-COM-10). `section` solo tiene valor si es un fallo (R-COM-02).
  */
 export const feedback = pgTable(
@@ -521,7 +521,7 @@ export const feedback = pgTable(
     // R-COM-06: cuenta los envios recientes de un usuario.
     index("feedback_owner_created_idx").on(table.ownerId, table.createdAt),
     index("feedback_created_idx").on(table.createdAt),
-    check("feedback_kind_check", sql`${table.kind} in ('bug', 'improvement')`),
+    check("feedback_kind_check", sql`${table.kind} in ('bug', 'improvement', 'question')`),
     check("feedback_section_check", sql`(${table.kind} = 'bug') = (${table.section} is not null)`),
   ],
 );

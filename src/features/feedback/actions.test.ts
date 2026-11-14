@@ -57,6 +57,24 @@ describe("submitFeedbackAction", () => {
     expect(inserted.mock.calls[0]![0]).toMatchObject({ appVersion: "dev" });
   });
 
+  // R-COM-01, R-COM-02, R-COM-11: una pregunta se guarda sin sección y con la ruta
+  it("guarda una pregunta sin sección y con la ruta de la página", async () => {
+    const state = await submitFeedbackAction(
+      null,
+      form({ kind: "question", section: "panel", message: "¿Cómo repercuto el agua al inquilino?", path: "/movimientos" }),
+    );
+    expect(state).toEqual({ ok: true });
+    expect(inserted.mock.calls[0]![0]).toMatchObject({ kind: "question", section: null, path: "/movimientos", ownerId: "actor" });
+  });
+
+  // R-COM-06: el límite se aplica igual a las preguntas
+  it("rechaza una pregunta con 10 envíos en la última hora", async () => {
+    recentCount = 10;
+    const state = await submitFeedbackAction(null, form({ kind: "question", message: "¿Cómo repercuto el agua?", path: "/panel" }));
+    expect(state?.message).toBeTruthy();
+    expect(inserted).not.toHaveBeenCalled();
+  });
+
   // R-COM-02: una mejora se guarda sin sección
   it("guarda una mejora sin sección", async () => {
     await submitFeedbackAction(null, form({ ...bug, kind: "improvement" }));

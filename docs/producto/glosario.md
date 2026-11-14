@@ -89,9 +89,10 @@ el mismo PR que lo introduce.
 | Fecha de creación | `createdAt` | Momento de creación de un registro |
 | Eliminar la cuenta | `deleteAccount` | Borra la cuenta y todos sus datos |
 | Exportar datos | `exportData` | Descarga de todos los datos del usuario (RGPD) |
-| Comentario | `feedback` | Fallo o mejora que un usuario envía desde la app; solo lo lee el admin |
-| Tipo de comentario | `kind` | Campo de `feedback`: `bug` (fallo) o `improvement` (mejora) |
+| Comentario | `feedback` | Fallo, mejora o pregunta que un usuario envía desde la app; solo lo lee el admin |
+| Tipo de comentario | `kind` | Campo de `feedback`: `bug` (fallo), `improvement` (mejora) o `question` (pregunta) |
 | Sección del comentario | `section` | Campo de `feedback`: parte de la app donde ocurrió un fallo, o `general` |
+| Pregunta | `question` | Tipo de comentario: duda que el usuario envía desde la ayuda; el admin responde por correo al email de la cuenta (R-COM-12) |
 | Comentario revisado | `reviewedAt` | Campo de `feedback`: fecha en que el admin lo marcó como revisado |
 | Módulo | `module` | Función opcional que el usuario activa; catálogo global en base de datos |
 | Módulo del usuario | `user_module` | Qué módulos tiene activados cada usuario |

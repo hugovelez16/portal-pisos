@@ -1,11 +1,12 @@
 # Comentario (`feedback`)
 
-Estado: reglas de F5 (issue #145). Sale de la decisión del usuario
-(2026-11-12): los usuarios reportan fallos y proponen mejoras desde la app, y
-el admin los ve en `/admin`. No se envía email.
+Estado: reglas de F5 (issues #145 y #215). Sale de la decisión del usuario
+(2026-11-12): los usuarios reportan fallos, proponen mejoras y hacen preguntas
+desde la app, y el admin los ve en `/admin`. La app no envía email: el admin
+responde las preguntas por su correo.
 
 Un comentario es un mensaje que un usuario deja al equipo: un fallo que
-encontró o una mejora que propone. Lo guarda el servidor con el contexto en
+encontró, una mejora que propone o una pregunta. Lo guarda el servidor con el contexto en
 que se escribió y solo lo lee el admin.
 
 ## Campos
@@ -14,8 +15,8 @@ que se escribió y solo lo lee el admin.
 |---|---|---|---|---|
 | Identificador | `id` | identificador | Sí | Lo asigna el sistema |
 | Usuario | `owner_id` | referencia a `user` | Sí | Sale de la sesión, nunca del cliente |
-| Tipo | `kind` | `bug` o `improvement` | Sí | Fallo o mejora |
-| Sección | `section` | valor de R-COM-02 | Solo si `kind` = `bug` | Con `improvement` queda vacía |
+| Tipo | `kind` | `bug`, `improvement` o `question` | Sí | Fallo, mejora o pregunta |
+| Sección | `section` | valor de R-COM-02 | Solo si `kind` = `bug` | Con `improvement` o `question` queda vacía |
 | Texto | `message` | texto | Sí | R-COM-03 |
 | Versión de la app | `appVersion` | texto | Sí | Valor de `APP_VERSION`, o `dev` |
 | Ruta | `path` | texto | Sí | Ruta desde la que se abrió el formulario |
@@ -32,7 +33,7 @@ que se escribió y solo lo lee el admin.
   `service_contracts` (Contratos de servicio), `contacts` (Contactos),
   `settings` (Ajustes y cuenta), `access` (Acceso: login, registro y
   verificación) o `general` (Genérico: no es de una sección concreta). Con
-  tipo `improvement` no se pide sección y no se guarda.
+  tipo `improvement` o `question` no se pide sección y no se guarda.
 - **R-COM-03.** El texto es obligatorio, se guarda sin espacios al principio
   ni al final y tiene de 10 a 2000 caracteres (contados ya recortado).
 - **R-COM-04.** Al enviar se guardan el usuario de la sesión, el tipo, la
@@ -61,6 +62,15 @@ que se escribió y solo lo lee el admin.
   (R-USR-25), tanto en la eliminación inmediata como en la purga a 30 días.
 - **R-COM-11.** La ruta se guarda recortada a 200 caracteres y solo si
   empieza por `/`; si no, se guarda `/`.
+- **R-COM-12.** Una pregunta se responde al email de la cuenta que la hizo: el
+  formulario lo indica ("Te responderemos a <email>") y no pide otro email. Se
+  puede enviar desde el panel de ayuda (con la ruta de la página abierta) o
+  desde `/comentarios` eligiendo el tipo Pregunta. R-COM-03, R-COM-06,
+  R-COM-07, R-COM-08 y R-COM-10 se aplican igual.
+- **R-COM-13.** En la lista del admin, una pregunta lleva el botón "Responder
+  por correo": un enlace `mailto:` al email de la cuenta con el asunto
+  prellenado (`Re: tu pregunta en portal-pisos (<primeros 60 caracteres>)`).
+  Responder no cambia el estado: el admin sigue marcando como revisado a mano.
 
 ## Casos límite
 
@@ -69,6 +79,8 @@ que se escribió y solo lo lee el admin.
 | Fallo sin sección | Se rechaza | R-COM-02 |
 | Mejora con sección enviada | Se guarda sin sección | R-COM-02 |
 | Sección `cocina` | Se rechaza | R-COM-02 |
+| Pregunta con sección enviada | Se guarda sin sección | R-COM-02 |
+| Pregunta enviada desde la ayuda | Se guarda con la ruta de la página | R-COM-11, R-COM-12 |
 | Texto de 9 caracteres, o de 9 más espacios | Se rechaza | R-COM-03 |
 | Texto de 10 caracteres entre espacios | Se acepta, recortado | R-COM-03 |
 | Texto de 2001 caracteres | Se rechaza | R-COM-03 |
@@ -89,5 +101,5 @@ que se escribió y solo lo lee el admin.
 
 ## Fuera de alcance
 
-Email de aviso al admin, respuestas al usuario, adjuntar capturas y exportar
-comentarios.
+Email de aviso al admin, responder desde la app o por email automático, chat
+en vivo, adjuntar capturas y exportar comentarios.

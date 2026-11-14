@@ -1,5 +1,5 @@
 /** R-COM-01 */
-export const FEEDBACK_KINDS = ["bug", "improvement"] as const;
+export const FEEDBACK_KINDS = ["bug", "improvement", "question"] as const;
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 
 /** R-COM-02 */
@@ -71,6 +71,13 @@ export function sectionFromPath(path: string): FeedbackSection {
 export function normalizeFeedbackPath(raw: unknown): string {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//")) return "/";
   return raw.slice(0, MAX_PATH_LENGTH);
+}
+
+/** R-COM-13: enlace `mailto:` para responder una pregunta al email de la cuenta, con el asunto prellenado. */
+export function replyMailto(email: string, message: string): string {
+  const excerpt = message.replace(/\s+/g, " ").slice(0, 60).trim();
+  const subject = `Re: tu pregunta en portal-pisos (${excerpt})`;
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}`;
 }
 
 /** R-COM-06: con 10 comentarios ya enviados en la ventana, el siguiente se rechaza. */
