@@ -2,12 +2,15 @@
 
 import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { stepAfter, stepBefore } from "@/domain/tour";
-import { TOUR_STEPS, type TourStep } from "../steps";
+import type { TourStep } from "../steps";
 
 type Rect = { top: number; left: number; width: number; height: number };
+/** Medida de un paso: la pagina de destino tarda en pintarse y una medida vieja no vale para otro paso. */
+type Measured = { stepId: string; rect: Rect };
 
 const PAD = 6;
 
@@ -20,56 +23,75 @@ function findTarget(target: string): HTMLElement | null {
 
 /**
  * R-USR-67: tutorial guiado. Dialogo modal de Radix (foco atrapado, Esc cierra y el foco vuelve al
- * boton que lo abrio) con un recuadro que resalta el elemento del paso. `onStepChange` avisa de si el
- * paso necesita el menu movil abierto; `onClose` se llama al terminar o saltar (R-USR-66).
+ * boton que lo abrio) con un recuadro que resalta el elemento del paso. Navega a la pagina de cada paso
+ * (tambien hacia atras) y espera a que aparezca su elemento; si no existe, centra el dialogo.
+ * `onStepChange` avisa de si el paso necesita el menu movil abierto; `onClose` se llama al terminar o
+ * saltar (R-USR-66).
  */
 export function Tour({
   open,
+  steps,
   onClose,
   onStepChange,
 }: {
   open: boolean;
+  steps: TourStep[];
   onClose: () => void;
   onStepChange: (step: TourStep | null) => void;
 }) {
   const [index, setIndex] = useState(0);
-  const [measured, setMeasured] = useState<Rect | null>(null);
-  const step = TOUR_STEPS[index]!;
-  const last = index === TOUR_STEPS.length - 1;
+  const [measured, setMeasured] = useState<Measured | null>(null);
+  const router = useRouter();
+  const step = steps[Math.min(index, steps.length - 1)]!;
+  const last = index === steps.length - 1;
 
   useEffect(() => {
     onStepChange(open ? step : null);
   }, [open, step, onStepChange]);
 
+  // R-USR-67: el paso vive en una pagina; si el usuario esta en otra, se navega a ella.
+  useEffect(() => {
+    if (!open || !step.path) return;
+    if (window.location.pathname + window.location.search !== step.path) router.push(step.path);
+  }, [open, step, router]);
+
   useEffect(() => {
     if (!open || !step.target) return;
     const target = step.target;
+    const stepId = step.id;
+    let scrolled = false;
     function measure() {
       const el = findTarget(target);
       if (!el) {
-        setMeasured(null);
+        setMeasured((prev) => (prev === null ? prev : null));
         return;
       }
+      if (!scrolled) {
+        scrolled = true;
+        el.scrollIntoView({ block: "center" });
+      }
       const r = el.getBoundingClientRect();
-      setMeasured({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
+      const rect = { top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 };
+      setMeasured((prev) =>
+        prev && prev.stepId === stepId && prev.rect.top === rect.top && prev.rect.left === rect.left && prev.rect.width === rect.width && prev.rect.height === rect.height
+          ? prev
+          : { stepId, rect },
+      );
     }
-    // El menu movil se abre tras avisar del paso: se mide de nuevo en el siguiente fotograma.
-    const frame = requestAnimationFrame(() => {
-      findTarget(target)?.scrollIntoView({ block: "nearest" });
-      measure();
-    });
+    // La pagina de destino y el menu movil tardan en pintarse: se mide de nuevo mientras el paso esta abierto.
     measure();
+    const timer = setInterval(measure, 200);
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, true);
     return () => {
-      cancelAnimationFrame(frame);
+      clearInterval(timer);
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
     };
   }, [open, step]);
 
   // Sin paso con elemento (o con el tutorial cerrado) no hay recuadro, aunque quede una medida vieja.
-  const rect = open && step.target ? measured : null;
+  const rect = open && step.target && measured?.stepId === step.id ? measured.rect : null;
 
   function close() {
     setIndex(0);
@@ -77,7 +99,7 @@ export function Tour({
   }
 
   function next() {
-    const to = stepAfter(index, TOUR_STEPS.length);
+    const to = stepAfter(index, steps.length);
     if (to === "done") close();
     else setIndex(to);
   }
@@ -114,7 +136,7 @@ export function Tour({
           <Dialog.Description className="text-sm text-muted-foreground">{step.body}</Dialog.Description>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-muted-foreground">
-              Paso {index + 1} de {TOUR_STEPS.length}
+              Paso {index + 1} de {steps.length}
             </span>
             <div className="flex gap-2">
               {last ? null : (

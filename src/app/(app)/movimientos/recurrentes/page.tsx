@@ -40,7 +40,7 @@ export default async function RecurringTemplatesPage() {
             Plantillas que te proponen los movimientos periódicos en su fecha. Nada se apunta sin tu confirmación.
           </p>
         </div>
-        <Button asChild size="sm">
+        <Button asChild size="sm" data-tour="recurrentes-alta">
           <Link href="/movimientos/recurrentes/nueva">
             <Plus /> Nueva plantilla
           </Link>
@@ -48,11 +48,13 @@ export default async function RecurringTemplatesPage() {
       </div>
       <PendingList pending={pending} />
       {items.length === 0 ? (
-        <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+        <p data-tour="recurrentes-lista" className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
           Aún no tienes plantillas. Crea una aquí o pulsa &quot;Hacer recurrente&quot; en un contrato de servicio o de alquiler.
         </p>
       ) : (
-        <TemplateList items={items} />
+        <div data-tour="recurrentes-lista">
+          <TemplateList items={items} />
+        </div>
       )}
     </main>
   );
