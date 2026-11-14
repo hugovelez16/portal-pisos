@@ -160,3 +160,55 @@ test("Ver tutorial en el menu del nombre lo relanza sin cambiar tourSeenAt", asy
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await tourSeenAt(email)).toEqual(antes);
 });
+
+// R-USR-67: ningun globo se sale de la pantalla (el del boton de ayuda, pegado a la esquina, incluido).
+for (const [name, viewport] of [
+  ["escritorio", { width: 1280, height: 800 }],
+  ["movil", { width: 390, height: 844 }],
+] as const) {
+  test(`el globo de cada paso queda dentro de la pantalla en ${name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const email = `tour-viewport-${name}-${Date.now()}@example.com`;
+    await createVerifiedUser(email, "Viewport", { tourSeen: false });
+    await createPropertyFor(email, "Piso Viewport");
+    await login(page, email);
+
+    const card = page.locator("[data-tour-card]");
+    for (let i = 0; i < 40; i++) {
+      await expect(card).toBeVisible();
+      // La transicion del globo dura 300 ms: se espera a que se asiente antes de medir.
+      await expect
+        .poll(async () => {
+          const box = await card.boundingBox();
+          return box !== null && box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height;
+        }, { message: `paso ${i + 1}` })
+        .toBe(true);
+      await expect(card.locator("[data-tour-screen]")).toHaveCount(i < 2 ? 0 : 1);
+      const terminar = page.getByRole("button", { name: "Terminar" });
+      if (await terminar.isVisible()) {
+        // Ultimo paso (el boton de ayuda): el globo no tapa el elemento resaltado.
+        const ring = await page.locator('div[aria-hidden="true"].ring-primary').boundingBox();
+        const box = (await card.boundingBox())!;
+        if (ring) {
+          const overlap = box.x < ring.x + ring.width && box.x + box.width > ring.x && box.y < ring.y + ring.height && box.y + box.height > ring.y;
+          expect(overlap).toBe(false);
+        }
+        await terminar.click();
+        break;
+      }
+      await page.getByRole("button", { name: "Siguiente" }).click();
+    }
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+}
+
+// R-USR-67: sin inmuebles el recorrido avisa de que crecera; con inmuebles no.
+test("sin inmuebles el tutorial avisa de que mostrara la ficha cuando haya uno", async ({ page }) => {
+  const email = `tour-aviso-${Date.now()}@example.com`;
+  await createVerifiedUser(email, "Aviso", { tourSeen: false });
+  await login(page, email);
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Siguiente" }).click();
+  const dialog = page.getByRole("dialog", { name: "Activos y archivados", exact: true });
+  await expect(dialog).toContainText("primer inmueble");
+  await expect(dialog).toContainText("Ver tutorial");
+});

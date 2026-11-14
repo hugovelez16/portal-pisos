@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { recibos } from "@/modules/recibos";
-import { buildTourSteps, TOUR_STEPS, type TourStep } from "./steps";
+import { buildTourSteps, screenLabel, TOUR_STEPS, type TourStep } from "./steps";
 
 const ROOT = process.cwd();
 const read = (path: string) => readFileSync(`${ROOT}/${path}`, "utf8");
@@ -92,6 +92,42 @@ describe("buildTourSteps", () => {
     expect(ids.indexOf("mod")).toBeGreaterThan(-1);
     expect(ids.indexOf("mod")).toBeLessThan(ids.indexOf("ajustes"));
     expect(steps.at(-1)!.target).toBe("ayuda");
+  });
+});
+
+describe("aviso de que el recorrido crece", () => {
+  // R-USR-67: sin inmuebles el recorrido avisa de que la ficha se anadira luego.
+  it("sin inmuebles avisa en el paso de Inmuebles de que saldra la ficha y de Ver tutorial", () => {
+    const steps = buildTourSteps({ moduleSteps: [], propertyId: null });
+    const aviso = steps.find((s) => s.id === "inmuebles-filtro")!;
+    expect(aviso.body).toMatch(/primer inmueble/);
+    expect(aviso.body).toMatch(/Ver tutorial/);
+  });
+
+  it("con inmuebles no muestra ese aviso", () => {
+    const steps = buildTourSteps({ moduleSteps: [], propertyId: "p1" });
+    expect(steps.find((s) => s.id === "inmuebles-filtro")!.body).not.toMatch(/primer inmueble/);
+  });
+
+  it("el paso final recuerda que se repite desde el menu del nombre", () => {
+    const last = buildTourSteps({ moduleSteps: [], propertyId: null }).at(-1)!;
+    expect(last.body).toMatch(/Ver tutorial/);
+    expect(last.body).toMatch(/menú de tu nombre/);
+  });
+});
+
+describe("screenLabel", () => {
+  // R-USR-67: el globo indica la pantalla en la que se esta.
+  it("da la etiqueta de la pantalla de cada ruta", () => {
+    expect(screenLabel("/panel")).toBe("Panel");
+    expect(screenLabel("/inmuebles")).toBe("Inmuebles");
+    expect(screenLabel("/inmuebles/abc?pestana=alquiler")).toBe("Ficha del inmueble");
+    expect(screenLabel("/movimientos/recurrentes")).toBe("Recurrentes");
+    expect(screenLabel(null)).toBeNull();
+  });
+
+  it("todos los pasos con ruta tienen etiqueta", () => {
+    for (const s of TOUR_STEPS) if (s.path) expect(screenLabel(s.path), s.id).not.toBeNull();
   });
 });
 
