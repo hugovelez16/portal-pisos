@@ -23,6 +23,7 @@ describe("reportRequestError", () => {
     expect(sent).toBe(error);
     expect(props).toEqual({
       $process_person_profile: false,
+      app: "portal-pisos",
       path: "/inmuebles/1",
       route_path: "/inmuebles/[id]",
       route_type: "action",

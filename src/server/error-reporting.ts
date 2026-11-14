@@ -1,5 +1,5 @@
 import { PostHog } from "posthog-node";
-import { POSTHOG_HOST, getPosthogKey } from "@/lib/posthog";
+import { POSTHOG_APP, POSTHOG_HOST, getPosthogKey } from "@/lib/posthog";
 
 /** Reporte de errores del servidor a PostHog Error Tracking (issue #211). */
 
@@ -51,6 +51,7 @@ export async function reportRequestError(
     const sink = deps.sink ?? defaultSink(key);
     await sink.captureException(error, "server", {
       $process_person_profile: false,
+      app: POSTHOG_APP,
       path,
       route_path: context.routePath,
       route_type: context.routeType,
