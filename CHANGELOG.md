@@ -5,6 +5,8 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-14
+
 ### Añadido
 
 - El panel de ayuda explica ahora la definición de cada término de la página (bloque "Definiciones": contrato de servicio, cobro de alquiler, repercutir, plantilla recurrente, pendiente...), coherente con el glosario, y termina con "¿Tienes dudas? Pregúntanos", un formulario que envía la pregunta al admin; nuevo tipo de comentario `question` (pregunta) sin sección y con la ruta de la página, con migración del `CHECK` de `feedback.kind`; la pregunta también se envía desde `/comentarios` y el formulario indica "Te responderemos a <email de la cuenta>"; en Administración, Comentarios hay filtro y etiqueta "Pregunta" y el botón "Responder por correo" (`mailto:` con asunto prellenado); reglas `R-COM-12` y `R-COM-13` (#215)
