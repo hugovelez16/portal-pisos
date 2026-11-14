@@ -92,7 +92,8 @@ test("alta, enlace de un gasto, baja y borrado rechazado de un contrato de servi
   await expect(page.getByText(/baja \d{2}\/\d{2}\/\d{4}/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Dar de baja Luz de Iberdrola/ })).toHaveCount(0);
   await page.goto("/movimientos", { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: /Editar|45,10/ }).first().click();
+  await page.getByRole("link", { name: /Ver Luz/ }).first().click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await expect(page.locator("input[name=serviceContractId]")).toHaveValue(await contractIdFor(email));
 
   // R-INM-14: el inmueble con un contrato de servicio no se borra.
@@ -104,6 +105,7 @@ test("alta, enlace de un gasto, baja y borrado rechazado de un contrato de servi
   // R-CON-18: borrar el contacto deja el contrato sin contacto.
   await page.goto("/contactos", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: "Administradora Lola" }).click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Borrar contacto" }).click();
   await expect(page).toHaveURL(/\/contactos$/);

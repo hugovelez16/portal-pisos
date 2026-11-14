@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Pencil, Play, Trash2 } from "lucide-react";
+import { Eye, Pause, Play, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
@@ -36,11 +36,11 @@ function RowActions({ item }: { item: TemplateListItem }) {
     <div className="mt-3 grid gap-2">
       <div className="flex flex-wrap items-center gap-3">
         <Link
-          href={`/movimientos/recurrentes/${item.id}/editar`}
-          aria-label={`Editar ${item.label}`}
+          href={`/movimientos/recurrentes/${item.id}`}
+          aria-label={`Ver ${item.label}`}
           className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
-          <Pencil className="size-3.5" /> Editar
+          <Eye className="size-3.5" /> Ver
         </Link>
         <form action={toggle}>
           <Button type="submit" variant="outline" size="sm" disabled={toggling} aria-label={`${item.paused ? "Reanudar" : "Pausar"} ${item.label}`}>
@@ -106,7 +106,17 @@ export function TemplateList({ items }: { items: TemplateListItem[] }) {
               <dd className="font-medium">{item.endDate ? formatDate(item.endDate) : "Sin fin"}</dd>
             </div>
           </dl>
-          {item.propertyArchived ? null : <RowActions item={item} />}
+          {item.propertyArchived ? (
+            <Link
+              href={`/movimientos/recurrentes/${item.id}`}
+              aria-label={`Ver ${item.label}`}
+              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              <Eye className="size-3.5" /> Ver
+            </Link>
+          ) : (
+            <RowActions item={item} />
+          )}
         </li>
       ))}
     </ul>

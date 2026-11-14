@@ -95,7 +95,8 @@ test("alta, filtros, edicion, duplicado y borrado de movimientos", async ({ page
   await expect(page.getByText("-52,50 €")).toBeVisible();
 
   // Edicion.
-  await page.getByRole("link", { name: /Editar Luz/ }).click();
+  await page.getByRole("link", { name: /Ver Luz/ }).click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await page.getByLabel("Importe (€)").fill("60");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText("-60,00 €")).toBeVisible();
@@ -114,7 +115,8 @@ test("alta, filtros, edicion, duplicado y borrado de movimientos", async ({ page
 
   // Borrado.
   await page.goto("/movimientos", { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: /Editar Luz/ }).first().click();
+  await page.getByRole("link", { name: /Ver Luz/ }).first().click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Borrar" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
@@ -142,7 +144,8 @@ test("un inmueble archivado no admite movimientos nuevos y los suyos son de solo
 
   await page.goto("/movimientos", { waitUntil: "networkidle" });
   await expect(page.getByText("Solo lectura")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Editar Agua/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Ver Agua/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Duplicar Agua/ })).toHaveCount(0);
 });
 
 // R-MOV-22, R-MOV-39, R-MOV-40, R-MOV-41
@@ -195,7 +198,8 @@ test("un usuario no ve ni modifica los movimientos, inmuebles ni categorias de o
   await owner.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
   await fillTransaction(owner, { kind: "Gasto", amount: "99", date: "2026-11-03", property: "Privado", category: "Secreta" });
   await owner.getByRole("button", { name: "Guardar movimiento" }).click();
-  await owner.getByRole("link", { name: /Editar Secreta/ }).click();
+  await owner.getByRole("link", { name: /Ver Secreta/ }).click();
+  await owner.getByRole("link", { name: "Editar", exact: true }).click();
   await expect(owner).toHaveURL(/\/editar$/);
   const editPath = new URL(owner.url()).pathname;
 

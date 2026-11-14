@@ -51,7 +51,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
         <ul className="grid gap-3">
           {tenants.map((t) => (
             <li key={t.id} className="flex items-center gap-1 rounded-xl border bg-card pr-2 text-card-foreground hover:bg-accent">
-              <Link href={`/inquilinos/${t.id}/editar`} className="block min-w-0 flex-1 p-4">
+              <Link href={`/inquilinos/${t.id}`} className="block min-w-0 flex-1 p-4">
                 <p data-sensitive className="font-display text-lg font-semibold">{t.name}</p>
                 <p data-sensitive className="mt-1 text-sm text-muted-foreground">
                   {[t.idType ? `${ID_TYPE_LABELS[t.idType]} ${t.idNumber}` : null, t.phone, t.email].filter(Boolean).join(" · ") || "Sin datos de contacto"}

@@ -89,7 +89,7 @@ export const HELP_ROUTES: HelpRoute[] = [
     sections: [
       {
         heading: "Lista de inquilinos",
-        body: "Las personas que alquilan o han alquilado tus inmuebles. Pulsa una tarjeta para editar sus datos.",
+        body: "Las personas que alquilan o han alquilado tus inmuebles. Pulsa una tarjeta para ver sus datos y editarlos.",
       },
       {
         heading: "Añadir inquilino",
@@ -104,7 +104,7 @@ export const HELP_ROUTES: HelpRoute[] = [
     sections: [
       {
         heading: "Agenda",
-        body: "Tus contactos de trabajo: proveedores, administradores, gestores. Pulsa una tarjeta para editarlo.",
+        body: "Tus contactos de trabajo: proveedores, administradores, gestores. Pulsa una tarjeta para ver su detalle y editarlo.",
       },
       {
         heading: "Buscar y filtrar",

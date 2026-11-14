@@ -102,7 +102,8 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
 
   // Editar: renta base distinta; el total se recalcula (R-MOV-18).
   await page.goto("/movimientos", { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: /^Editar Alquiler/ }).click();
+  await page.getByRole("link", { name: /^Ver Alquiler/ }).click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await expect(page.getByLabel("Factura de origen 1")).not.toHaveText("Sin factura");
   await page.getByLabel("Importe de la renta base (€)").fill("650");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
@@ -118,7 +119,8 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
 
   // R-MOV-34: borrar el gasto de origen avisa y deja la linea sin enlace.
   await page.goto("/movimientos", { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: /^Editar Luz/ }).click();
+  await page.getByRole("link", { name: /^Ver Luz/ }).click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   let message = "";
   page.once("dialog", (dialog) => {
     message = dialog.message();
@@ -129,7 +131,8 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
   expect(message).toContain("1 línea de cobro enlazada");
   expect(message).toContain("sin enlace");
   await expect(page.getByText("-52,00 €")).toHaveCount(0);
-  await page.getByRole("link", { name: /^Editar Alquiler/ }).first().click();
+  await page.getByRole("link", { name: /^Ver Alquiler/ }).first().click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
   await expect(page.getByLabel("Factura de origen 1")).toHaveText("Sin factura");
 });
 
@@ -169,7 +172,8 @@ test("un usuario no lee ni modifica los cobros de otro ni usa sus facturas o con
   const expenseId = await owner.locator("input[name=lineSourceExpenseId]").inputValue();
   await owner.getByRole("button", { name: "Guardar cobro" }).click();
   await expect(owner.getByText("+930,00 €")).toBeVisible();
-  await owner.getByRole("link", { name: /^Editar Alquiler/ }).click();
+  await owner.getByRole("link", { name: /^Ver Alquiler/ }).click();
+  await owner.getByRole("link", { name: "Editar", exact: true }).click();
   const editPath = new URL(owner.url()).pathname;
 
   const otherContext = await browser.newContext();
