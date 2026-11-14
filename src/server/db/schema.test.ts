@@ -1,6 +1,7 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { leaseTenant, recurringTemplate, serviceContract, transaction } from "./schema";
+import { appModule, leaseTenant, recurringTemplate, serviceContract, transaction, userModule } from "./schema";
 
 function onDelete(table: Parameters<typeof getTableConfig>[0], column: string): string | undefined {
   return getTableConfig(table).foreignKeys.find((fk) => fk.reference().columns.some((c) => c.name === column))?.onDelete;
@@ -44,5 +45,46 @@ describe("claves foraneas de inquilinos del contrato", () => {
   // R-ALQ-28: el inquilino con contratos no se borra.
   it("tenant_id no borra en cascada", () => {
     expect(onDelete(leaseTenant, "tenant_id")).toBe("no action");
+  });
+});
+
+describe("claves foraneas de modulos", () => {
+  // R-MOD-25: borrar la cuenta borra sus filas de user_module (R-USR-25).
+  it("user_module cae con la cuenta", () => {
+    expect(onDelete(userModule, "owner_id")).toBe("cascade");
+  });
+  // R-MOD-13: user_module depende de la fila de module, no al reves; apagar un modulo no borra filas.
+  it("module_code apunta al catalogo", () => {
+    expect(getTableConfig(userModule).foreignKeys.some((fk) => fk.reference().foreignTable === appModule)).toBe(true);
+  });
+});
+
+describe("catalogo de modulos", () => {
+  const cols = (table: Parameters<typeof getTableConfig>[0]) => getTableConfig(table).columns;
+
+  // R-MOD-01: el catalogo es global
+  it("module no tiene owner_id", () => {
+    expect(cols(appModule).map((c) => c.name)).not.toContain("owner_id");
+  });
+  // R-MOD-02: code es la clave unica
+  it("code es la clave primaria", () => {
+    expect(cols(appModule).find((c) => c.name === "code")?.primary).toBe(true);
+  });
+  // R-MOD-03: pricing solo admite free
+  it("pricing tiene un CHECK que solo admite free", () => {
+    const checks = getTableConfig(appModule).checks.map((c) => c.name);
+    expect(checks).toContain("module_pricing_check");
+    expect(cols(appModule).find((c) => c.name === "pricing")?.default).toBe("free");
+  });
+  // R-MOD-04: el estado por defecto es hidden y ninguna migracion inserta otra cosa
+  it("las migraciones insertan filas de module solo con status hidden", () => {
+    expect(cols(appModule).find((c) => c.name === "status")?.default).toBe("hidden");
+    const dir = new URL("./migrations/", import.meta.url);
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql"))) {
+      const sql = readFileSync(new URL(file, dir), "utf8");
+      for (const insert of sql.match(/INSERT INTO "module"[^;]*;/g) ?? []) {
+        expect(insert, file).toContain("'hidden'");
+      }
+    }
   });
 });
