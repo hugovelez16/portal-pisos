@@ -17,6 +17,8 @@ export const user = pgTable("user", {
   expiryNoticeDays: integer("expiry_notice_days").notNull().default(60),
   // R-USR-41: con valor, eliminacion pendiente; la purga borra la cuenta al llegar (R-USR-42).
   deletionScheduledAt: timestamp("deletion_scheduled_at"),
+  // R-USR-65, R-USR-66: vacio = aun no ha visto el tutorial; con valor, ya lo vio o lo salto.
+  tourSeenAt: timestamp("tour_seen_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (table) => [check("user_expiry_notice_days_check", sql`${table.expiryNoticeDays} between 7 and 180`)]);

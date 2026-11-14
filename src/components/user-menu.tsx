@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, ChevronsUpDown, LogOut, MessageSquarePlus, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { Check, ChevronsUpDown, CircleHelp, LogOut, MessageSquarePlus, Monitor, Moon, Settings, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { DropdownMenu } from "radix-ui";
+import { useRef } from "react";
 import { signOutAndReset } from "@/features/auth/sign-out";
 import { cn } from "@/lib/utils";
 
@@ -21,16 +22,19 @@ const ITEM =
  * Menu del usuario (pie del menu lateral): Ajustes, Enviar comentario, tema y Salir.
  * Radix aporta el patron WAI-ARIA `menu`: teclado con flechas, Escape cierra y el foco vuelve al boton.
  */
-export function UserMenu({ userName, roleLabel }: { userName: string; roleLabel: string }) {
+export function UserMenu({ userName, roleLabel, onStartTour }: { userName: string; roleLabel: string; onStartTour: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
+  // R-USR-67: al lanzar el tutorial el foco pasa a su dialogo, no vuelve al boton del menu.
+  const startingTour = useRef(false);
   const feedbackHref = pathname === "/comentarios" ? "/comentarios" : `/comentarios?desde=${encodeURIComponent(pathname)}`;
 
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-accent"
+        data-tour="user-menu"
         aria-label={`Menú de usuario, ${userName}`}
       >
         <span className="min-w-0 flex-1">
@@ -45,6 +49,12 @@ export function UserMenu({ userName, roleLabel }: { userName: string; roleLabel:
           align="start"
           sideOffset={6}
           collisionPadding={8}
+          onCloseAutoFocus={(event) => {
+            if (startingTour.current) {
+              event.preventDefault();
+              startingTour.current = false;
+            }
+          }}
           className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] min-w-52 rounded-md border border-border bg-card p-1 text-card-foreground shadow-md"
         >
           <DropdownMenu.Item asChild className={ITEM}>
@@ -56,6 +66,15 @@ export function UserMenu({ userName, roleLabel }: { userName: string; roleLabel:
             <Link href={feedbackHref}>
               <MessageSquarePlus className="size-4" aria-hidden="true" /> Enviar comentario
             </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            className={ITEM}
+            onSelect={() => {
+              startingTour.current = true;
+              onStartTour();
+            }}
+          >
+            <CircleHelp className="size-4" aria-hidden="true" /> Ver tutorial
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           <DropdownMenu.Label className="px-2 py-1 text-xs text-muted-foreground">Tema</DropdownMenu.Label>
