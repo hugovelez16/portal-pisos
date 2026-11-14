@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- Botón con icono de enlace que abre en pestaña nueva el documento de cada elemento que lo tenga (componente `DocumentLink`): justificante en la lista de movimientos, documento de los contratos de servicio, contrato firmado de los contratos de alquiler, documento de identidad en la lista de inquilinos y escritura en la ficha del inmueble; no aparece sin enlace y no dispara la navegación de la fila (#194)
 - Botón de ayuda (interrogación, esquina inferior derecha) en Panel, Inmuebles (lista y ficha), Inquilinos, Contactos, Movimientos, Apuntes recurrentes, Resumen y Ajustes que abre un panel lateral con cada apartado de la página y qué hace; los textos viven en `src/features/help/content.ts`, un módulo por ruta; se cierra con Esc y devuelve el foco al botón (#190)
 
 ### Cambiado
