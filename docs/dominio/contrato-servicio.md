@@ -29,7 +29,7 @@ seguro, comunidad u otro. El campo `serviceType` dice qué es. El titular
 | Fecha de alta | `startDate` | fecha | No | |
 | Fecha de baja | `endDate` | fecha | No | Vacía: sin baja |
 | Fecha de renovación | `renewalDate` | fecha | No | Dispara el aviso (R-SRV-34) |
-| Documento | `documentUrl` | URL | No | Enlace al contrato o póliza (ADR-0005) |
+| Enlaces | `links` | lista de enlaces | No | Contrato o póliza (R-ENL-01) |
 | Notas | `notes` | texto | No | Datos extra, texto libre |
 
 ## Reglas
@@ -67,9 +67,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - **R-SRV-12.** `periodicity`, si tiene valor, es uno de: `monthly`
   (mensual), `bimonthly` (bimestral), `quarterly` (trimestral), `semiannual`
   (semestral) o `annual` (anual).
-- **R-SRV-13.** `documentUrl`, si tiene valor, es una URL absoluta con esquema
-  `http` o `https`; cualquier otro esquema se rechaza. La app no descarga ni
-  comprueba su contenido (ADR-0005, mismo criterio que R-INM-09 y R-INM-10).
+- **R-SRV-13.** `links` (antes `documentUrl`): de 0 a 10 enlaces con nombre,
+  con las reglas de R-ENL-01 a R-ENL-06 (ADR-0005).
 - **R-SRV-14.** `referenceAmount` es informativo: no crea movimientos
   (`Transaction`) ni se suma en los resúmenes. Con `periodicity`, puede
   prellenar una plantilla recurrente (R-REC-27, P3b).
@@ -146,7 +145,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | `periodicity` = `"weekly"` | Se rechaza | R-SRV-12 |
 | Seguro de hogar y seguro de impago vigentes en el mismo inmueble | Se aceptan | R-SRV-28 |
 | Comunidad gestionada por un administrador de fincas | `provider` = el administrador; `contactId` = su contacto en la agenda | R-SRV-24 |
-| `documentUrl` = `"javascript:alert(1)"` | Se rechaza | R-SRV-13 |
+| `links[].url` = `"javascript:alert(1)"` | Se rechaza | R-SRV-13 |
 | `endDate` anterior a `startDate` | Se rechaza | R-SRV-15 |
 | `endDate` = hoy | Vigente hasta el final del día | R-SRV-16 |
 | Cambio de comercializadora de luz | Baja del antiguo y alta de uno nuevo | R-SRV-18 |

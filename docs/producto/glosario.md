@@ -20,7 +20,7 @@ el mismo PR que lo introduce.
 | Provincia | `province` | Campo de `Property` |
 | Dirección extra | `addressExtra` | Campo de `Property`, texto libre |
 | Registro de la propiedad | `landRegistry` | Campo de `Property` |
-| Escritura | `deedUrl` | Enlace al documento (ADR-0005) |
+| Enlace con nombre | `links` | Lista de `{ name, url }` de un inmueble, contrato, inquilino o movimiento (R-ENL-01) |
 | Referencia catastral | `cadastralReference` | Campo de `Property` |
 | Notas | `notes` | Texto libre |
 | Archivar, archivado | `archive` / `archivedAt` | Dejar de usar sin borrar: `Property`, `Tenant`, y `Category` y `ContactRole` propias |
@@ -33,7 +33,6 @@ el mismo PR que lo introduce.
 | Retirados | `contactName` / `contactPhone` / `contactEmail` | Ya no existen en `ServiceContract`: los sustituye `contactId` (#50) |
 | Fecha de inicio (alta) / fin (baja) | `startDate` / `endDate` | Vigencia de `ServiceContract` y `Lease`, fechas sin hora |
 | Vigente | `isActive` | Contrato en vigor: servicio según R-SRV-16, alquiler según R-ALQ-13 |
-| Documento del contrato | `documentUrl` | Enlace al contrato o póliza de servicio (ADR-0005) |
 | Contrato de servicio | `ServiceContract` | Agua, luz, gas, TV, internet, seguro, comunidad u otro |
 | Tipo de servicio | `ServiceType` / `serviceType` | `water`, `electricity`, `gas`, `tv`, `internet`, `insurance`, `community`, `other`; campo de `ServiceContract` y `RentCollectionLine` |
 | Titular | `holder` | A nombre de quién está el contrato de servicio: `owner`, `tenant` u `other` |
@@ -51,19 +50,16 @@ el mismo PR que lo introduce.
 | Inquilino | `Tenant` | |
 | Tipo de documento | `idType` | Campo de `Tenant`: `dni`, `nie`, `passport` u `other` |
 | Número de documento | `idNumber` | Campo de `Tenant` |
-| Documento de identidad | `idDocumentUrl` | Enlace al documento de identidad (ADR-0005) |
 | Contrato de alquiler | `Lease` | |
 | Fecha de rescisión | `terminationDate` | Campo de `Lease`; fin efectivo si tiene valor |
 | Renta base | `baseRent` | Campo de `Lease` (mensual, EUR) y valor de `lineType` |
 | Fianza | `depositAmount` | Campo de `Lease`, importe en EUR |
 | Suministros repercutidos | `passThroughServiceTypes` | Campo de `Lease`: lista de `ServiceType` sin repetidos |
-| Contrato firmado | `signedContractUrl` | Enlace al PDF (ADR-0005) |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |
 | Ingreso / gasto | `income` / `expense` | Valores de `kind` |
 | Tipo de movimiento o de categoría | `kind` | Campo de `Transaction` y de `Category`: ingreso o gasto |
 | Fecha | `date` | Campo de `Transaction`, sin hora |
 | Importe | `amount` | En EUR, mayor que 0; en `Transaction` y `RentCollectionLine` |
-| Justificante | `receiptUrl` | Enlace al documento (ADR-0005) |
 | Duplicar | `duplicate` | Crear un movimiento nuevo copiando otro |
 | Plantilla recurrente | `RecurringTemplate` | Propone un movimiento periódico para confirmarlo u omitirlo |
 | Pendiente | `pending` | Ocurrencia propuesta de una plantilla, aún sin confirmar ni omitir |

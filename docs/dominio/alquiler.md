@@ -24,7 +24,7 @@ reglas van en sus ficheros.
 | Número de documento | `idNumber` | texto | Con `idType` | Formato en R-ALQ-25 y R-ALQ-26 |
 | Teléfono | `phone` | texto | No | Formato en R-ALQ-27 |
 | Email | `email` | email | No | Formato en R-ALQ-27 |
-| Documento de identidad | `idDocumentUrl` | URL | No | Enlace al documento (ADR-0005) |
+| Enlaces | `links` | lista de enlaces | No | Documento de identidad (R-ENL-01) |
 | Notas | `notes` | texto | No | Texto libre |
 | Archivado | `archivedAt` | fecha y hora | No | Vacío: activo (R-ALQ-28) |
 
@@ -42,7 +42,7 @@ reglas van en sus ficheros.
 | Renta base | `baseRent` | importe en EUR | Sí | Siempre mensual (R-ALQ-33) |
 | Fianza | `depositAmount` | importe en EUR | No | R-ALQ-34 |
 | Suministros repercutidos | `passThroughServiceTypes` | lista de `ServiceType` | No | Vacía si no se repercute nada |
-| Contrato firmado | `signedContractUrl` | URL | No | Enlace al PDF firmado (ADR-0005) |
+| Enlaces | `links` | lista de enlaces | No | PDF firmado (R-ENL-01) |
 | Notas | `notes` | texto | No | Otros ocupantes, acuerdos, etc. |
 
 ## Reglas
@@ -68,9 +68,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - **R-ALQ-06.** Los campos de texto se tratan con el criterio de inmueble:
   sin espacios al principio ni al final, y un campo opcional vacío o con solo
   espacios se guarda sin valor (R-INM-07 y R-INM-08).
-- **R-ALQ-07.** `idDocumentUrl` y `signedContractUrl`, si tienen valor, son
-  URL absolutas con esquema `http` o `https`; cualquier otro esquema se
-  rechaza (mismo criterio que R-INM-09).
+- **R-ALQ-07.** `links` del inquilino (antes `idDocumentUrl`) y del contrato
+  (antes `signedContractUrl`): de 0 a 10 enlaces con nombre, R-ENL-01 a 06.
 - **R-ALQ-08.** La app no descarga ni comprueba el contenido de esas URL; un
   enlace roto no es un error de validación (ADR-0005).
 
@@ -155,7 +154,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Caso | Resultado | Regla |
 |---|---|---|
 | `name` = `"   "` | Se rechaza | R-ALQ-09 |
-| `signedContractUrl` = `"file:///C:/contrato.pdf"` | Se rechaza | R-ALQ-07 |
+| `links[].url` = `"file:///C:/contrato.pdf"` | Se rechaza | R-ALQ-07 |
 | La petición de alta trae otro `owner_id` | Se usa el de la sesión | R-ALQ-02 |
 | Contrato con un `tenantIds` de otro usuario | Falla como "no existe" | R-ALQ-05 |
 | El mismo inquilino en dos pisos del usuario | Se acepta | R-ALQ-10 |
