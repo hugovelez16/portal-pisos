@@ -21,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <AppShell
       userName={current.name}
+      userEmail={current.email}
       roleLabel={ROLE_LABELS[current.role]}
       isAdmin={canAccessAdminPanel(current)}
       enabledModules={enabledModules}

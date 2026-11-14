@@ -6,7 +6,7 @@ const valid = { kind: "bug", section: "panel", message: "El panel no carga los a
 describe("feedbackSchema", () => {
   // R-COM-01
   it("rechaza un tipo que no existe", () => {
-    const parsed = feedbackSchema.safeParse({ ...valid, kind: "question" });
+    const parsed = feedbackSchema.safeParse({ ...valid, kind: "duda" });
     expect(parsed.success).toBe(false);
   });
 
@@ -24,6 +24,20 @@ describe("feedbackSchema", () => {
     expect(parsed.success && parsed.data.section).toBeNull();
     const without = feedbackSchema.safeParse({ ...valid, kind: "improvement", section: undefined });
     expect(without.success && without.data.section).toBeNull();
+  });
+
+  // R-COM-01, R-COM-02
+  it("una pregunta es válida, no pide sección y descarta la que llegue", () => {
+    const parsed = feedbackSchema.safeParse({ ...valid, kind: "question", section: "panel", message: "¿Cómo repercuto el agua?" });
+    expect(parsed.success && parsed.data.kind).toBe("question");
+    expect(parsed.success && parsed.data.section).toBeNull();
+    expect(feedbackSchema.safeParse({ ...valid, kind: "question", section: undefined }).success).toBe(true);
+  });
+
+  // R-COM-03
+  it("una pregunta exige de 10 a 2000 caracteres", () => {
+    expect(feedbackSchema.safeParse({ ...valid, kind: "question", message: "¿Cómo?" }).success).toBe(false);
+    expect(feedbackSchema.safeParse({ ...valid, kind: "question", message: "a".repeat(2001) }).success).toBe(false);
   });
 
   // R-COM-03

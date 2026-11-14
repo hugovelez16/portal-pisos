@@ -10,17 +10,49 @@ import { FEEDBACK_MAX_LENGTH, FEEDBACK_SECTIONS, type FeedbackKind, type Feedbac
 import { FEEDBACK_SECTION_LABELS } from "@/lib/labels";
 import { submitFeedbackAction, type FeedbackState } from "../actions";
 
-/** R-COM-02, R-COM-05: la seccion solo se pide en un fallo y viene marcada segun la ruta de origen. */
-export function FeedbackForm({ defaultSection, path }: { defaultSection: FeedbackSection; path: string }) {
+const KIND_CHOICE_LABELS: Record<FeedbackKind, string> = {
+  bug: "Un fallo",
+  improvement: "Una mejora",
+  question: "Una pregunta",
+};
+
+const MESSAGE_LABELS: Record<FeedbackKind, string> = {
+  bug: "Qué ha pasado",
+  improvement: "Qué propones",
+  question: "Qué quieres preguntar",
+};
+
+/**
+ * R-COM-02, R-COM-05: la seccion solo se pide en un fallo y viene marcada segun la ruta de origen.
+ * R-COM-12: con una pregunta se avisa de que la respuesta llega al email de la cuenta. Con `fixedKind`
+ * el tipo no se elige (el panel de ayuda solo envia preguntas).
+ */
+export function FeedbackForm({
+  defaultSection,
+  path,
+  email,
+  fixedKind,
+}: {
+  defaultSection: FeedbackSection;
+  path: string;
+  email: string;
+  fixedKind?: FeedbackKind;
+}) {
   const [state, action, pending] = useActionState<FeedbackState, FormData>(submitFeedbackAction, null);
-  const [kind, setKind] = useState<FeedbackKind>("bug");
+  const [chosenKind, setKind] = useState<FeedbackKind>("bug");
+  const kind = fixedKind ?? chosenKind;
   const formRef = useRef<HTMLFormElement>(null);
   // El desplegable guarda su valor en estado: remontarlo tras enviar lo devuelve a la seccion de origen.
   const [resetKey, setResetKey] = useState(0);
   const [seen, setSeen] = useState(state);
+  // El aviso de envio usa el tipo que se envio, aunque el usuario cambie el tipo despues.
+  const [sentKind, setSentKind] = useState<FeedbackKind>(kind);
   if (state !== seen) {
     setSeen(state);
-    if (state?.ok) setResetKey((k) => k + 1);
+    if (state?.ok) {
+      setResetKey((k) => k + 1);
+      setSentKind(kind);
+    }
   }
 
   useEffect(() => {
@@ -32,10 +64,12 @@ export function FeedbackForm({ defaultSection, path }: { defaultSection: Feedbac
     <form ref={formRef} action={action} noValidate className="grid gap-5 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
       <input type="hidden" name="path" value={path} />
 
+      {fixedKind ? <input type="hidden" name="kind" value={fixedKind} /> : null}
+      {fixedKind ? null : (
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">¿Qué quieres contarnos?</legend>
         <div className="flex flex-wrap gap-4">
-          {(["bug", "improvement"] as const).map((value) => (
+          {(["bug", "improvement", "question"] as const).map((value) => (
             <label key={value} className="flex items-center gap-2 text-sm">
               <input
                 type="radio"
@@ -45,12 +79,13 @@ export function FeedbackForm({ defaultSection, path }: { defaultSection: Feedbac
                 onChange={() => setKind(value)}
                 className="size-4 accent-primary"
               />
-              {value === "bug" ? "Un fallo" : "Una mejora"}
+              {KIND_CHOICE_LABELS[value]}
             </label>
           ))}
         </div>
         {errors?.kind ? <p className="text-sm text-destructive">{errors.kind}</p> : null}
       </fieldset>
+      )}
 
       {kind === "bug" ? (
         <div className="grid content-start gap-1.5 sm:max-w-sm">
@@ -69,7 +104,7 @@ export function FeedbackForm({ defaultSection, path }: { defaultSection: Feedbac
       ) : null}
 
       <div className="grid gap-1.5">
-        <Label htmlFor="fb-message">{kind === "bug" ? "Qué ha pasado" : "Qué propones"}</Label>
+        <Label htmlFor="fb-message">{MESSAGE_LABELS[kind]}</Label>
         <Textarea
           id="fb-message"
           name="message"
@@ -86,10 +121,18 @@ export function FeedbackForm({ defaultSection, path }: { defaultSection: Feedbac
       </div>
 
       {state?.message ? <p role="alert" className="text-sm text-destructive">{state.message}</p> : null}
-      {state?.ok ? <p role="status" className="text-sm font-medium">Gracias, hemos recibido tu comentario.</p> : null}
+      {state?.ok ? (
+        <p role="status" className="text-sm font-medium">
+          {sentKind === "question" ? `Gracias, hemos recibido tu pregunta. Te responderemos a ${email}.` : "Gracias, hemos recibido tu comentario."}
+        </p>
+      ) : null}
+
+      {kind === "question" ? (
+        <p data-sensitive className="text-sm text-muted-foreground">Te responderemos a {email}</p>
+      ) : null}
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={pending}>Enviar comentario</Button>
+        <Button type="submit" disabled={pending}>{kind === "question" ? "Enviar pregunta" : "Enviar comentario"}</Button>
       </div>
       <FormFeedback state={state} />
     </form>

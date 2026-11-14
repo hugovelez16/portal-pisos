@@ -1,6 +1,7 @@
+import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
-import { FEEDBACK_SECTIONS, type FeedbackKind, type FeedbackSection } from "@/domain/feedback";
+import { FEEDBACK_SECTIONS, replyMailto, type FeedbackKind, type FeedbackSection } from "@/domain/feedback";
 import { FEEDBACK_KIND_LABELS, FEEDBACK_SECTION_LABELS } from "@/lib/labels";
 import type { FeedbackRow } from "../queries";
 import { MarkReviewed } from "./mark-reviewed";
@@ -38,6 +39,7 @@ export function FeedbackList({
             { value: "", label: "Todos" },
             { value: "bug", label: FEEDBACK_KIND_LABELS.bug },
             { value: "improvement", label: FEEDBACK_KIND_LABELS.improvement },
+            { value: "question", label: FEEDBACK_KIND_LABELS.question },
           ]}
         />
         <label htmlFor="fb-seccion" className="text-sm text-muted-foreground">Sección</label>
@@ -72,7 +74,14 @@ export function FeedbackList({
                   {row.email} · versión {row.appVersion} · {row.path} · {dateFormat.format(row.createdAt)}
                 </p>
               </div>
-              {row.reviewedAt ? null : <MarkReviewed id={row.id} />}
+              <div className="flex flex-col items-end gap-2">
+                {row.kind === "question" ? (
+                  <Button asChild variant="outline" size="sm">
+                    <a href={replyMailto(row.email, row.message)}><Mail /> Responder por correo</a>
+                  </Button>
+                ) : null}
+                {row.reviewedAt ? null : <MarkReviewed id={row.id} />}
+              </div>
             </li>
           ))}
         </ul>
