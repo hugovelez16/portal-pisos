@@ -12,14 +12,19 @@ permissions:
   contents: read
 
 jobs:
-  base:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  # Todo lo que no necesita Postgres ni navegador, en un solo job: un solo
+  # arranque del runner y una sola instalación de npm.
+  calidad:
+    runs-on: [self-hosted, portal-pisos]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
       - name: Tests de hooks y estructura
         run: node --test 'tests/**/*.test.mjs'
       - name: Lint de Markdown
@@ -29,19 +34,6 @@ jobs:
         with:
           args: --offline --no-progress --config .github/lychee.toml '**/*.md'
           fail: true
-
-  # Lint, typecheck y tests unitarios juntos: una sola instalación de npm.
-  calidad:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-          cache: npm
-      - name: Instalar dependencias
-        run: npm ci
       - name: Lint
         run: npm run lint
       - name: Typecheck
@@ -50,7 +42,7 @@ jobs:
         run: npm test
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, portal-pisos]
     timeout-minutes: 15
     services:
       postgres:
@@ -59,8 +51,10 @@ jobs:
           POSTGRES_USER: app
           POSTGRES_PASSWORD: ci-solo-pruebas
           POSTGRES_DB: app
+        # Puerto aleatorio del host: dos E2E a la vez en el mismo runner no
+        # chocan.
         ports:
-          - 5432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U app -d app"
           --health-interval 5s
@@ -68,16 +62,26 @@ jobs:
           --health-retries 10
     # Valores de prueba, no son secretos reales.
     env:
-      DATABASE_URL: postgresql://app:ci-solo-pruebas@localhost:5432/app
       BETTER_AUTH_SECRET: ci-secreto-de-prueba-0123456789abcdef0123456789abcdef
-      BETTER_AUTH_URL: http://localhost:3100
-      E2E_PORT: "3100"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
+      # `job` no existe en el `env` del job: el puerto de Postgres y el de la
+      # app se resuelven aquí y pasan a los pasos siguientes.
+      - name: Puertos y URLs de la prueba
+        env:
+          PG_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: |
+          app_port="$(node -e 'const s=require("net").createServer().listen(0,()=>{console.log(s.address().port);s.close()})')"
+          {
+            echo "DATABASE_URL=postgresql://app:ci-solo-pruebas@localhost:${PG_PORT}/app"
+            echo "E2E_PORT=${app_port}"
+            echo "BETTER_AUTH_URL=http://localhost:${app_port}"
+          } >> "$GITHUB_ENV"
+          echo "[INFO] Postgres en ${PG_PORT}, app en ${app_port}"
       - name: Instalar dependencias
         run: npm ci
       - name: Migrar la base de datos
@@ -100,20 +104,47 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # Las dependencias del sistema de Chromium ya están en la VM del runner
+      # (no hay sudo): solo se descarga el navegador.
       - name: Instalar Chromium de Playwright
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-      - name: Instalar dependencias del sistema de Chromium
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install chromium
       - name: E2E
         run: npm run test:e2e
+
+  # Decide si hay que construir las imágenes. El job `docker` se salta (y un
+  # job saltado cuenta como superado) si el PR no toca nada que las afecte.
+  cambios:
+    runs-on: [self-hosted, portal-pisos]
+    timeout-minutes: 5
+    outputs:
+      docker: ${{ steps.filtro.outputs.docker }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Detectar cambios que afectan a las imágenes
+        id: filtro
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --name-only "${BASE_SHA}...${HEAD_SHA}" \
+            | grep -Eq '^(Dockerfile[^/]*|gateway/|deploy/|package\.json$|package-lock\.json$)'; then
+            echo "docker=true" >> "$GITHUB_OUTPUT"
+            echo "[INFO] Hay cambios en las imágenes: se construyen"
+          else
+            echo "docker=false" >> "$GITHUB_OUTPUT"
+            echo "[INFO] Sin cambios en las imágenes: se omite el build"
+          fi
 
   # Misma matriz y mismo scope de caché que los workflows de deploy: lo que no
   # ha cambiado sale de la caché de buildx. Solo lee la caché, no la escribe.
   docker:
     name: docker (${{ matrix.imagen }})
-    runs-on: ubuntu-latest
+    needs: cambios
+    if: needs.cambios.outputs.docker == 'true'
+    runs-on: [self-hosted, portal-pisos]
     timeout-minutes: 15
     strategy:
       fail-fast: false

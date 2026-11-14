@@ -3,6 +3,11 @@ name: Deploy dev
 on:
   push:
     branches: [develop]
+    # Una fusión que solo toca documentación no cambia ninguna imagen.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
 
 concurrency:
   group: deploy-dev
@@ -16,7 +21,7 @@ env:
 
 jobs:
   version:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, portal-pisos]
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -32,7 +37,7 @@ jobs:
 
   build:
     needs: version
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, portal-pisos]
     timeout-minutes: 20
     permissions:
       contents: read
@@ -78,10 +83,14 @@ jobs:
             ${{ env.IMAGE }}${{ matrix.sufijo }}:dev
           cache-from: type=gha,scope=${{ matrix.imagen }}
           cache-to: type=gha,scope=${{ matrix.imagen }},mode=max
+      # El runner es persistente: no deja el token de GHCR en ~/.docker.
+      - name: Cerrar sesión en GHCR
+        if: always()
+        run: docker logout ghcr.io
 
   tag:
     needs: [version, build]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, portal-pisos]
     timeout-minutes: 5
     permissions:
       contents: write
@@ -102,7 +111,7 @@ jobs:
   # repetir solo desde "Re-run failed jobs" sin volver a construir las imágenes.
   deploy:
     needs: [version, build, tag]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, portal-pisos]
     timeout-minutes: 15
     permissions: {}
     env:

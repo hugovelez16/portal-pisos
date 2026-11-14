@@ -37,5 +37,11 @@ Manager (NPM) y un VPS con Nginx que hace de pasarela desde internet.
   `read_only: true`, `cap_drop: [ALL]` y `no-new-privileges`. El gateway solo
   respeta `X-Forwarded-Proto` si la conexión viene de un proxy de confianza y su
   IP de publicación se fija con `APP_BIND`.
-- Las Actions de un repo privado tienen 2000 min/mes gratis, así que el CI
-  usa caché.
+- Las Actions de un repo privado tienen 2000 min/mes gratis. Se gastaron al
+  90 % (#221), así que los workflows corren en un runner autoalojado
+  (`gh-runner-01`, VM en Proxmox con 2 instancias y etiquetas
+  `self-hosted,linux,x64,portal-pisos`), con `runs-on: [self-hosted,
+  portal-pisos]`. Los checks siguen siendo los mismos (ADR-0006); solo cambia
+  dónde corren. Detalle en `docs/arquitectura/infra.md`.
+- El repo debe seguir siendo privado mientras use un runner autoalojado.
+- Si cae la VM del runner, no hay CI ni despliegues hasta recuperarla.
