@@ -93,3 +93,10 @@ el mismo PR que lo introduce.
 | Tipo de comentario | `kind` | Campo de `feedback`: `bug` (fallo) o `improvement` (mejora) |
 | Sección del comentario | `section` | Campo de `feedback`: parte de la app donde ocurrió un fallo, o `general` |
 | Comentario revisado | `reviewedAt` | Campo de `feedback`: fecha en que el admin lo marcó como revisado |
+| Módulo | `module` | Función opcional que el usuario activa; catálogo global en base de datos |
+| Módulo del usuario | `user_module` | Qué módulos tiene activados cada usuario |
+| Estado del módulo | `status` | Campo de `module`: `available`, `beta`, `hidden` o `disabled` |
+| Invitación a beta | `betaGranted` | Campo de `user_module`: el admin deja usar un módulo `beta` |
+| Recibo formal | `receipt` | Recibo numerado y guardado; no se edita ni se borra, se anula |
+| Recibo informal | sin nombre | Justificante A7 que no se guarda |
+| Anular un recibo | `voidedAt` | Marca el recibo como anulado y conserva su número |
