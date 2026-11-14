@@ -145,3 +145,26 @@ test("la zona de inmuebles redirige al login sin sesion", async ({ page }) => {
   await page.goto("/inmuebles");
   await expect(page).toHaveURL(/\/login$/);
 });
+
+// Sin regla de dominio: no cambia ninguna validacion, solo lleva al usuario al primer error.
+test("al fallar el envio, el primer campo con error queda visible y enfocado", async ({ page }) => {
+  await newUser(page, "foco");
+  await goToNav(page, "Inmuebles");
+  await page.getByRole("link", { name: "Añadir" }).click();
+
+  // Todo relleno menos el alias, que esta arriba: al llegar al boton queda fuera de la pantalla.
+  await chooseOption(page.getByLabel("Tipo de vía"), "Calle");
+  await page.getByLabel("Nombre de la vía").fill("Mayor");
+  await page.getByLabel("Número", { exact: true }).fill("12 bis");
+  await page.getByLabel("Código postal").fill("28013");
+  await page.getByLabel("Municipio").fill("Madrid");
+  await page.getByLabel("Provincia").fill("Madrid");
+  const guardar = page.getByRole("button", { name: "Guardar inmueble" });
+  await guardar.scrollIntoViewIfNeeded();
+  await expect(page.getByLabel("Alias")).not.toBeInViewport();
+
+  await guardar.click();
+  await expect(page.getByLabel("Alias")).toBeFocused();
+  await expect(page.getByLabel("Alias")).toBeInViewport();
+  await expect(page.getByText("Revisa los campos marcados", { exact: true })).toBeVisible();
+});

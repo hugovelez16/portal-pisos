@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldRow } from "@/components/ui/field";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -104,6 +105,7 @@ export function ContactForm({ action, initial, baseRoles, ownRoles, submitLabel,
           <Link href={cancelHref}>Cancelar</Link>
         </Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

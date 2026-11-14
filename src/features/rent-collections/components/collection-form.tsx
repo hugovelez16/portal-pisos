@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { LinksField } from "@/components/ui/links-field";
 import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -263,6 +264,7 @@ export function CollectionForm({
           {submitLabel}
         </Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -90,6 +91,7 @@ export function FeedbackForm({ defaultSection, path }: { defaultSection: Feedbac
       <div className="flex justify-end">
         <Button type="submit" disabled={pending}>Enviar comentario</Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

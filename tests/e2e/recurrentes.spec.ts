@@ -102,7 +102,7 @@ test("plantilla de gasto: pendientes atrasados, confirmar editando, omitir y pau
   // R-REC-22: la misma ocurrencia no se confirma dos veces.
   await page.goto(confirmUrl, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
-  await expect(page.getByText("Esa ocurrencia ya no está pendiente")).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Esa ocurrencia ya no está pendiente" })).toBeVisible();
   expect(await transactionCount(email)).toBe(1);
 
   // R-REC-23: omitir avanza sin crear.

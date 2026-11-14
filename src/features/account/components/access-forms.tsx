@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field as UiField, FieldRow, fieldDescribedBy } from "@/components/ui/field";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { addPasswordAction, changePasswordAction, type PasswordState } from "../password-actions";
 
@@ -49,6 +50,7 @@ export function ChangePasswordForm() {
         <PasswordField id="a-repite" name="confirm" label="Repite la contraseña nueva" state={state} autoComplete="new-password" />
       </FieldRow>
       <Footer state={state} pending={pending} done="Contraseña cambiada. Las demás sesiones se han cerrado." label="Cambiar contraseña" />
+      <FormFeedback state={state} />
     </form>
   );
 }
@@ -63,6 +65,7 @@ export function AddPasswordForm() {
         <PasswordField id="a-repite" name="confirm" label="Repite la contraseña" state={state} autoComplete="new-password" />
       </FieldRow>
       <Footer state={state} pending={pending} done="Contraseña añadida." label="Añadir contraseña" />
+      <FormFeedback state={state} />
     </form>
   );
 }

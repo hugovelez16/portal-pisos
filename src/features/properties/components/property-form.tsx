@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field as UiField, fieldDescribedBy } from "@/components/ui/field";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LinksField } from "@/components/ui/links-field";
@@ -170,6 +171,7 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
           {pending ? "Guardando..." : submitLabel}
         </Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }
