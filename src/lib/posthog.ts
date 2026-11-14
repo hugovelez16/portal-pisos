@@ -1,6 +1,8 @@
 /** Configuracion de PostHog (issue #148). Logica pura: sin imports de posthog-js para poder probarla en node. */
 
 export const POSTHOG_HOST = "https://eu.i.posthog.com";
+/** El proyecto de PostHog es compartido con otras apps; la alerta de Error Tracking filtra por esta propiedad (#218). */
+export const POSTHOG_APP = "portal-pisos";
 export const POSTHOG_ASSETS_HOST = "https://eu-assets.i.posthog.com";
 
 /** Atributo que marca los datos de usuario que vienen de la base de datos; las grabaciones enmascaran su texto. */
@@ -53,7 +55,7 @@ export function sanitizeEvent(event: CaptureResult | null): CaptureResult | null
   if (!event?.properties) return event;
   // #211: los errores del panel de admin no se envian, igual que sus grabaciones.
   if (event.event === "$exception" && isAdminUrl(event.properties.$current_url)) return null;
-  const properties = { ...event.properties };
+  const properties: Record<string, unknown> = { ...event.properties, app: POSTHOG_APP };
   for (const field of URL_FIELDS) {
     if (field in properties) properties[field] = stripUrl(properties[field]);
   }
