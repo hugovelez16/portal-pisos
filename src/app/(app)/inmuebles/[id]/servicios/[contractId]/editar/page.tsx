@@ -8,6 +8,7 @@ import { updateServiceContractAction } from "@/features/service-contracts/action
 import { ServiceContractForm } from "@/features/service-contracts/components/service-contract-form";
 import { findServiceContract, listContactOptions } from "@/features/service-contracts/queries";
 import { listTenantOptions } from "@/features/tenants/queries";
+import { linksToFormValue } from "@/domain/links";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export default async function EditServiceContractPage({ params }: { params: Prom
           startDate: current.startDate ?? "",
           endDate: current.endDate ?? "",
           renewalDate: current.renewalDate ?? "",
-          documentUrl: current.documentUrl ?? "",
+          links: linksToFormValue(current.links),
           notes: current.notes ?? "",
         }}
         tenants={tenants}

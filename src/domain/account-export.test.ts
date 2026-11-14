@@ -24,7 +24,7 @@ function sample(): AccountExportData {
         province: "Madrid",
         addressExtra: null,
         landRegistry: null,
-        deedUrl: null,
+        links: [],
         cadastralReference: null,
         notes: "=HIPERVINCULO()",
         archivedAt: null,
@@ -47,7 +47,7 @@ function sample(): AccountExportData {
         startDate: "2026-01-01",
         endDate: null,
         renewalDate: null,
-        documentUrl: null,
+        links: [],
         notes: null,
         createdAt: created,
       },
@@ -60,7 +60,7 @@ function sample(): AccountExportData {
         idNumber: "12345678Z",
         phone: "+34 600 000 000",
         email: null,
-        idDocumentUrl: null,
+        links: [],
         notes: null,
         archivedAt: null,
         createdAt: created,
@@ -77,7 +77,7 @@ function sample(): AccountExportData {
         baseRentCents: 80000,
         depositCents: 160000,
         passThroughServiceTypes: ["water", "gas"],
-        signedContractUrl: null,
+        links: [],
         notes: null,
         createdAt: created,
       },
@@ -93,7 +93,7 @@ function sample(): AccountExportData {
         categoryName: "Alquiler",
         leaseId: "l1",
         serviceContractId: null,
-        receiptUrl: null,
+        links: [],
         notes: "enero; febrero",
         createdAt: created,
       },
@@ -200,13 +200,26 @@ describe("buildAccountExport", () => {
   it("las filas llevan sus identificadores y referencias", () => {
     const lines = file("movimientos.csv").slice(1).split("\r\n");
     expect(lines[0]).toBe(
-      "id;inmueble;tipo;fecha;importe;id de categoría;categoría;contrato de alquiler;contrato de servicio;justificante;notas;creado el",
+      "id;inmueble;tipo;fecha;importe;id de categoría;categoría;contrato de alquiler;contrato de servicio;enlaces;notas;creado el",
     );
     expect(lines[1]).toBe("m1;p1;income;2026-02-01;1234,50;c0;Alquiler;l1;;;\"enero; febrero\";2026-01-02T03:04:05.000Z");
     expect(file("contratos-alquiler.csv")).toContain(";water, gas;");
     // R-ALQ-17: todos los inquilinos cotitulares salen en el contrato.
     expect(file("contratos-alquiler.csv")).toContain("l1;p1;t1, t2;");
     expect(file("vinculos.csv").slice(1)).toBe("contacto;inmueble;creado el\r\nk1;p1;2026-01-02T03:04:05.000Z\r\n");
+  });
+
+  // R-ENL-09: la exportacion incluye todos los enlaces, con nombre, en orden.
+  it("incluye todos los enlaces de cada elemento", () => {
+    const data = sample();
+    const links = [
+      { name: "Parte 12/03/2026", url: "https://example.com/a" },
+      { name: "Póliza 2026", url: "https://example.com/b" },
+    ];
+    data.transactions[0]!.links = links;
+    data.properties[0]!.links = links;
+    expect(file("movimientos.csv", data)).toContain("Parte 12/03/2026: https://example.com/a | Póliza 2026: https://example.com/b");
+    expect(file("inmuebles.csv", data)).toContain("Parte 12/03/2026: https://example.com/a | Póliza 2026: https://example.com/b");
   });
 
   // R-USR-29: una entidad sin filas sale con su cabecera

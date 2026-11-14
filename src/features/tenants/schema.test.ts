@@ -47,6 +47,6 @@ describe("parseTenantForm", () => {
     const ok = parseTenantForm(form({ name: " Ana ", notes: "   " }));
     expect(ok.ok && ok.data.notes).toBeNull();
     expect(ok.ok && ok.data.name).toBe("Ana");
-    expect(parseTenantForm(form({ name: "Ana", idDocumentUrl: "file:///C:/dni.pdf" })).ok).toBe(false);
+    expect(parseTenantForm(form({ name: "Ana", links: JSON.stringify([{ name: "DNI", url: "file:///C:/dni.pdf" }]) })).ok).toBe(false);
   });
 });

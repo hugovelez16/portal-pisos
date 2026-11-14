@@ -11,6 +11,7 @@ import { CollectionForm, type CollectionFormValues } from "@/features/rent-colle
 import { findCollection, listSourceExpenses } from "@/features/rent-collections/queries";
 import { todayInSpain } from "@/features/transactions/options";
 import type { ServiceType } from "@/domain/lease";
+import { linksToFormValue } from "@/domain/links";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function NewCollectionPage({
     date: todayInSpain(),
     // R-ALQ-12: la renta base se propone con la del contrato.
     baseAmount: centsToInput(lease.baseRentCents),
-    receiptUrl: "",
+    links: "[]",
     notes: "",
     lines: [],
   };
@@ -54,7 +55,8 @@ export default async function NewCollectionPage({
     initial = {
       date: source.transaction.date,
       baseAmount: centsToInput(base?.amountCents ?? lease.baseRentCents),
-      receiptUrl: source.transaction.receiptUrl ?? "",
+      // R-ENL-10: duplicar copia los enlaces.
+      links: linksToFormValue(source.transaction.links),
       notes: source.transaction.notes ?? "",
       lines: copied
         .filter((line) => line.lineType === "passThrough")

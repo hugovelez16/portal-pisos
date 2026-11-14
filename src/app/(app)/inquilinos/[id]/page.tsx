@@ -29,7 +29,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
         <DetailItem label="Correo electrónico" value={t.email} />
         <div>
           <dt className="text-muted-foreground">Documento de identidad</dt>
-          <dd>{t.idDocumentUrl ? <DocumentLink href={t.idDocumentUrl} label="documento de identidad" className="-m-2" /> : <span className="text-muted-foreground">-</span>}</dd>
+          <dd>{t.links.length > 0 ? <DocumentLink links={t.links} label="documento de identidad" className="-m-2" /> : <span className="text-muted-foreground">-</span>}</dd>
         </div>
         <DetailItem wide multiline label="Notas" value={t.notes} />
       </DetailSection>

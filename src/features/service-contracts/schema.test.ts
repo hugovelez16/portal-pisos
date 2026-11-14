@@ -80,9 +80,10 @@ describe("parseServiceContractForm", () => {
     expect(parseServiceContractForm(form({ periodicity: "weekly" })).ok).toBe(false);
   });
   // R-SRV-13
-  it("documentUrl solo http o https", () => {
-    expect(parseServiceContractForm(form({ documentUrl: "https://x.test/a.pdf" })).ok).toBe(true);
-    expect(parseServiceContractForm(form({ documentUrl: "javascript:alert(1)" })).ok).toBe(false);
+  it("los enlaces solo admiten http o https", () => {
+    const links = (url: string) => JSON.stringify([{ name: "Poliza", url }]);
+    expect(parseServiceContractForm(form({ links: links("https://x.test/a.pdf") })).ok).toBe(true);
+    expect(parseServiceContractForm(form({ links: links("javascript:alert(1)") })).ok).toBe(false);
   });
   // R-SRV-15
   it("endDate no es anterior a startDate", () => {

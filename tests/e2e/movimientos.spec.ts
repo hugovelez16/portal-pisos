@@ -231,7 +231,9 @@ test("el justificante de un movimiento se abre desde la lista", async ({ page })
 
   await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
   await fillTransaction(page, { kind: "Gasto", amount: "30", date: "2026-11-10", property: "Piso Documentos", category: "Luz" });
-  await page.getByLabel("Justificante").fill("https://example.com/justificante.pdf");
+  await page.getByRole("button", { name: "Añadir enlace" }).click();
+  await page.getByLabel("Nombre del enlace 1").fill("Justificante");
+  await page.getByLabel("Dirección del enlace 1").fill("https://example.com/justificante.pdf");
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
 
@@ -253,4 +255,44 @@ test("el justificante de un movimiento se abre desde la lista", async ({ page })
   await expect(page.getByText("-12,00 €")).toBeVisible();
   // Siguen siendo 2 movimientos y solo uno (el de 30 €) tiene boton.
   await expect(page.getByRole("link", { name: "Abrir justificante" })).toHaveCount(1);
+});
+
+// R-ENL-01, R-ENL-06, R-ENL-08: con varios enlaces el boton despliega una lista de nombres y abre el elegido.
+test("un movimiento con dos enlaces los lista por nombre y abre uno", async ({ page }) => {
+  await newUser(page, "movs-enlaces");
+  await newProperty(page, "Piso Enlaces");
+
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await fillTransaction(page, { kind: "Gasto", amount: "45", date: "2026-11-12", property: "Piso Enlaces", category: "Luz" });
+  const add = page.getByRole("button", { name: "Añadir enlace" });
+  await add.click();
+  await page.getByLabel("Nombre del enlace 1").fill("Parte 12/03/2026");
+  await page.getByLabel("Dirección del enlace 1").fill("https://example.com/parte.pdf");
+  await add.click();
+  await page.getByLabel("Nombre del enlace 2").fill("Póliza 2026");
+  await page.getByLabel("Dirección del enlace 2").fill("https://example.com/poliza.pdf");
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page).toHaveURL(/\/movimientos$/);
+
+  const button = page.getByRole("button", { name: "Abrir justificante (2 enlaces)" });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Parte 12/03/2026" })).toHaveAttribute("href", "https://example.com/parte.pdf");
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("menuitem", { name: "Póliza 2026" }).click();
+  expect((await popup).url()).toBe("https://example.com/poliza.pdf");
+
+  // R-ENL-10: duplicar copia los enlaces.
+  await page.getByRole("link", { name: /Duplicar Luz/ }).click();
+  await expect(page.getByLabel("Nombre del enlace 1")).toHaveValue("Parte 12/03/2026");
+  await expect(page.getByLabel("Nombre del enlace 2")).toHaveValue("Póliza 2026");
+  await page.goBack();
+
+  // Quitar un enlace deja el boton directo con el otro.
+  await page.getByRole("link", { name: "Ver Luz" }).first().click();
+  await page.getByRole("link", { name: "Editar" }).click();
+  await page.getByRole("button", { name: "Quitar el enlace 1" }).click();
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page).toHaveURL(/\/movimientos$/);
+  await expect(page.getByRole("link", { name: "Abrir justificante" })).toHaveAttribute("href", "https://example.com/poliza.pdf");
 });

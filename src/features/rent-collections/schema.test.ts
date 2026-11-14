@@ -27,7 +27,7 @@ describe("formulario de cobro", () => {
       { serviceType: "electricity", sourceExpenseId: null, amountCents: 4500 },
       { serviceType: "water", sourceExpenseId: "7d5f2a52-8a3f-4c53-9c64-0c3f2d6b9a10", amountCents: 1800 },
     ]);
-    expect(result.data.receiptUrl).toBeNull();
+    expect(result.data.links).toEqual([]);
     expect(result.data.notes).toBeNull();
   });
 
@@ -54,16 +54,16 @@ describe("formulario de cobro", () => {
     const date = parseCollectionForm(form({ ...valid, date: "2026-02-30" }));
     expect(date.ok).toBe(false);
     if (!date.ok) expect(date.fieldErrors.date).toBeDefined();
-    const url = parseCollectionForm(form({ ...valid, receiptUrl: "javascript:alert(1)" }));
+    const url = parseCollectionForm(form({ ...valid, links: JSON.stringify([{ name: "x", url: "javascript:alert(1)" }]) }));
     expect(url.ok).toBe(false);
-    if (!url.ok) expect(url.fieldErrors.receiptUrl).toBeDefined();
+    if (!url.ok) expect(url.fieldErrors.links).toBeDefined();
   });
 
   // R-MOV-01, R-MOV-03
   it("ignora owner_id, leaseId, propertyId y categoryId que lleguen del cliente", () => {
     const result = parseCollectionForm(form({ ...valid, owner_id: "otro", leaseId: "x", propertyId: "y", categoryId: "z" }));
     expect(result.ok).toBe(true);
-    if (result.ok) expect(Object.keys(result.data).sort()).toEqual(["baseAmountCents", "date", "lines", "notes", "receiptUrl"]);
+    if (result.ok) expect(Object.keys(result.data).sort()).toEqual(["baseAmountCents", "date", "lines", "links", "notes"]);
   });
 
   it("un cobro sin lineas repercutidas es valido (solo renta base)", () => {

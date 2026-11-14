@@ -44,17 +44,18 @@ describe("parseTransactionForm", () => {
     }
   });
 
-  // R-MOV-12
-  it("rechaza un justificante con esquema distinto de http o https", () => {
-    const result = parseTransactionForm(form({ ...valid, receiptUrl: "javascript:alert(1)" }));
-    expect(result.ok).toBe(false);
-    expect(parseTransactionForm(form({ ...valid, receiptUrl: "https://nube.example/a.pdf" })).ok).toBe(true);
+  // R-MOV-12, R-ENL-03
+  it("rechaza un enlace con esquema distinto de http o https", () => {
+    const result = parseTransactionForm(form({ ...valid, links: JSON.stringify([{ name: "Factura", url: "javascript:alert(1)" }]) }));
+    expect(result).toMatchObject({ ok: false, fieldErrors: { links: expect.stringContaining("Enlace 1") } });
+    const ok = parseTransactionForm(form({ ...valid, links: JSON.stringify([{ name: " Factura ", url: "https://nube.example/a.pdf" }]) }));
+    expect(ok).toMatchObject({ ok: true, data: { links: [{ name: "Factura", url: "https://nube.example/a.pdf" }] } });
   });
 
   // R-MOV-13
   it("recorta las notas y guarda un opcional vacio sin valor", () => {
-    const result = parseTransactionForm(form({ ...valid, notes: "  luz de octubre ", receiptUrl: "   " }));
-    expect(result).toMatchObject({ ok: true, data: { notes: "luz de octubre", receiptUrl: null } });
+    const result = parseTransactionForm(form({ ...valid, notes: "  luz de octubre ", links: "" }));
+    expect(result).toMatchObject({ ok: true, data: { notes: "luz de octubre", links: [] } });
   });
 
   // R-MOV-01

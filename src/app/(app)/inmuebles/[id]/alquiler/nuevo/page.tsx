@@ -33,7 +33,7 @@ export default async function NewLeasePage({ params }: { params: Promise<{ id: s
           terminationDate: "",
           baseRent: "",
           deposit: "",
-          signedContractUrl: "",
+          links: "[]",
           notes: "",
           passThroughServiceTypes: [],
         }}

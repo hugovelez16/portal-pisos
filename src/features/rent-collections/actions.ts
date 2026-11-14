@@ -128,7 +128,7 @@ export async function createCollectionAction(
           amountCents: collectionTotal(prepared.lines),
           categoryId: prepared.categoryId,
           leaseId,
-          receiptUrl: parsed.data.receiptUrl,
+          links: parsed.data.links,
           notes: parsed.data.notes,
         })
         .returning({ id: transaction.id });
@@ -162,7 +162,7 @@ export async function updateCollectionAction(
       .set({
         date: parsed.data.date,
         amountCents: collectionTotal(prepared.lines),
-        receiptUrl: parsed.data.receiptUrl,
+        links: parsed.data.links,
         notes: parsed.data.notes,
         updatedAt: new Date(),
       })

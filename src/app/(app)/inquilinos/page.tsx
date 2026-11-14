@@ -60,7 +60,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
                   {t.leaseCount === 0 ? "Sin contratos" : t.leaseCount === 1 ? "1 contrato" : `${t.leaseCount} contratos`}
                 </p>
               </Link>
-              <DocumentLink href={t.idDocumentUrl} label="documento de identidad" />
+              <DocumentLink links={t.links} label="documento de identidad" />
             </li>
           ))}
         </ul>

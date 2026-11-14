@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { LinksField } from "@/components/ui/links-field";
 import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,7 +19,7 @@ export type LeaseFormValues = {
   terminationDate: string;
   baseRent: string;
   deposit: string;
-  signedContractUrl: string;
+  links: string;
   notes: string;
   passThroughServiceTypes: string[];
 };
@@ -129,7 +130,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
         <Err id="passThroughServiceTypes-error" message={errors.passThroughServiceTypes} />
       </fieldset>
 
-      {field("signedContractUrl", "Enlace al contrato firmado (opcional)", { type: "url", placeholder: "https://drive.google.com/..." })}
+      <LinksField defaultValue={values.links} error={errors.links} />
       <Field id="notes" label="Notas" optional>
         <Textarea id="notes" name="notes" rows={3} defaultValue={values.notes} />
       </Field>

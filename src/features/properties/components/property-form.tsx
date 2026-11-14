@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Field as UiField, fieldDescribedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LinksField } from "@/components/ui/links-field";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { linksToFormValue } from "@/domain/links";
 import { OTHER_STREET_TYPE, STREET_TYPES, splitStreetType } from "@/domain/street-type";
 import type { PropertyFormState } from "../actions";
 import type { Property } from "../queries";
@@ -131,14 +133,14 @@ export function PropertyForm({ action, initial, submitLabel, cancelHref }: Props
           placeholder="9872023VH5797S0001WX"
           hint="20 letras o números. Puedes pegarla con espacios: la guardamos en mayúsculas y junta."
         />
-        <Field
-          {...ctx("deedUrl")}
-          name="deedUrl"
-          label="Enlace a la escritura"
-          type="url"
-          placeholder="https://drive.google.com/..."
-          hint="Un enlace a tu nube. No lo abrimos ni comprobamos."
-        />
+        <div className="sm:col-span-2">
+          <LinksField
+            label="Enlaces"
+            defaultValue={state?.values?.links ?? linksToFormValue(initial?.links)}
+            error={state?.fieldErrors?.links}
+            hint="Escritura u otros documentos en tu nube, cada uno con su nombre. No los abrimos ni comprobamos."
+          />
+        </div>
         <UiField id="landRegistry" label="Registro de la propiedad" className="sm:col-span-2">
           <Textarea
             id="landRegistry"

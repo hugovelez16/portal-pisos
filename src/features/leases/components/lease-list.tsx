@@ -30,7 +30,7 @@ export function LeaseList({ rows, propertyId, today, editable }: { rows: LeaseRo
               </p>
             </div>
             <div className="flex items-center gap-1">
-              <DocumentLink href={row.signedContractUrl} label="contrato firmado" />
+              <DocumentLink links={row.links} label="contrato firmado" />
               <span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
                 {status(row, today)}
               </span>

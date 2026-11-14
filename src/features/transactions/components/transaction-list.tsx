@@ -32,7 +32,7 @@ export function TransactionList({ rows, showProperty = true }: { rows: Transacti
               {row.kind === "income" ? "+" : "-"}
               {formatCents(row.amountCents)}
             </p>
-            <DocumentLink href={row.receiptUrl} label="justificante" />
+            <DocumentLink links={row.links} label="justificante" />
             {row.propertyArchived ? <span className="text-xs text-muted-foreground">Solo lectura</span> : null}
             <Link href={`/movimientos/${row.id}`} aria-label={`Ver ${row.categoryName} ${formatDate(row.date)}`} className="rounded-md p-2 hover:bg-accent">
               <Eye className="size-4" />

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { linksInput } from "@/domain/links-schema";
+import type { DocLink } from "@/domain/links";
 import {
   HOLDERS,
   PERIODICITIES,
@@ -9,7 +11,7 @@ import {
   type Periodicity,
   type ServiceType,
 } from "@/domain/service-contract";
-import { isValidDate, isValidReceiptUrl, normalizeOptionalText, parseAmountToCents } from "@/domain/transaction";
+import { isValidDate, normalizeOptionalText, parseAmountToCents } from "@/domain/transaction";
 
 const optionalText = z
   .string()
@@ -31,7 +33,7 @@ const FIELDS = [
   "startDate",
   "endDate",
   "renewalDate",
-  "documentUrl",
+  "links",
   "notes",
 ] as const;
 export type ServiceContractField = (typeof FIELDS)[number];
@@ -50,7 +52,7 @@ export type ServiceContractInput = {
   startDate: string | null;
   endDate: string | null;
   renewalDate: string | null;
-  documentUrl: string | null;
+  links: DocLink[];
   notes: string | null;
 };
 
@@ -84,8 +86,8 @@ export const serviceContractSchema = z
     startDate: optionalDate,
     endDate: optionalDate,
     renewalDate: optionalDate,
-    // R-SRV-13
-    documentUrl: optionalText,
+    // R-SRV-13, R-ENL-01 a R-ENL-06
+    links: linksInput,
     notes: optionalText,
   })
   .transform((value, ctx): ServiceContractInput => {
@@ -102,10 +104,6 @@ export const serviceContractSchema = z
     const referenceAmountCents = value.referenceAmount === null ? null : parseAmountToCents(value.referenceAmount);
     if (value.referenceAmount !== null && referenceAmountCents === null) {
       fail("referenceAmount", "El importe debe ser mayor que 0, con 2 decimales como máximo");
-    }
-    // R-SRV-13
-    if (value.documentUrl !== null && !isValidReceiptUrl(value.documentUrl)) {
-      fail("documentUrl", "Escribe un enlace completo que empiece por http:// o https://");
     }
     // R-SRV-15
     if (validateServiceContractDates(value) === "end-before-start") {
@@ -125,7 +123,7 @@ export const serviceContractSchema = z
       startDate: value.startDate,
       endDate: value.endDate,
       renewalDate: value.renewalDate,
-      documentUrl: value.documentUrl,
+      links: value.links,
       notes: value.notes,
     };
   });

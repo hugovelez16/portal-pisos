@@ -79,6 +79,6 @@ describe("parseLeaseForm", () => {
   });
   // R-ALQ-07
   it("rechaza una URL que no sea http(s)", () => {
-    expect(parseLeaseForm(form({ signedContractUrl: "file:///C:/contrato.pdf" })).ok).toBe(false);
+    expect(parseLeaseForm(form({ links: JSON.stringify([{ name: "Contrato", url: "file:///C:/contrato.pdf" }]) })).ok).toBe(false);
   });
 });

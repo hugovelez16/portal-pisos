@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FieldRow, fieldDescribedBy } from "@/components/ui/field";
+import { LinksField } from "@/components/ui/links-field";
+import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,7 +25,7 @@ export type ServiceContractFormValues = {
   startDate: string;
   endDate: string;
   renewalDate: string;
-  documentUrl: string;
+  links: string;
   notes: string;
 };
 
@@ -114,17 +115,7 @@ export function ServiceContractForm({ action, initial, tenants, contacts, submit
         {text("renewalDate", "Fecha de renovación (opcional)", { type: "date" })}
       </FieldRow>
 
-      <Field id="documentUrl" label="Documento" optional error={errors.documentUrl} hint="Un enlace a tu nube. No lo abrimos ni comprobamos.">
-        <Input
-          id="documentUrl"
-          name="documentUrl"
-          type="url"
-          defaultValue={values.documentUrl}
-          placeholder="https://drive.google.com/..."
-          aria-invalid={errors.documentUrl ? true : undefined}
-          aria-describedby={fieldDescribedBy("documentUrl", { error: errors.documentUrl, hint: "x" })}
-        />
-      </Field>
+      <LinksField defaultValue={values.links} error={errors.links} />
       <Field id="notes" label="Notas" optional>
         <Textarea id="notes" name="notes" rows={3} defaultValue={values.notes} />
       </Field>

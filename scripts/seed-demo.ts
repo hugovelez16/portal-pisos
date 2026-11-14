@@ -40,7 +40,7 @@ async function main(): Promise<void> {
       for (const p of data.properties) {
         const [row] = await tx
           .insert(s.property)
-          .values({ ownerId: userId, ...p, block: null, addressExtra: null, deedUrl: null })
+          .values({ ownerId: userId, ...p, block: null, addressExtra: null, links: [] })
           .returning({ id: s.property.id });
         propertyIds.set(p.key, row!.id);
       }

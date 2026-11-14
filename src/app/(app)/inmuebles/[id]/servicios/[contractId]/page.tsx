@@ -54,7 +54,7 @@ export default async function ServiceContractDetailPage({ params }: { params: Pr
         <DetailItem label="Renovación" value={c.renewalDate ? formatDate(c.renewalDate) : null} />
         <div>
           <dt className="text-muted-foreground">Documento</dt>
-          <dd>{c.documentUrl ? <DocumentLink href={c.documentUrl} label="documento del contrato" className="-m-2" /> : <span className="text-muted-foreground">-</span>}</dd>
+          <dd>{c.links.length > 0 ? <DocumentLink links={c.links} label="documento del contrato" className="-m-2" /> : <span className="text-muted-foreground">-</span>}</dd>
         </div>
         <DetailItem wide multiline label="Notas" value={c.notes} />
       </DetailSection>

@@ -2,6 +2,7 @@
  * R-MOV-32: columnas y formato de la exportacion CSV de movimientos. Funciones puras.
  */
 import { centsToCsvAmount, toCsv } from "./csv";
+import { linksToCsvText, type DocLink } from "./links";
 
 export const TRANSACTION_CSV_HEADER = [
   "fecha",
@@ -10,7 +11,7 @@ export const TRANSACTION_CSV_HEADER = [
   "categoría",
   "importe",
   "contrato enlazado",
-  "justificante",
+  "enlaces",
   "notas",
 ] as const;
 
@@ -21,7 +22,7 @@ export type TransactionCsvRow = {
   categoryName: string;
   amountCents: number;
   contractLabel: string | null;
-  receiptUrl: string | null;
+  links: DocLink[];
   notes: string | null;
 };
 
@@ -38,7 +39,7 @@ export function transactionsToCsv(rows: readonly TransactionCsvRow[]): string {
       row.categoryName,
       { raw: centsToCsvAmount(row.amountCents) },
       row.contractLabel,
-      row.receiptUrl,
+      linksToCsvText(row.links),
       row.notes,
     ]),
   );

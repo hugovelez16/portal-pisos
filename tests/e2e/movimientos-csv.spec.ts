@@ -44,7 +44,7 @@ test("exportar CSV descarga solo los movimientos del filtro y del usuario", asyn
 
   expect(text.startsWith("﻿")).toBe(true);
   const lines = text.slice(1).split("\r\n");
-  expect(lines[0]).toBe("fecha;inmueble;tipo;categoría;importe;contrato enlazado;justificante;notas");
+  expect(lines[0]).toBe("fecha;inmueble;tipo;categoría;importe;contrato enlazado;enlaces;notas");
   expect(lines.filter(Boolean)).toHaveLength(3);
   expect(text).toContain('2026-03-05;Piso CSV;Gasto;');
   expect(text).toContain(";1234,50;;;\"enero; febrero\"");

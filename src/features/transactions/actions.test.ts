@@ -119,3 +119,27 @@ describe("confirmar una plantilla recurrente", () => {
     expect(writes).not.toHaveBeenCalledWith("insert");
   });
 });
+
+describe("enlaces con nombre de un movimiento", () => {
+  const withLinks = () => {
+    const data = form();
+    data.set("links", JSON.stringify([{ name: "Parte", url: "https://example.com/a" }]));
+    return data;
+  };
+
+  // R-ENL-05, R-MOV-04: un movimiento de otro usuario no se encuentra, tampoco para cambiar sus enlaces.
+  it("no modifica los enlaces de un movimiento de otro usuario", async () => {
+    findTransaction.mockResolvedValue(null);
+    const result = await updateTransactionAction("ajeno", null, withLinks());
+    expect(result?.message).toBe("El movimiento no existe");
+    expect(writes).not.toHaveBeenCalled();
+  });
+  // R-ENL-01, R-ENL-03: una lista invalida no escribe nada.
+  it("rechaza enlaces invalidos sin escribir", async () => {
+    const data = form();
+    data.set("links", JSON.stringify([{ name: "x", url: "javascript:alert(1)" }]));
+    const result = await createTransactionAction(null, data);
+    expect(result?.fieldErrors?.links).toMatch(/Enlace 1/);
+    expect(writes).not.toHaveBeenCalled();
+  });
+});

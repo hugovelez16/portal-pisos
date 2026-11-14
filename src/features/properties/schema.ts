@@ -1,7 +1,7 @@
 import { z } from "zod";
+import { linksInput } from "@/domain/links-schema";
 import {
   isValidCadastralReference,
-  isValidDeedUrl,
   isValidPostalCode,
   normalizeCadastralReference,
   normalizeOptionalText,
@@ -45,10 +45,8 @@ const propertyShape = z.object({
   province: required("Indica la provincia"),
   addressExtra: optionalText,
   landRegistry: optionalText,
-  deedUrl: optionalText.refine(
-    (value) => value === null || isValidDeedUrl(value),
-    "Escribe un enlace completo que empiece por http:// o https://",
-  ),
+  // R-INM-09, R-ENL-01 a R-ENL-06
+  links: linksInput,
   cadastralReference: z
     .string()
     .nullish()
