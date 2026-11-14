@@ -33,7 +33,7 @@ async function fillTransaction(page: Page, v: { kind: "Gasto" | "Ingreso"; amoun
   await chooseOption(page.getByLabel("Categoría"), v.category);
 }
 
-// R-MOV-05, R-MOV-07, R-MOV-26, R-MOV-37, R-MOV-14, R-MOV-41
+// R-MOV-05, R-MOV-07, R-MOV-26, R-MOV-37, R-MOV-14, R-MOV-41, R-MOV-32 (filtros plegados; la exportación del filtro la cubre movimientos-csv)
 test("alta, filtros, edicion, duplicado y borrado de movimientos", async ({ page }) => {
   await newUser(page, "movs");
   const path = await newProperty(page, "Piso Centro");
@@ -69,13 +69,26 @@ test("alta, filtros, edicion, duplicado y borrado de movimientos", async ({ page
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
   await expect(page.getByText("+700,00 €")).toBeVisible();
 
+  // Filtros plegados por defecto: solo se ve el boton Filtros.
+  const filtersButton = page.getByRole("button", { name: "Filtros", exact: true });
+  await expect(filtersButton).toHaveAttribute("aria-expanded", "false");
+  await expect(filtersButton).toHaveAttribute("aria-controls", "filtros-movimientos");
+  await expect(page.getByLabel("Tipo", { exact: true })).toBeHidden();
+  await filtersButton.click();
+  await expect(page.getByRole("button", { name: "Filtros", exact: true })).toHaveAttribute("aria-expanded", "true");
+
   // Filtros por tipo e inmueble.
   await chooseOption(page.getByLabel("Tipo", { exact: true }), "Ingreso");
   await page.getByRole("button", { name: "Filtrar" }).click();
   await expect(page.getByText("+700,00 €")).toBeVisible();
   await expect(page.getByText("-52,50 €")).toHaveCount(0);
+  // Con un filtro activo el panel sigue desplegado y el boton cuenta los filtros.
+  await expect(page).toHaveURL(/tipo=income/);
+  await expect(page.getByRole("button", { name: "Filtros (1)" })).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("link", { name: "Quitar filtros" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
+  await expect(page.getByRole("button", { name: "Filtros", exact: true })).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Filtros", exact: true }).click();
   await page.getByLabel("Hasta").fill("2026-12-31");
   await page.getByRole("button", { name: "Filtrar" }).click();
   await expect(page.getByText("+700,00 €")).toHaveCount(0);

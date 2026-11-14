@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Cambiado
 
+- Filtros de `/movimientos` plegados tras un botón "Filtros" (`aria-expanded` y `aria-controls`): sin filtros en la URL solo se ve el botón, con filtros activos el panel sigue desplegado y el botón cuenta cuántos hay ("Filtros (2)"); los filtros por URL y la exportación del filtro activo (R-MOV-32) no cambian (#191)
 - Quitados `.prettierrc.json` y `.prettierignore`, que se quedaron al quitar Prettier (#183)
 - Estructura del repo limpia para publicarlo: `LICENSE` de todos los derechos reservados y `"license": "UNLICENSED"`, `README.md`, estado de `AGENTS.md` y `docs/README.md` al día, spec y plan de F0 en `docs/historico/`, `borrador-modelo.md` marcado como histórico, `lychee.toml` en `.github/`, Prettier eliminado y `e2e/` movido a `tests/e2e/` (#183)
 
