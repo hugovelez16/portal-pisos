@@ -525,3 +525,47 @@ export const feedback = pgTable(
     check("feedback_section_check", sql`(${table.kind} = 'bug') = (${table.section} is not null)`),
   ],
 );
+
+/**
+ * Catalogo de modulos (R-MOD-01 a R-MOD-07, docs/dominio/modulo.md). Global: sin `owner_id`.
+ * Cada modulo nuevo inserta su fila con `status` = `hidden` en su migracion (R-MOD-04).
+ */
+export const appModule = pgTable(
+  "module",
+  {
+    // R-MOD-02: unico, no cambia y coincide con `src/modules/<code>/` y el registro.
+    code: text("code").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description").notNull(),
+    status: text("status").notNull().default("hidden"),
+    // R-MOD-03: solo `free` por ahora (D11).
+    pricing: text("pricing").notNull().default("free"),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [
+    check("module_status_check", sql`${table.status} in ('available', 'beta', 'hidden', 'disabled')`),
+    check("module_pricing_check", sql`${table.pricing} = 'free'`),
+  ],
+);
+
+/**
+ * Modulos de cada usuario (R-MOD-09 a R-MOD-16). Borrar la cuenta borra sus filas (R-MOD-25).
+ * Desactivar pone `enabled` en false y conserva los datos (R-MOD-10).
+ */
+export const userModule = pgTable(
+  "user_module",
+  {
+    // R-MOD-21: sale de la sesion; solo la invitacion del admin fija el de otra cuenta.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    moduleCode: text("module_code")
+      .notNull()
+      .references(() => appModule.code, { onDelete: "cascade", onUpdate: "cascade" }),
+    enabled: boolean("enabled").notNull().default(false),
+    // R-MOD-14: solo lo cambia el admin.
+    betaGranted: boolean("beta_granted").notNull().default(false),
+    enabledAt: timestamp("enabled_at").notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.ownerId, table.moduleCode] })],
+);

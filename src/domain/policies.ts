@@ -46,3 +46,8 @@ export function canManageFeedback(actor: Actor): boolean {
 export function canViewTechnicalChangelog(actor: Actor): boolean {
   return actor.role === "admin";
 }
+
+/** R-MOD-23: solo el admin edita el catalogo de modulos y gestiona las invitaciones a betas. */
+export function canManageModules(actor: Actor): boolean {
+  return actor.role === "admin";
+}
