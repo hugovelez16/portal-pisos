@@ -1,6 +1,6 @@
 # Diseño: sistema de módulos y módulo de recibos
 
-Fecha: 2026-11-14. Estado: pendiente de revisión del usuario (#202).
+Fecha: 2026-11-14. Estado: aprobado por el usuario (#202).
 
 ## Objetivo
 
