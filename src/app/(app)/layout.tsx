@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PostHogEvents } from "@/components/posthog-events";
 import { PostHogIdentify } from "@/components/posthog-provider";
 import { AppShell } from "@/components/app-shell";
+import { listEnabledModuleCodes } from "@/features/modules/queries";
 import { getAutoStartTour } from "@/features/tour/queries";
 import { formatVersion } from "@/lib/changelog";
 import { ROLE_LABELS } from "@/lib/labels";
@@ -11,13 +12,14 @@ import { requireUser } from "@/server/auth/authorization";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const current = await requireUser();
-  const autoStartTour = await getAutoStartTour();
+  const [autoStartTour, enabledModules] = await Promise.all([getAutoStartTour(), listEnabledModuleCodes(current)]);
 
   return (
     <AppShell
       userName={current.name}
       roleLabel={ROLE_LABELS[current.role]}
       isAdmin={canAccessAdminPanel(current)}
+      enabledModules={enabledModules}
       version={formatVersion(process.env.APP_VERSION)}
       autoStartTour={autoStartTour}
     >
