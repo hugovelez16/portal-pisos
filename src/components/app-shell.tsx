@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/user-menu";
+import { HelpPanel } from "@/features/help/components/help-panel";
 import { cn } from "@/lib/utils";
 
 // Solo rutas que existen. Las entradas futuras (servicios...) se anaden con su ruta.
@@ -127,9 +128,11 @@ export function AppShell({
         ) : null}
       </div>
 
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 md:px-8 md:py-8">
+      <main className="min-w-0 flex-1 px-4 py-6 pb-20 sm:px-6 md:px-8 md:py-8 md:pb-8">
         <div className="mx-auto max-w-4xl">{children}</div>
       </main>
+
+      <HelpPanel pathname={pathname} />
     </div>
   );
 }
