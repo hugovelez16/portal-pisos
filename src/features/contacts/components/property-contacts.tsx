@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Link2, Unlink } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ export function LinkContactForm({ propertyId, options }: { propertyId: string; o
   if (options.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        No quedan contactos por vincular. Crea uno en <a href="/contactos/nuevo" className="underline underline-offset-4">Contactos</a>.
+        No quedan contactos por vincular. Crea uno en <Link href="/contactos/nuevo" className="underline underline-offset-4">Contactos</Link>.
       </p>
     );
   }
