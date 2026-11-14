@@ -39,8 +39,20 @@ export type CaptureResult = { uuid: string; event: string; properties: Record<st
 
 const URL_FIELDS = ["$current_url", "$referrer", "$initial_current_url", "$initial_referrer"];
 
+function isAdminUrl(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  try {
+    const { pathname } = new URL(value);
+    return pathname === "/admin" || pathname.startsWith("/admin/");
+  } catch {
+    return false;
+  }
+}
+
 export function sanitizeEvent(event: CaptureResult | null): CaptureResult | null {
   if (!event?.properties) return event;
+  // #211: los errores del panel de admin no se envian, igual que sus grabaciones.
+  if (event.event === "$exception" && isAdminUrl(event.properties.$current_url)) return null;
   const properties = { ...event.properties };
   for (const field of URL_FIELDS) {
     if (field in properties) properties[field] = stripUrl(properties[field]);
@@ -56,6 +68,7 @@ export function buildPosthogConfig(pathname: string) {
     persistence: "memory" as const,
     capture_pageview: false as const,
     autocapture: false,
+    capture_exceptions: true,
     disable_session_recording: isRecordingExcluded(pathname),
     session_recording: {
       maskAllInputs: true,

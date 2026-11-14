@@ -10,4 +10,10 @@ describe("política de privacidad", () => {
     expect(page).toContain("7 diarias y 4 semanales");
     expect(page).toContain("hasta que rotan");
   });
+
+  // #211: informa del envio de errores tecnicos a PostHog
+  it("explica que se envían errores técnicos a PostHog", () => {
+    expect(page).toContain("errores técnicos");
+    expect(page).toContain("sin el contenido de tus formularios");
+  });
 });
