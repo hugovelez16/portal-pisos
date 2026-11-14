@@ -166,5 +166,5 @@ test("al fallar el envio, el primer campo con error queda visible y enfocado", a
   await guardar.click();
   await expect(page.getByLabel("Alias")).toBeFocused();
   await expect(page.getByLabel("Alias")).toBeInViewport();
-  await expect(page.getByRole("status").filter({ hasText: "Revisa los campos marcados" })).toBeVisible();
+  await expect(page.getByText("Revisa los campos marcados", { exact: true })).toBeVisible();
 });

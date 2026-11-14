@@ -37,7 +37,7 @@ export function FormFeedback({ state }: { state: unknown }) {
   return (
     <>
       <span ref={anchor} hidden />
-      <div role="status" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center">
         {notice ? (
           <p className="pointer-events-auto rounded-md bg-foreground px-4 py-2 text-sm text-background shadow-lg">{notice}</p>
         ) : null}
