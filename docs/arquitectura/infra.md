@@ -162,7 +162,7 @@ Para repetir solo el despliegue (por ejemplo, tras corregir el webhook en
 Komodo), abre el run en Actions y pulsa "Re-run failed jobs": `version`,
 `build` y `tag` ya están en verde y no se vuelven a ejecutar.
 
-Los jobs de deploy corren en el runner autoalojado. El job `docker` del CI usa los mismos `scope` de caché que `build` y solo la
+El job `docker` del CI usa los mismos `scope` de caché que `build` y solo la
 lee, así que no reconstruye las capas que no han cambiado.
 
 ### Secretos del repositorio
