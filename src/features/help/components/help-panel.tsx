@@ -17,6 +17,7 @@ export function HelpPanel({ pathname }: { pathname: string }) {
           variant="outline"
           size="icon"
           aria-label="Ayuda de esta página"
+          data-tour="ayuda"
           className="fixed right-4 bottom-4 z-30 rounded-full bg-card shadow-md"
         >
           <CircleHelp aria-hidden="true" />

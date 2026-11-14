@@ -21,7 +21,7 @@ export default async function SettingsPage() {
   const issuer = receiptsOn ? await getIssuer() : null;
   return (
     <main className="flex flex-col gap-6">
-      <div>
+      <div data-tour="ajustes-cabecera">
         <h1 className="font-display text-2xl font-semibold">Ajustes</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Tu nombre, cómo entras, cuándo avisarte de los vencimientos, tus categorías, la copia de tus datos y el borrado de la cuenta.
@@ -79,7 +79,7 @@ export default async function SettingsPage() {
         </section>
       ) : null}
 
-      <section aria-labelledby="exportar" className="rounded-xl border border-border bg-card text-card-foreground">
+      <section aria-labelledby="exportar" data-tour="ajustes-exportar" className="rounded-xl border border-border bg-card text-card-foreground">
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
             <h2 id="exportar" className="font-display text-xl font-semibold">Exportar tus datos</h2>

@@ -59,7 +59,7 @@ export default async function PanelPage() {
       <PendingList pending={pending} />
       <NoticeList notices={notices} days={days} />
 
-      <section className="grid gap-3" aria-label={`${monthName(month)} ${year}`}>
+      <section data-tour="panel-mes" className="grid gap-3" aria-label={`${monthName(month)} ${year}`}>
         <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{monthName(month)} {year}</h2>
         <TotalsCards totals={summarize(transactions, monthPeriod)} title={`Totales de ${monthName(month)}`} />
       </section>

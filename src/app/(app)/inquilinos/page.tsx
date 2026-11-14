@@ -23,14 +23,14 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
     <main className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold">Inquilinos</h1>
-        <Button asChild size="sm">
+        <Button asChild size="sm" data-tour="inquilinos-alta">
           <Link href="/inquilinos/nuevo">
             <Plus /> Añadir
           </Link>
         </Button>
       </div>
 
-      <nav aria-label="Filtro de inquilinos" className="inline-flex h-9 items-center self-start rounded-lg bg-muted p-1 text-muted-foreground">
+      <nav aria-label="Filtro de inquilinos" data-tour="inquilinos-filtro" className="inline-flex h-9 items-center self-start rounded-lg bg-muted p-1 text-muted-foreground">
         {tabs.map((tab) => (
           <Link
             key={tab.href}

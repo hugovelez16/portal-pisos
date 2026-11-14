@@ -3,14 +3,14 @@
 import { BookUser, ChartColumn, FileText, House, LayoutDashboard, Menu, Puzzle, Receipt, Shield, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/user-menu";
 import { HelpPanel } from "@/features/help/components/help-panel";
 import { markTourSeenAction } from "@/features/tour/actions";
 import { Tour } from "@/features/tour/components/tour";
-import type { TourStep } from "@/features/tour/steps";
+import { buildTourSteps, type TourStep } from "@/features/tour/steps";
 import { cn } from "@/lib/utils";
 import { isModuleEnabled } from "@/modules/enabled";
 import { MODULE_REGISTRY, type ModuleIconName } from "@/modules/registry";
@@ -80,6 +80,7 @@ export function AppShell({
   enabledModules,
   version,
   autoStartTour,
+  firstPropertyId,
   children,
 }: {
   userName: string;
@@ -90,6 +91,8 @@ export function AppShell({
   version: string;
   /** R-USR-65: el tutorial se abre solo en el primer acceso. */
   autoStartTour: boolean;
+  /** R-USR-67: primer inmueble activo, para que el tutorial visite su ficha; `null` sin inmuebles. */
+  firstPropertyId: string | null;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -99,6 +102,15 @@ export function AppShell({
   const [tourOpen, setTourOpen] = useState(autoStartTour);
   const [tourNeedsMenu, setTourNeedsMenu] = useState(false);
   const open = openedAt === pathname || tourNeedsMenu;
+  // R-MOD-20: cada modulo activo aporta sus pasos.
+  const tourSteps = useMemo(
+    () =>
+      buildTourSteps({
+        moduleSteps: Object.entries(MODULE_REGISTRY).flatMap(([code, definition]) => (isModuleEnabled(enabledModules, code) ? definition.tourSteps : [])),
+        propertyId: firstPropertyId,
+      }),
+    [enabledModules, firstPropertyId],
+  );
   const onTourStep = useCallback((step: TourStep | null) => setTourNeedsMenu(step?.needsMenu ?? false), []);
   // R-USR-66: terminar o saltar lo marca como visto.
   const closeTour = useCallback(() => {
@@ -161,7 +173,7 @@ export function AppShell({
       </main>
 
       <HelpPanel pathname={pathname} />
-      <Tour open={tourOpen} onClose={closeTour} onStepChange={onTourStep} />
+      <Tour open={tourOpen} steps={tourSteps} onClose={closeTour} onStepChange={onTourStep} />
     </div>
   );
 }
