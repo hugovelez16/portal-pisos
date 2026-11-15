@@ -1,9 +1,10 @@
 "use client";
 
-import { ExternalLink, Pencil, Repeat, Trash2, CircleOff } from "lucide-react";
+import { Eye, Repeat, Trash2, CircleOff } from "lucide-react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { DocumentLink } from "@/components/ui/document-link";
 import { formatCents } from "@/domain/transaction";
 import { isServiceContractActive } from "@/domain/service-contract";
 import { HOLDER_LABELS, PERIODICITY_LABELS, SERVICE_TYPE_LABELS } from "@/lib/labels";
@@ -24,11 +25,11 @@ function RowActions({ row, propertyId }: { row: ServiceContractRow; propertyId: 
     <div className="mt-3 grid gap-2">
       <div className="flex flex-wrap items-center gap-3">
         <Link
-          href={`/inmuebles/${propertyId}/servicios/${row.id}/editar`}
-          aria-label={`Editar ${label}`}
+          href={`/inmuebles/${propertyId}/servicios/${row.id}`}
+          aria-label={`Ver ${label}`}
           className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
-          <Pencil className="size-3.5" /> Editar
+          <Eye className="size-3.5" /> Ver
         </Link>
         {/* R-REC-27: con importe de referencia y periodicidad, prellena una plantilla. */}
         {row.referenceAmountCents !== null && row.periodicity !== null ? (
@@ -131,18 +132,26 @@ export function ServiceContractList({
                   <dd className="font-medium">{formatDate(row.renewalDate)}</dd>
                 </div>
               ) : null}
-              {row.documentUrl ? (
+              {row.links.length > 0 ? (
                 <div>
-                  <dt className="text-muted-foreground">Documento</dt>
+                  <dt className="text-muted-foreground">Enlaces</dt>
                   <dd>
-                    <a href={row.documentUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">
-                      Abrir enlace <ExternalLink className="size-3.5" />
-                    </a>
+                    <DocumentLink links={row.links} label="documento del contrato" className="-m-2" />
                   </dd>
                 </div>
               ) : null}
             </dl>
-            {editable ? <RowActions row={row} propertyId={propertyId} /> : null}
+            {editable ? (
+              <RowActions row={row} propertyId={propertyId} />
+            ) : (
+              <Link
+                href={`/inmuebles/${propertyId}/servicios/${row.id}`}
+                aria-label={`Ver ${SERVICE_TYPE_LABELS[row.serviceType as keyof typeof SERVICE_TYPE_LABELS] ?? row.serviceType} de ${row.provider}`}
+                className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <Eye className="size-3.5" /> Ver
+              </Link>
+            )}
           </li>
         );
       })}

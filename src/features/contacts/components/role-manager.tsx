@@ -4,6 +4,7 @@ import { Archive, Trash2 } from "lucide-react";
 import { useActionState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, fieldDescribedBy } from "@/components/ui/field";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { createRoleAction, removeRoleAction, renameRoleAction, type RoleState } from "../actions";
 
@@ -24,6 +25,7 @@ export function CreateRoleForm() {
       <Button type="submit" disabled={pending} className="sm:mt-5">
         Añadir rol
       </Button>
+      <FormFeedback state={state} />
     </form>
   );
 }
@@ -43,10 +45,11 @@ function RoleRow({ row }: { row: Row }) {
           </p>
         ) : (
           <form action={rename} className="flex flex-1 items-center gap-2" noValidate>
-            <Input name="name" defaultValue={row.name} aria-label={`Nombre de ${row.name}`} className="max-w-xs" />
+            <Input name="name" defaultValue={row.name} aria-label={`Nombre de ${row.name}`} aria-invalid={renameState?.fieldErrors?.name ? true : undefined} className="max-w-xs" />
             <Button type="submit" variant="outline" size="sm" disabled={renaming}>
               Renombrar
             </Button>
+            <FormFeedback state={renameState} />
           </form>
         )}
         <span className="text-xs text-muted-foreground">

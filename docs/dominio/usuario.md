@@ -22,6 +22,7 @@ categorías y roles de contacto propios. La gestiona Better Auth (plugin
 | Motivo del bloqueo | `banReason` | texto | Si está bloqueado | Solo lo ve el admin (R-USR-39) |
 | Antelación de avisos | `expiryNoticeDays` | número entero de días | Sí | Por defecto 60 (R-USR-46) |
 | Eliminación programada | `deletionScheduledAt` | fecha y hora | No | Con valor: eliminación pendiente (R-USR-41) |
+| Tutorial visto | `tourSeenAt` | fecha y hora | No | Vacío: aún no ha visto el tutorial (R-USR-65) |
 | Fecha de creación | `createdAt` | fecha y hora | Sí | Lo asigna el sistema |
 
 - La contraseña y las cuentas de Google viven en las tablas de Better Auth,
@@ -140,6 +141,19 @@ Las reglas R-USR-01 a R-USR-09, R-USR-37, R-USR-38 y R-USR-48 a R-USR-53
   (R-ALQ-36 o R-SRV-34) está entre hoy y hoy más `expiryNoticeDays`, ambos
   incluidos. La antelación es la misma para alquiler y servicio.
 
+### Tutorial guiado
+
+- **R-USR-65.** El tutorial se abre solo en el primer acceso a la app: con
+  `tourSeenAt` vacío. Las cuentas anteriores a esta regla nacen con
+  `tourSeenAt` ya rellenado y no lo ven solas.
+- **R-USR-66.** Terminar el tutorial o saltarlo (botón Saltar o Esc) rellena
+  `tourSeenAt` con el momento actual, solo en la cuenta de la sesión
+  (R-USR-13), y no vuelve a salir solo. Si ya tenía valor, no cambia.
+- **R-USR-67.** "Ver tutorial", en el menú del nombre, lo abre cuando se
+  quiera sin cambiar `tourSeenAt`. Recorre cada pantalla (ficha del primer
+  inmueble y módulos activos incluidos) y acaba en el botón de ayuda. Cada paso
+  resalta un elemento, o centra el diálogo si falta; en móvil abre el menú.
+
 ## Casos límite
 
 Los de registro y acceso están en [acceso.md](acceso.md).
@@ -159,6 +173,8 @@ Los de registro y acceso están en [acceso.md](acceso.md).
 | Alta con el email de una cuenta eliminada | Se acepta, sin datos | R-USR-27 |
 | Exportar con otro `owner_id` en la petición | Exporta solo los datos de la sesión | R-USR-30 |
 | `expiryNoticeDays` = `5` o `200` | Se rechaza | R-USR-46 |
+| Primer acceso tras el registro | Se abre el tutorial | R-USR-65 |
+| Saltar con Esc; o "Ver tutorial" ya visto | No vuelve a salir solo; `tourSeenAt` no cambia | R-USR-66, R-USR-67 |
 | Contrato que vence dentro de 60 días con el valor por defecto | Muestra aviso | R-USR-47 |
 | Contrato de un inmueble archivado a punto de vencer | No genera aviso | R-USR-34 |
 

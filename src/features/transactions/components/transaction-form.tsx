@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FieldRow, fieldDescribedBy } from "@/components/ui/field";
+import { FormFeedback } from "@/components/ui/form-feedback";
+import { LinksField } from "@/components/ui/links-field";
+import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,7 +19,7 @@ export type FormValues = {
   amount: string;
   categoryId: string;
   serviceContractId: string;
-  receiptUrl: string;
+  links: string;
   notes: string;
 };
 
@@ -39,8 +41,6 @@ type Props = {
   /** R-REC-22: campos ocultos de la ocurrencia que se confirma. */
   hiddenFields?: Record<string, string>;
 };
-
-const RECEIPT_HINT = "Un enlace a tu nube. No lo abrimos ni comprobamos.";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -176,17 +176,7 @@ export function TransactionForm({
               aria-describedby={errors.serviceContractId ? id("serviceContractId-error") : undefined}
             />
           </Field>
-          <Field id={id("receiptUrl")} label="Justificante" optional error={errors.receiptUrl} hint={RECEIPT_HINT}>
-            <Input
-              id={id("receiptUrl")}
-              name="receiptUrl"
-              type="url"
-              defaultValue={values.receiptUrl}
-              placeholder="https://drive.google.com/..."
-              aria-invalid={errors.receiptUrl ? true : undefined}
-              aria-describedby={fieldDescribedBy(id("receiptUrl"), { error: errors.receiptUrl, hint: RECEIPT_HINT })}
-            />
-          </Field>
+          <LinksField defaultValue={values.links} error={errors.links} />
           <Field id={id("notes")} label="Notas" optional>
             <Textarea id={id("notes")} name="notes" rows={3} defaultValue={values.notes} />
           </Field>
@@ -203,6 +193,7 @@ export function TransactionForm({
           </Button>
         )}
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

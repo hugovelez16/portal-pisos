@@ -87,6 +87,42 @@ imagen tools) y `gateway`. El gateway y el backup son imágenes propias
 ficheros del repo. Komodo hace pull de GHCR con un token que tiene el
 permiso `read:packages`.
 
+## Runner autoalojado de GitHub Actions
+
+Los tres workflows (`ci`, `deploy-dev` y `deploy-prod`) corren en un runner
+autoalojado para no gastar los 2.000 minutos mensuales de Actions.
+
+| Dato | Valor |
+|---|---|
+| Máquina | VM `gh-runner-01` en Proxmox |
+| Instancias | 2 del runner en la misma VM, así que hay dos jobs a la vez como máximo |
+| Etiquetas | `self-hosted`, `linux`, `x64`, `portal-pisos` |
+| `runs-on` | `[self-hosted, portal-pisos]` en todos los jobs |
+
+El runner tiene Docker y las dependencias del sistema de Chromium; Node 22 lo
+instala `actions/setup-node`. Los workflows no usan `sudo`: Playwright solo descarga el navegador
+(`npx playwright install chromium`, sin `--with-deps`).
+
+Como dos E2E pueden coincidir en la VM, el Postgres del servicio se publica en
+un puerto aleatorio del host (`job.services.postgres.ports['5432']`) y la app
+de prueba usa otro puerto libre. El runner es persistente: los jobs que hacen
+`docker login` cierran sesión al terminar (`docker logout ghcr.io`) y no dejan
+secretos fuera del workspace.
+
+Para ahorrar trabajo:
+
+- `calidad` junta los tests de hooks, markdownlint, enlaces, lint, typecheck y
+  tests unitarios en un solo job.
+- El job `docker` del CI solo corre si el PR cambia `Dockerfile*`, `gateway/**`,
+  `deploy/**`, `package.json` o `package-lock.json` (lo decide el job
+  `cambios`). Un job omitido cuenta como superado.
+- `deploy-dev` no se ejecuta si la fusión solo cambia `docs/**`, `**/*.md` o
+  `.github/ISSUE_TEMPLATE/**`.
+
+El repositorio debe seguir siendo **privado** mientras use un runner
+autoalojado: en un repo público, el código de un PR externo correría en la VM.
+Mientras sea privado, solo quien tiene acceso al repo lanza código en ella.
+
 ## Workflows de deploy
 
 | Workflow | Disparo | Versión | Imágenes | Tag git |

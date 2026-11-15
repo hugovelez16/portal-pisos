@@ -86,3 +86,48 @@ test('ci: acciones fijadas por SHA', () => {
     assert.match(l, /@[0-9a-f]{40}\b/, l);
   }
 });
+
+// #221: todos los jobs corren en el runner autoalojado.
+for (const f of ['ci', 'deploy-dev', 'deploy-prod']) {
+  test(`${f}: todos los jobs usan el runner autoalojado`, () => {
+    const wf = leer(`.github/workflows/${f}.yml`);
+    const runs = wf.split('\n').filter((l) => /^\s+runs-on:/.test(l));
+    assert.ok(runs.length > 0);
+    for (const l of runs) {
+      assert.match(l, /runs-on: \[self-hosted, portal-pisos\]/, l);
+    }
+  });
+}
+
+test('ci: e2e usa puertos aleatorios y no instala dependencias del sistema', () => {
+  const ci = leer('.github/workflows/ci.yml');
+  const e = job(ci, 'e2e');
+  assert.match(e, /ports:\s*\n\s+- 5432\s*\n/);
+  assert.match(e, /job\.services\.postgres\.ports\['5432'\]/);
+  assert.doesNotMatch(ci, /install-deps|--with-deps/);
+});
+
+test('ci: el build de docker depende de la detección de cambios', () => {
+  const ci = leer('.github/workflows/ci.yml');
+  assert.ok(job(ci, 'cambios'), 'falta el job cambios');
+  const d = job(ci, 'docker');
+  assert.match(d, /needs: cambios/);
+  assert.match(d, /if: needs\.cambios\.outputs\.docker == 'true'/);
+  assert.match(job(ci, 'cambios'), /Dockerfile/);
+  assert.equal(job(ci, 'base'), '', 'base se une a calidad');
+});
+
+test('deploy-dev: ignora fusiones que solo cambian documentación', () => {
+  const wf = leer('.github/workflows/deploy-dev.yml');
+  for (const p of ["'docs/**'", "'**/*.md'", "'.github/ISSUE_TEMPLATE/**'"]) {
+    assert.ok(wf.includes(p), `falta ${p}`);
+  }
+  assert.match(wf, /paths-ignore:/);
+});
+
+test('deploy: cierra sesión en GHCR al terminar el build', () => {
+  for (const e of ['dev', 'prod']) {
+    const b = job(leer(`.github/workflows/deploy-${e}.yml`), 'build');
+    assert.match(b, /if: always\(\)\s*\n\s+run: docker logout ghcr\.io/);
+  }
+});

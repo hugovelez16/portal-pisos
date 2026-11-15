@@ -11,9 +11,11 @@ cifrado y backups).
 
 ## Decisión
 
-- En v1 los documentos se guardan solo como una URL de texto (Drive u otro
+- En v1 los documentos se guardan solo como enlaces de texto (Drive u otro
   servicio). No se suben ficheros.
-- Cómo se valida la URL se decide en las reglas de dominio (F1).
+- Cada elemento admite varios enlaces, cada uno con un nombre (actualizado
+  en #195; antes era una URL única). Las reglas están en
+  `docs/dominio/enlaces.md` (R-ENL-01 a R-ENL-10).
 
 ## Consecuencias
 

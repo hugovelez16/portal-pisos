@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { TransactionForm } from "@/features/transactions/components/transaction-form";
+import { FilterPanel } from "@/features/transactions/components/filter-panel";
 import { TransactionList } from "@/features/transactions/components/transaction-list";
 import { createTransactionAction } from "@/features/transactions/actions";
 import { loadFormOptions, todayInSpain } from "@/features/transactions/options";
@@ -23,7 +24,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const filters = parseFilters(raw);
   const exportParams = new URLSearchParams(Object.entries(filters).filter(([, v]) => Boolean(v)) as [string, string][]);
   const exportQuery = exportParams.size > 0 ? `?${exportParams.toString()}` : "";
-  const hasFilters = Object.values(filters).some(Boolean);
+  const activeFilters = Object.values(filters).filter(Boolean).length;
+  const hasFilters = activeFilters > 0;
   const [rows, options, allProperties, allCategories, pending] = await Promise.all([
     listTransactions(filters),
     loadFormOptions(),
@@ -37,7 +39,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     <main className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold">Movimientos</h1>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" data-tour="movimientos-acciones">
           <Button asChild variant="outline" size="sm">
             {/* R-MOV-32: descarga exactamente los movimientos del filtro activo. */}
             <a href={`/movimientos/exportar${exportQuery}`} download>
@@ -70,7 +72,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             <TransactionForm
               compact
               action={createTransactionAction}
-              initial={{ propertyId: "", kind: "expense", date: today, amount: "", categoryId: "", serviceContractId: "", receiptUrl: "", notes: "" }}
+              initial={{ propertyId: "", kind: "expense", date: today, amount: "", categoryId: "", serviceContractId: "", links: "[]", notes: "" }}
               properties={options.properties}
               categories={options.categories}
               submitLabel="Guardar movimiento"
@@ -80,67 +82,72 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         </details>
       )}
 
-      <form
-        key={JSON.stringify(filters)}
-        method="get"
-        aria-label="Filtros"
-        className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3 sm:items-end"
-      >
-        <div className="grid content-start gap-1">
-          <label htmlFor="filtro-inmueble" className="text-sm font-medium">Inmueble</label>
-          <Select
-            id="filtro-inmueble"
-            name="inmueble"
-            defaultValue={filters.inmueble ?? ""}
-            options={[{ value: "", label: "Todos" }, ...allProperties.map((p) => ({ value: p.id, label: p.alias }))]}
-          />
-        </div>
-        <div className="grid content-start gap-1">
-          <label htmlFor="filtro-categoria" className="text-sm font-medium">Categoría</label>
-          <Select
-            id="filtro-categoria"
-            name="categoria"
-            defaultValue={filters.categoria ?? ""}
-            options={[{ value: "", label: "Todas" }, ...allCategories.map((c) => ({ value: c.id, label: c.name }))]}
-          />
-        </div>
-        <div className="grid content-start gap-1">
-          <label htmlFor="filtro-tipo" className="text-sm font-medium">Tipo</label>
-          <Select
-            id="filtro-tipo"
-            name="tipo"
-            defaultValue={filters.tipo ?? ""}
-            options={[
-              { value: "", label: "Todos" },
-              { value: "expense", label: KIND_LABELS.expense },
-              { value: "income", label: KIND_LABELS.income },
-            ]}
-          />
-        </div>
-        <div className="grid content-start gap-1">
-          <label htmlFor="filtro-desde" className="text-sm font-medium">Desde</label>
-          <input id="filtro-desde" type="date" name="desde" defaultValue={filters.desde ?? ""} className={dateClass} />
-        </div>
-        <div className="grid content-start gap-1">
-          <label htmlFor="filtro-hasta" className="text-sm font-medium">Hasta</label>
-          <input id="filtro-hasta" type="date" name="hasta" defaultValue={filters.hasta ?? ""} className={dateClass} />
-        </div>
-        <div className="flex flex-wrap items-end gap-2">
-          <Button type="submit" className="h-10">Filtrar</Button>
-          {hasFilters ? (
-            <Button asChild variant="outline" className="h-10">
-              <Link href="/movimientos">Quitar filtros</Link>
-            </Button>
-          ) : null}
-        </div>
-      </form>
+      <div data-tour="movimientos-filtros">
+      <FilterPanel key={JSON.stringify(filters)} activeCount={activeFilters}>
+        <form
+          method="get"
+          aria-label="Filtros"
+          className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3 sm:items-end"
+        >
+          <div className="grid content-start gap-1">
+            <label htmlFor="filtro-inmueble" className="text-sm font-medium">Inmueble</label>
+            <Select
+              id="filtro-inmueble"
+              name="inmueble"
+              defaultValue={filters.inmueble ?? ""}
+              options={[{ value: "", label: "Todos" }, ...allProperties.map((p) => ({ value: p.id, label: p.alias }))]}
+            />
+          </div>
+          <div className="grid content-start gap-1">
+            <label htmlFor="filtro-categoria" className="text-sm font-medium">Categoría</label>
+            <Select
+              id="filtro-categoria"
+              name="categoria"
+              defaultValue={filters.categoria ?? ""}
+              options={[{ value: "", label: "Todas" }, ...allCategories.map((c) => ({ value: c.id, label: c.name }))]}
+            />
+          </div>
+          <div className="grid content-start gap-1">
+            <label htmlFor="filtro-tipo" className="text-sm font-medium">Tipo</label>
+            <Select
+              id="filtro-tipo"
+              name="tipo"
+              defaultValue={filters.tipo ?? ""}
+              options={[
+                { value: "", label: "Todos" },
+                { value: "expense", label: KIND_LABELS.expense },
+                { value: "income", label: KIND_LABELS.income },
+              ]}
+            />
+          </div>
+          <div className="grid content-start gap-1">
+            <label htmlFor="filtro-desde" className="text-sm font-medium">Desde</label>
+            <input id="filtro-desde" type="date" name="desde" defaultValue={filters.desde ?? ""} className={dateClass} />
+          </div>
+          <div className="grid content-start gap-1">
+            <label htmlFor="filtro-hasta" className="text-sm font-medium">Hasta</label>
+            <input id="filtro-hasta" type="date" name="hasta" defaultValue={filters.hasta ?? ""} className={dateClass} />
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <Button type="submit" className="h-10">Filtrar</Button>
+            {hasFilters ? (
+              <Button asChild variant="outline" className="h-10">
+                <Link href="/movimientos">Quitar filtros</Link>
+              </Button>
+            ) : null}
+          </div>
+        </form>
+      </FilterPanel>
+      </div>
 
       {rows.length === 0 ? (
-        <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+        <p data-tour="movimientos-lista" className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
           {hasFilters ? "Ningún movimiento coincide con el filtro." : "Aún no tienes movimientos."}
         </p>
       ) : (
-        <TransactionList rows={rows} />
+        <div data-tour="movimientos-lista">
+          <TransactionList rows={rows} />
+        </div>
       )}
     </main>
   );

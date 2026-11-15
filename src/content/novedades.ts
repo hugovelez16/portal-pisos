@@ -17,6 +17,30 @@ export type NovedadesEntry = {
  */
 export const NOVEDADES: NovedadesEntry[] = [
   {
+    version: "0.4.0",
+    date: "2026-11-14",
+    groups: [
+      {
+        title: "Nuevo",
+        items: [
+          "Tutorial guiado: la primera vez que entras te enseña cada pantalla y para qué sirve. Lo repites cuando quieras desde \"Ver tutorial\", en el menú de tu nombre.",
+          "Botón de ayuda (?) en cada pantalla: explica sus apartados y los términos que usa, y desde ahí puedes enviarnos una pregunta.",
+          "Un contrato de alquiler puede tener varios inquilinos, todos cotitulares.",
+          "Cada elemento admite varios enlaces con nombre (por ejemplo, el contrato firmado y el anexo en Drive), y un botón abre el documento directamente.",
+          "Al abrir un movimiento, inquilino, contacto o contrato ves primero todos sus datos; para cambiarlos, pulsa \"Editar\".",
+        ],
+      },
+      {
+        title: "Mejorado",
+        items: [
+          "Los filtros de Movimientos quedan recogidos en un botón \"Filtros\" que indica cuántos tienes activos.",
+          "Si un formulario tiene un error, la página te lleva al primer campo que revisar y te avisa.",
+          "Detectamos automáticamente los errores de la aplicación para corregirlos antes, sin guardar los datos que escribes.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.3.0",
     date: "2026-11-13",
     groups: [

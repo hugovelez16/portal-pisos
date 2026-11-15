@@ -3,6 +3,7 @@
 import { Download, Trash2 } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { scheduleDeletionAction, type AccountState } from "../actions";
@@ -71,6 +72,7 @@ export function DeleteAccount() {
           <Trash2 /> Borrar mi cuenta
         </Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

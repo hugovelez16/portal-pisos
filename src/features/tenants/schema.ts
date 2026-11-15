@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { linksInput } from "@/domain/links-schema";
+import type { DocLink } from "@/domain/links";
 import {
   ID_TYPES,
   isValidEmail,
@@ -9,7 +11,6 @@ import {
   normalizeText,
   type IdType,
 } from "@/domain/tenant";
-import { isValidReceiptUrl } from "@/domain/transaction";
 
 /** R-ALQ-06: sin espacios en los extremos; un opcional vacio se guarda sin valor. */
 const optionalText = z
@@ -17,7 +18,7 @@ const optionalText = z
   .nullish()
   .transform((value) => normalizeOptionalText(value));
 
-const FIELDS = ["name", "idType", "idNumber", "phone", "email", "idDocumentUrl", "notes"] as const;
+const FIELDS = ["name", "idType", "idNumber", "phone", "email", "links", "notes"] as const;
 export type TenantField = (typeof FIELDS)[number];
 export type FieldErrors = Partial<Record<TenantField, string>>;
 
@@ -27,7 +28,7 @@ export type TenantInput = {
   idNumber: string | null;
   phone: string | null;
   email: string | null;
-  idDocumentUrl: string | null;
+  links: DocLink[];
   notes: string | null;
 };
 
@@ -47,7 +48,8 @@ export const tenantSchema = z
     phone: optionalText,
     email: optionalText,
     // R-ALQ-07, R-ALQ-08
-    idDocumentUrl: optionalText,
+    // R-ALQ-07, R-ENL-01 a R-ENL-06
+    links: linksInput,
     notes: optionalText,
   })
   .transform((value, ctx): TenantInput => {
@@ -79,9 +81,6 @@ export const tenantSchema = z
     }
     const email = value.email === null ? null : normalizeEmail(value.email);
     if (email !== null && !isValidEmail(email)) fail("email", "Escribe un email como nombre@dominio.es");
-    if (value.idDocumentUrl !== null && !isValidReceiptUrl(value.idDocumentUrl)) {
-      fail("idDocumentUrl", "Escribe un enlace completo que empiece por http:// o https://");
-    }
 
     return {
       name: value.name,
@@ -89,7 +88,7 @@ export const tenantSchema = z
       idNumber,
       phone: value.phone,
       email,
-      idDocumentUrl: value.idDocumentUrl,
+      links: value.links,
       notes: value.notes,
     };
   });

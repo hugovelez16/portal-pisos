@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { type AnyPgColumn, bigint, boolean, check, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { DocLink } from "@/domain/links";
+import { type AnyPgColumn, bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 // Tablas requeridas por Better Auth.
 export const user = pgTable("user", {
@@ -17,6 +18,8 @@ export const user = pgTable("user", {
   expiryNoticeDays: integer("expiry_notice_days").notNull().default(60),
   // R-USR-41: con valor, eliminacion pendiente; la purga borra la cuenta al llegar (R-USR-42).
   deletionScheduledAt: timestamp("deletion_scheduled_at"),
+  // R-USR-65, R-USR-66: vacio = aun no ha visto el tutorial; con valor, ya lo vio o lo salto.
+  tourSeenAt: timestamp("tour_seen_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (table) => [check("user_expiry_notice_days_check", sql`${table.expiryNoticeDays} between 7 and 180`)]);
@@ -84,7 +87,8 @@ export const property = pgTable(
     province: text("province").notNull(),
     addressExtra: text("address_extra"),
     landRegistry: text("land_registry"),
-    deedUrl: text("deed_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     cadastralReference: text("cadastral_reference"),
     notes: text("notes"),
     // R-INM-11: archivado si y solo si tiene valor.
@@ -152,7 +156,8 @@ export const transaction = pgTable(
     serviceContractId: uuid("service_contract_id").references((): AnyPgColumn => serviceContract.id, {
       onDelete: "no action",
     }),
-    receiptUrl: text("receipt_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -186,7 +191,8 @@ export const tenant = pgTable(
     idNumber: text("id_number"),
     phone: text("phone"),
     email: text("email"),
-    idDocumentUrl: text("id_document_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     notes: text("notes"),
     // R-ALQ-28: archivado si y solo si tiene valor.
     archivedAt: timestamp("archived_at"),
@@ -212,10 +218,6 @@ export const lease = pgTable(
     propertyId: uuid("property_id")
       .notNull()
       .references(() => property.id, { onDelete: "cascade" }),
-    // R-ALQ-17: un unico titular. R-ALQ-28: el inquilino con contratos no se borra.
-    tenantId: uuid("tenant_id")
-      .notNull()
-      .references(() => tenant.id, { onDelete: "no action" }),
     startDate: date("start_date", { mode: "string" }).notNull(),
     endDate: date("end_date", { mode: "string" }).notNull(),
     terminationDate: date("termination_date", { mode: "string" }),
@@ -224,7 +226,8 @@ export const lease = pgTable(
     depositCents: bigint("deposit_cents", { mode: "number" }),
     // R-ALQ-19: tipos de servicio repercutidos, sin repetidos.
     passThroughServiceTypes: text("pass_through_service_types").array().notNull().default(sql`'{}'::text[]`),
-    signedContractUrl: text("signed_contract_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -232,7 +235,6 @@ export const lease = pgTable(
   (table) => [
     index("lease_owner_id_idx").on(table.ownerId),
     index("lease_property_id_idx").on(table.propertyId),
-    index("lease_tenant_id_idx").on(table.tenantId),
     check("lease_end_after_start_check", sql`${table.endDate} > ${table.startDate}`),
     check(
       "lease_termination_range_check",
@@ -240,6 +242,31 @@ export const lease = pgTable(
     ),
     check("lease_base_rent_check", sql`${table.baseRentCents} > 0`),
     check("lease_deposit_check", sql`${table.depositCents} is null or ${table.depositCents} > 0`),
+  ],
+);
+
+/**
+ * Inquilinos cotitulares de un contrato (R-ALQ-17): 1..N, sin repetidos. `owner_id` es el del contrato
+ * (R-ALQ-05). R-ALQ-28: el inquilino con contratos no se borra.
+ */
+export const leaseTenant = pgTable(
+  "lease_tenant",
+  {
+    leaseId: uuid("lease_id")
+      .notNull()
+      .references(() => lease.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenant.id, { onDelete: "no action" }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.leaseId, table.tenantId] }),
+    index("lease_tenant_tenant_id_idx").on(table.tenantId),
+    index("lease_tenant_owner_id_idx").on(table.ownerId),
   ],
 );
 
@@ -271,7 +298,8 @@ export const serviceContract = pgTable(
     startDate: date("start_date", { mode: "string" }),
     endDate: date("end_date", { mode: "string" }),
     renewalDate: date("renewal_date", { mode: "string" }),
-    documentUrl: text("document_url"),
+    // R-ENL-01: 0 a N enlaces con nombre (ADR-0005).
+    links: jsonb("links").$type<DocLink[]>().notNull().default(sql`'[]'::jsonb`),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -470,7 +498,7 @@ export const propertyContact = pgTable(
 );
 
 /**
- * Comentario de un usuario: fallo o mejora (R-COM-*, docs/dominio/comentario.md). Borrar la cuenta
+ * Comentario de un usuario: fallo, mejora o pregunta (R-COM-*, docs/dominio/comentario.md). Borrar la cuenta
  * borra sus comentarios (R-COM-10). `section` solo tiene valor si es un fallo (R-COM-02).
  */
 export const feedback = pgTable(
@@ -493,7 +521,103 @@ export const feedback = pgTable(
     // R-COM-06: cuenta los envios recientes de un usuario.
     index("feedback_owner_created_idx").on(table.ownerId, table.createdAt),
     index("feedback_created_idx").on(table.createdAt),
-    check("feedback_kind_check", sql`${table.kind} in ('bug', 'improvement')`),
+    check("feedback_kind_check", sql`${table.kind} in ('bug', 'improvement', 'question')`),
     check("feedback_section_check", sql`(${table.kind} = 'bug') = (${table.section} is not null)`),
+  ],
+);
+
+/**
+ * Catalogo de modulos (R-MOD-01 a R-MOD-07, docs/dominio/modulo.md). Global: sin `owner_id`.
+ * Cada modulo nuevo inserta su fila con `status` = `hidden` en su migracion (R-MOD-04).
+ */
+export const appModule = pgTable(
+  "module",
+  {
+    // R-MOD-02: unico, no cambia y coincide con `src/modules/<code>/` y el registro.
+    code: text("code").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description").notNull(),
+    status: text("status").notNull().default("hidden"),
+    // R-MOD-03: solo `free` por ahora (D11).
+    pricing: text("pricing").notNull().default("free"),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [
+    check("module_status_check", sql`${table.status} in ('available', 'beta', 'hidden', 'disabled')`),
+    check("module_pricing_check", sql`${table.pricing} = 'free'`),
+  ],
+);
+
+/**
+ * Modulos de cada usuario (R-MOD-09 a R-MOD-16). Borrar la cuenta borra sus filas (R-MOD-25).
+ * Desactivar pone `enabled` en false y conserva los datos (R-MOD-10).
+ */
+export const userModule = pgTable(
+  "user_module",
+  {
+    // R-MOD-21: sale de la sesion; solo la invitacion del admin fija el de otra cuenta.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    moduleCode: text("module_code")
+      .notNull()
+      .references(() => appModule.code, { onDelete: "cascade", onUpdate: "cascade" }),
+    enabled: boolean("enabled").notNull().default(false),
+    // R-MOD-14: solo lo cambia el admin.
+    betaGranted: boolean("beta_granted").notNull().default(false),
+    enabledAt: timestamp("enabled_at").notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.ownerId, table.moduleCode] })],
+);
+
+/**
+ * Datos para recibos de un usuario: quien cobra (R-RCB-12, docs/dominio/recibo.md). Uno por usuario;
+ * borrar la cuenta los borra (R-RCB-28).
+ */
+export const receiptIssuer = pgTable("receipt_issuer", {
+  ownerId: text("owner_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  issuerName: text("issuer_name").notNull().default(""),
+  issuerId: text("issuer_id").notNull().default(""),
+  issuerAddress: text("issuer_address").notNull().default(""),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/**
+ * Recibo formal (R-RCB-12 a R-RCB-23). No se edita ni se borra: solo se anula (R-RCB-17, R-RCB-18).
+ * Los datos de pagadores, emisor e inmueble son copias al emitir (R-RCB-16). Borrar la cuenta los borra (R-RCB-28).
+ */
+export const receipt = pgTable(
+  "receipt",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // R-RCB-02: dueño = usuario de la sesion; no cambia.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // R-RCB-14: correlativo por usuario.
+    number: integer("number").notNull(),
+    issueDate: date("issue_date", { mode: "string" }).notNull(),
+    period: text("period").notNull(),
+    // R-RCB-13: centimos enteros, mayor que 0.
+    amountCents: bigint("amount_cents", { mode: "number" }).notNull(),
+    concept: text("concept").notNull(),
+    payerNames: text("payer_names").notNull(),
+    payerIds: text("payer_ids"),
+    issuerName: text("issuer_name").notNull(),
+    issuerId: text("issuer_id").notNull(),
+    issuerAddress: text("issuer_address").notNull(),
+    propertyAddress: text("property_address").notNull(),
+    // R-RCB-20: si se borra el cobro, el recibo se conserva y esto pasa a vacio.
+    transactionId: uuid("transaction_id").references(() => transaction.id, { onDelete: "set null" }),
+    // R-RCB-18: con valor, el recibo esta anulado.
+    voidedAt: timestamp("voided_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("receipt_owner_number_uidx").on(table.ownerId, table.number),
+    index("receipt_transaction_id_idx").on(table.transactionId),
+    check("receipt_amount_check", sql`${table.amountCents} > 0`),
   ],
 );

@@ -8,21 +8,23 @@ import {
   normalizeFeedbackPath,
   parseFeedbackKind,
   parseFeedbackSection,
+  replyMailto,
   sectionFromPath,
   validateFeedbackMessage,
 } from "./feedback";
 
 describe("parseFeedbackKind", () => {
   // R-COM-01
-  it("acepta bug e improvement", () => {
-    expect(FEEDBACK_KINDS).toEqual(["bug", "improvement"]);
+  it("acepta bug, improvement y question", () => {
+    expect(FEEDBACK_KINDS).toEqual(["bug", "improvement", "question"]);
     expect(parseFeedbackKind("bug")).toBe("bug");
     expect(parseFeedbackKind("improvement")).toBe("improvement");
+    expect(parseFeedbackKind("question")).toBe("question");
   });
 
   // R-COM-01
   it("rechaza cualquier otro valor", () => {
-    expect(parseFeedbackKind("question")).toBeNull();
+    expect(parseFeedbackKind("duda")).toBeNull();
     expect(parseFeedbackKind("")).toBeNull();
     expect(parseFeedbackKind(null)).toBeNull();
   });
@@ -142,5 +144,21 @@ describe("límite por hora", () => {
   // R-COM-06
   it("la ventana empieza 60 minutos antes", () => {
     expect(feedbackRateWindowStart(now).toISOString()).toBe("2026-11-12T09:00:00.000Z");
+  });
+});
+
+describe("replyMailto", () => {
+  // R-COM-13
+  it("apunta al email de la cuenta con el asunto prellenado y codificado", () => {
+    const url = replyMailto("marta@ejemplo.es", "¿Cómo repercuto\nel agua?");
+    expect(url.startsWith("mailto:marta@ejemplo.es?subject=")).toBe(true);
+    const subject = decodeURIComponent(url.split("subject=")[1]!);
+    expect(subject).toBe("Re: tu pregunta en portal-pisos (¿Cómo repercuto el agua?)");
+  });
+
+  // R-COM-13
+  it("recorta el extracto del asunto a 60 caracteres", () => {
+    const subject = decodeURIComponent(replyMailto("a@b.es", "x".repeat(300)).split("subject=")[1]!);
+    expect(subject).toBe(`Re: tu pregunta en portal-pisos (${"x".repeat(60)})`);
   });
 });

@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { FormFeedback } from "@/components/ui/form-feedback";
+import { LinksField } from "@/components/ui/links-field";
 import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SERVICE_TYPES } from "@/domain/lease";
 import { SERVICE_TYPE_LABELS } from "@/lib/labels";
@@ -13,13 +14,13 @@ import type { LeaseFormState } from "../actions";
 
 export type LeaseFormValues = {
   propertyId: string;
-  tenantId: string;
+  tenantIds: string[];
   startDate: string;
   endDate: string;
   terminationDate: string;
   baseRent: string;
   deposit: string;
-  signedContractUrl: string;
+  links: string;
   notes: string;
   passThroughServiceTypes: string[];
 };
@@ -50,6 +51,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
     ...initial,
     ...(typed ?? {}),
     passThroughServiceTypes: typed ? typed.passThroughServiceTypes?.split(",").filter(Boolean) ?? [] : initial.passThroughServiceTypes,
+    tenantIds: typed ? typed.tenantIds?.split(",").filter(Boolean) ?? [] : initial.tenantIds,
   } as LeaseFormValues;
   const errorCount = Object.keys(errors).length;
   // React reinicia el formulario tras cada action; remontar los controles hace que tomen lo escrito.
@@ -81,23 +83,26 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
       ) : null}
 
       <input type="hidden" name="propertyId" value={values.propertyId} />
-      <Field id="tenantId" label="Inquilino titular" error={errors.tenantId}>
-        <Select
-          key={stateKey}
-          id="tenantId"
-          name="tenantId"
-          defaultValue={values.tenantId}
-          placeholder="Elige un inquilino"
-          options={tenants.map((t) => ({ value: t.id, label: t.label }))}
-          aria-invalid={errors.tenantId ? true : undefined}
-          aria-describedby={errors.tenantId ? "tenantId-error" : undefined}
-        />
+      {/* R-ALQ-17: uno o mas cotitulares, todos iguales. */}
+      <fieldset className="grid gap-2" aria-describedby={errors.tenantIds ? "tenantIds-error" : undefined}>
+        <legend className="text-sm font-medium">Inquilinos del contrato</legend>
+        <div key={stateKey} className="flex flex-wrap gap-x-4 gap-y-2">
+          {tenants.map((t) => (
+            <label key={t.id} className="inline-flex items-center gap-2 text-sm">
+              <input type="checkbox" name="tenantIds" value={t.id} defaultChecked={values.tenantIds.includes(t.id)} className="size-4" />
+              <span data-sensitive>{t.label}</span>
+            </label>
+          ))}
+        </div>
+        <Err id="tenantIds-error" message={errors.tenantIds} />
         {tenants.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             Aún no tienes inquilinos. <Link href="/inquilinos/nuevo" className="underline">Añade uno</Link> primero.
           </p>
-        ) : null}
-      </Field>
+        ) : (
+          <p className="text-xs text-muted-foreground">Marca todos los que firman el contrato; son cotitulares en pie de igualdad.</p>
+        )}
+      </fieldset>
 
       <FieldRow>
         {field("startDate", "Fecha de inicio", { type: "date" })}
@@ -126,7 +131,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
         <Err id="passThroughServiceTypes-error" message={errors.passThroughServiceTypes} />
       </fieldset>
 
-      {field("signedContractUrl", "Enlace al contrato firmado (opcional)", { type: "url", placeholder: "https://drive.google.com/..." })}
+      <LinksField defaultValue={values.links} error={errors.links} />
       <Field id="notes" label="Notas" optional>
         <Textarea id="notes" name="notes" rows={3} defaultValue={values.notes} />
       </Field>
@@ -139,6 +144,7 @@ export function LeaseForm({ action, initial, tenants, submitLabel, cancelHref, s
           <Link href={cancelHref}>Cancelar</Link>
         </Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

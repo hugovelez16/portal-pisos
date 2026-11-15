@@ -3,6 +3,7 @@
  * Un CSV por entidad con el formato de R-MOV-32. Funciones puras: el ZIP y la lectura van fuera.
  */
 import { centsToCsvAmount, toCsv, type CsvCell } from "./csv";
+import { linksToCsvText, type DocLink } from "./links";
 
 type Text = string | null;
 type Stamp = Date | null;
@@ -25,7 +26,7 @@ export type AccountExportData = {
     province: string;
     addressExtra: Text;
     landRegistry: Text;
-    deedUrl: Text;
+    links: DocLink[];
     cadastralReference: Text;
     notes: Text;
     archivedAt: Stamp;
@@ -46,7 +47,7 @@ export type AccountExportData = {
     startDate: Text;
     endDate: Text;
     renewalDate: Text;
-    documentUrl: Text;
+    links: DocLink[];
     notes: Text;
     createdAt: Date;
   }[];
@@ -57,7 +58,7 @@ export type AccountExportData = {
     idNumber: Text;
     phone: Text;
     email: Text;
-    idDocumentUrl: Text;
+    links: DocLink[];
     notes: Text;
     archivedAt: Stamp;
     createdAt: Date;
@@ -65,14 +66,15 @@ export type AccountExportData = {
   leases: {
     id: string;
     propertyId: string;
-    tenantId: string;
+    /** R-ALQ-17: todos los inquilinos cotitulares del contrato. */
+    tenantIds: string[];
     startDate: string;
     endDate: string;
     terminationDate: Text;
     baseRentCents: number;
     depositCents: number | null;
     passThroughServiceTypes: string[];
-    signedContractUrl: Text;
+    links: DocLink[];
     notes: Text;
     createdAt: Date;
   }[];
@@ -86,7 +88,7 @@ export type AccountExportData = {
     categoryName: string;
     leaseId: Text;
     serviceContractId: Text;
-    receiptUrl: Text;
+    links: DocLink[];
     notes: Text;
     createdAt: Date;
   }[];
@@ -167,7 +169,7 @@ const PROPERTY: Columns<Row<"properties">> = [
   ["provincia", (r) => r.province],
   ["dirección adicional", (r) => r.addressExtra],
   ["registro de la propiedad", (r) => r.landRegistry],
-  ["escritura", (r) => r.deedUrl],
+  ["enlaces", (r) => linksToCsvText(r.links)],
   ["referencia catastral", (r) => r.cadastralReference],
   ["notas", (r) => r.notes],
   ["archivado el", (r) => stamp(r.archivedAt)],
@@ -189,7 +191,7 @@ const SERVICE_CONTRACT: Columns<Row<"serviceContracts">> = [
   ["fecha de inicio", (r) => raw(r.startDate)],
   ["fecha de fin", (r) => raw(r.endDate)],
   ["fecha de renovación", (r) => raw(r.renewalDate)],
-  ["documento", (r) => r.documentUrl],
+  ["enlaces", (r) => linksToCsvText(r.links)],
   ["notas", (r) => r.notes],
   ["creado el", (r) => stamp(r.createdAt)],
 ];
@@ -201,7 +203,7 @@ const TENANT: Columns<Row<"tenants">> = [
   ["número de documento", (r) => r.idNumber],
   ["teléfono", (r) => r.phone],
   ["email", (r) => r.email],
-  ["documento de identidad", (r) => r.idDocumentUrl],
+  ["enlaces", (r) => linksToCsvText(r.links)],
   ["notas", (r) => r.notes],
   ["archivado el", (r) => stamp(r.archivedAt)],
   ["creado el", (r) => stamp(r.createdAt)],
@@ -210,14 +212,14 @@ const TENANT: Columns<Row<"tenants">> = [
 const LEASE: Columns<Row<"leases">> = [
   ["id", (r) => raw(r.id)],
   ["inmueble", (r) => raw(r.propertyId)],
-  ["inquilino", (r) => raw(r.tenantId)],
+  ["inquilinos", (r) => raw(r.tenantIds.join(", ") || null)],
   ["fecha de inicio", (r) => raw(r.startDate)],
   ["fecha de fin", (r) => raw(r.endDate)],
   ["fecha de resolución", (r) => raw(r.terminationDate)],
   ["renta base", (r) => cents(r.baseRentCents)],
   ["fianza", (r) => cents(r.depositCents)],
   ["servicios repercutidos", (r) => raw(r.passThroughServiceTypes.join(", ") || null)],
-  ["contrato firmado", (r) => r.signedContractUrl],
+  ["enlaces", (r) => linksToCsvText(r.links)],
   ["notas", (r) => r.notes],
   ["creado el", (r) => stamp(r.createdAt)],
 ];
@@ -232,7 +234,7 @@ const TRANSACTION: Columns<Row<"transactions">> = [
   ["categoría", (r) => r.categoryName],
   ["contrato de alquiler", (r) => raw(r.leaseId)],
   ["contrato de servicio", (r) => raw(r.serviceContractId)],
-  ["justificante", (r) => r.receiptUrl],
+  ["enlaces", (r) => linksToCsvText(r.links)],
   ["notas", (r) => r.notes],
   ["creado el", (r) => stamp(r.createdAt)],
 ];

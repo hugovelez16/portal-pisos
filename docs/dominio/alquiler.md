@@ -24,7 +24,7 @@ reglas van en sus ficheros.
 | Número de documento | `idNumber` | texto | Con `idType` | Formato en R-ALQ-25 y R-ALQ-26 |
 | Teléfono | `phone` | texto | No | Formato en R-ALQ-27 |
 | Email | `email` | email | No | Formato en R-ALQ-27 |
-| Documento de identidad | `idDocumentUrl` | URL | No | Enlace al documento (ADR-0005) |
+| Enlaces | `links` | lista de enlaces | No | Documento de identidad (R-ENL-01) |
 | Notas | `notes` | texto | No | Texto libre |
 | Archivado | `archivedAt` | fecha y hora | No | Vacío: activo (R-ALQ-28) |
 
@@ -35,14 +35,14 @@ reglas van en sus ficheros.
 | Identificador | `id` | identificador | Sí | Lo asigna el sistema |
 | Propietario | `owner_id` | referencia a `user` | Sí | Usuario de la sesión al crear |
 | Inmueble | `propertyId` | referencia a `Property` | Sí | |
-| Inquilino titular | `tenantId` | referencia a `Tenant` | Sí | Uno solo, aunque vivan más personas |
+| Inquilinos | `tenantIds` | lista de `Tenant` | Sí | Uno o más cotitulares (R-ALQ-17) |
 | Fecha de inicio | `startDate` | fecha | Sí | Sin hora |
 | Fecha de fin | `endDate` | fecha | Sí | Sin hora; fin pactado |
 | Fecha de rescisión | `terminationDate` | fecha | No | Sin hora (R-ALQ-31) |
 | Renta base | `baseRent` | importe en EUR | Sí | Siempre mensual (R-ALQ-33) |
 | Fianza | `depositAmount` | importe en EUR | No | R-ALQ-34 |
 | Suministros repercutidos | `passThroughServiceTypes` | lista de `ServiceType` | No | Vacía si no se repercute nada |
-| Contrato firmado | `signedContractUrl` | URL | No | Enlace al PDF firmado (ADR-0005) |
+| Enlaces | `links` | lista de enlaces | No | PDF firmado (R-ENL-01) |
 | Notas | `notes` | texto | No | Otros ocupantes, acuerdos, etc. |
 
 ## Reglas
@@ -60,17 +60,16 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   contratos filtra por `owner_id` igual al usuario de la sesión (ADR-0002).
 - **R-ALQ-04.** Un inquilino o contrato de otro usuario se trata como
   inexistente: la operación falla igual que con un `id` que no existe.
-- **R-ALQ-05.** El `propertyId` y el `tenantId` de un contrato pertenecen al
-  mismo `owner_id` que el contrato; si no, se rechaza como en R-ALQ-04.
+- **R-ALQ-05.** El `propertyId` y cada `tenantIds` de un contrato pertenecen
+  al mismo `owner_id` que el contrato; si no, se rechaza como en R-ALQ-04.
 
 ### Datos comunes
 
 - **R-ALQ-06.** Los campos de texto se tratan con el criterio de inmueble:
   sin espacios al principio ni al final, y un campo opcional vacío o con solo
   espacios se guarda sin valor (R-INM-07 y R-INM-08).
-- **R-ALQ-07.** `idDocumentUrl` y `signedContractUrl`, si tienen valor, son
-  URL absolutas con esquema `http` o `https`; cualquier otro esquema se
-  rechaza (mismo criterio que R-INM-09).
+- **R-ALQ-07.** `links` del inquilino (antes `idDocumentUrl`) y del contrato
+  (antes `signedContractUrl`): de 0 a 10 enlaces con nombre, R-ENL-01 a 06.
 - **R-ALQ-08.** La app no descarga ni comprueba el contenido de esas URL; un
   enlace roto no es un error de validación (ADR-0005).
 
@@ -121,8 +120,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   (R-INM-23).
 - **R-ALQ-16.** Los contratos de un inmueble archivado están en solo lectura:
   no se modifican ni se borran mientras el inmueble siga archivado (R-INM-23).
-- **R-ALQ-17.** Un contrato tiene un único inquilino titular (`tenantId`)
-  (borrador: "inquilino titular, normalmente uno").
+- **R-ALQ-17.** Un contrato tiene uno o más inquilinos cotitulares
+  (`tenantIds`), sin repetidos y en pie de igualdad; sin ninguno se rechaza.
 - **R-ALQ-35.** Un contrato con al menos un movimiento enlazado (`leaseId`),
   cobros incluidos, no se puede borrar. Sin movimientos se puede borrar.
 
@@ -155,9 +154,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 | Caso | Resultado | Regla |
 |---|---|---|
 | `name` = `"   "` | Se rechaza | R-ALQ-09 |
-| `signedContractUrl` = `"file:///C:/contrato.pdf"` | Se rechaza | R-ALQ-07 |
+| `links[].url` = `"file:///C:/contrato.pdf"` | Se rechaza | R-ALQ-07 |
 | La petición de alta trae otro `owner_id` | Se usa el de la sesión | R-ALQ-02 |
-| Contrato con `tenantId` de otro usuario | Falla como "no existe" | R-ALQ-05 |
+| Contrato con un `tenantIds` de otro usuario | Falla como "no existe" | R-ALQ-05 |
 | El mismo inquilino en dos pisos del usuario | Se acepta | R-ALQ-10 |
 | `idType` = `dni` sin `idNumber` | Se rechaza | R-ALQ-24 |
 | DNI `"12345678-z"` | Se guarda `"12345678Z"` | R-ALQ-25 |

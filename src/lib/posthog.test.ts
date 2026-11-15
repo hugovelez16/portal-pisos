@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  POSTHOG_APP,
   POSTHOG_HOST,
   buildPosthogConfig,
   getPosthogKey,
@@ -100,5 +101,31 @@ describe("marca data-sensitive en los componentes de datos", () => {
   ];
   it.each(casos)("%s", (file, re) => {
     expect(read(file)).toMatch(re);
+  });
+});
+
+describe("captura de excepciones del navegador (#211)", () => {
+  it("activa capture_exceptions", () => {
+    expect(buildPosthogConfig("/panel").capture_exceptions).toBe(true);
+  });
+
+  it("descarta $exception en /admin y conserva las demas", () => {
+    const ev = (event: string, url: string) => ({ uuid: "u", event, properties: { $current_url: url } });
+    expect(sanitizeEvent(ev("$exception", "https://x.test/admin/usuarios?a=1"))).toBeNull();
+    expect(sanitizeEvent(ev("$exception", "https://x.test/panel?a=1"))?.properties.$current_url).toBe("https://x.test/panel");
+  });
+});
+
+// #218: el proyecto de PostHog es compartido; la alerta filtra por app = portal-pisos.
+describe("propiedad app en los eventos del navegador (#218)", () => {
+  it("la constante vale portal-pisos", () => {
+    expect(POSTHOG_APP).toBe("portal-pisos");
+  });
+  it.each(["$pageview", "$exception", "property_created"])("%s lleva app", (event) => {
+    const out = sanitizeEvent({ uuid: "1", event, properties: { $current_url: "https://x.test/panel" } });
+    expect(out?.properties.app).toBe("portal-pisos");
+  });
+  it("sigue sin enviar las excepciones de /admin", () => {
+    expect(sanitizeEvent({ uuid: "1", event: "$exception", properties: { $current_url: "https://x.test/admin" } })).toBeNull();
   });
 });

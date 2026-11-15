@@ -8,6 +8,7 @@ import { updateCollectionAction } from "@/features/rent-collections/actions";
 import { CollectionForm } from "@/features/rent-collections/components/collection-form";
 import { findCollection, listSourceExpenses } from "@/features/rent-collections/queries";
 import { DeleteTransactionButton } from "@/features/transactions/components/delete-button";
+import { linksToFormValue } from "@/domain/links";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export default async function EditCollectionPage({ params }: { params: Promise<{
             initial={{
               date: collection.transaction.date,
               baseAmount: centsToInput(base?.amountCents ?? lease.baseRentCents),
-              receiptUrl: collection.transaction.receiptUrl ?? "",
+              links: linksToFormValue(collection.transaction.links),
               notes: collection.transaction.notes ?? "",
               lines: collection.lines
                 .filter((line) => line.lineType === "passThrough")

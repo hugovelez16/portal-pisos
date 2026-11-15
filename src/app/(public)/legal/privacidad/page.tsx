@@ -47,6 +47,10 @@ export default function PrivacidadPage() {
           cookies ni datos en tu navegador.
         </p>
         <p>
+          Si la aplicación falla, enviamos a PostHog el aviso de errores técnicos: el mensaje del error, la pantalla en la que
+          ocurrió y, si el error es del navegador, tu identificador interno, sin el contenido de tus formularios ni de tus datos.
+        </p>
+        <p>
           Solo tú ves el contenido de tu cuenta. El administrador del servicio ve solo metadatos de la cuenta (correo, fecha de
           alta, si está verificada, último acceso y número de inmuebles y movimientos) y nunca el contenido: inmuebles,
           contactos, inquilinos, contratos ni importes. Tampoco puede suplantarte.

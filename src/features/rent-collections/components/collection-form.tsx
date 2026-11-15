@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FormFeedback } from "@/components/ui/form-feedback";
+import { LinksField } from "@/components/ui/links-field";
 import { Field, FieldRow } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -16,7 +18,7 @@ export type CollectionLineValues = { serviceType: string; sourceExpenseId: strin
 export type CollectionFormValues = {
   date: string;
   baseAmount: string;
-  receiptUrl: string;
+  links: string;
   notes: string;
   lines: CollectionLineValues[];
 };
@@ -248,17 +250,7 @@ export function CollectionForm({
       </fieldset>
 
       <FieldRow>
-        <Field id="receiptUrl" label="Justificante" error={errors.receiptUrl}>
-          <Input
-            id="receiptUrl"
-            name="receiptUrl"
-            placeholder="https://..."
-            value={values.receiptUrl}
-            onChange={(event) => set("receiptUrl", event.target.value)}
-            aria-invalid={errors.receiptUrl ? true : undefined}
-            aria-describedby={errors.receiptUrl ? "receiptUrl-error" : undefined}
-          />
-        </Field>
+        <LinksField defaultValue={values.links} error={errors.links} />
         <Field id="notes" label="Notas">
           <Input id="notes" name="notes" placeholder="Opcional" value={values.notes} onChange={(event) => set("notes", event.target.value)} />
         </Field>
@@ -272,6 +264,7 @@ export function CollectionForm({
           {submitLabel}
         </Button>
       </div>
+      <FormFeedback state={state} />
     </form>
   );
 }

@@ -12,16 +12,15 @@ y los gastos e ingresos. Detalle en
 
 ## Estado
 
-- Fase **F3 en curso**: la base de código de `microapp-template` ya está
-  importada (#10). Siguen el gateway (#11), el CI de código (#12), los
-  workflows de deploy (#13) y `orca.yaml` (#14).
-- Hoja de ruta:
+- Fase **F5**: la v1 está publicada y se sigue entregando por releases.
+  Las versiones y sus cambios están en [CHANGELOG.md](CHANGELOG.md).
+- Hoja de ruta (F0 a F4 completadas):
   - F0: base del proyecto.
   - F1: dominio.
-  - F2: Figma.
+  - F2: diseño con prototipos HTML.
   - F3: bootstrap de código desde `microapp-template`.
   - F4: funcionalidades.
-  - F5: release v1.
+  - F5: release v1 y mantenimiento.
 - Stack y capas en `docs/arquitectura/capas.md`. La autorización (dueño o
   admin) pasa solo por `src/server/auth/authorization.ts` y
   `src/domain/policies.ts`.
@@ -33,7 +32,6 @@ No leas todo `docs/`. Lee la issue, este fichero y lo que la issue cite en
 
 | Tarea | Lee además |
 |---|---|
-| Reglas de dominio (F1) | `docs/dominio/borrador-modelo.md` (la sección de tu entidad) y `docs/producto/glosario.md` |
 | Diseño (F2) | `docs/diseno/README.md` y el fichero de dominio de la pantalla |
 | Código (F3 en adelante) | `docs/arquitectura/capas.md`, el fichero de dominio citado y el glosario |
 | Infra o despliegue | `docs/arquitectura/infra.md` y los ADR 0007 a 0009 |

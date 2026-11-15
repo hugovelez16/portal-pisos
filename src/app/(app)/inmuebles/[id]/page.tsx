@@ -1,9 +1,10 @@
-import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { isArchived } from "@/domain/property";
 import { PropertyActions } from "@/features/properties/components/property-actions";
 import { getProperty } from "@/features/properties/queries";
 import { Button } from "@/components/ui/button";
+import { DocumentLink } from "@/components/ui/document-link";
 import { LinkContactForm, UnlinkContactButton } from "@/features/contacts/components/property-contacts";
 import { listLinkableContacts, listPropertyContacts } from "@/features/contacts/queries";
 import { listNotices } from "@/features/notices/queries";
@@ -91,7 +92,7 @@ export default async function PropertyPage({
         )}
       </div>
 
-      <div role="tablist" className="flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground sm:self-start">
+      <div role="tablist" data-tour="ficha-pestanas" className="flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground sm:self-start">
         <Link
           role="tab"
           href={`/inmuebles/${p.id}`}
@@ -137,7 +138,7 @@ export default async function PropertyPage({
       </div>
 
       {showServices ? (
-        <section className="grid gap-3">
+        <section data-tour="ficha-servicios" className="grid gap-3">
           {archived ? (
             <p className="text-sm text-muted-foreground">El inmueble está archivado: sus contratos de servicio son de solo lectura.</p>
           ) : (
@@ -154,7 +155,7 @@ export default async function PropertyPage({
       ) : null}
 
       {showTransactions ? (
-        <section className="grid gap-3">
+        <section data-tour="ficha-movimientos" className="grid gap-3">
           {archived ? (
             <p className="text-sm text-muted-foreground">El inmueble está archivado: sus movimientos son de solo lectura.</p>
           ) : (
@@ -171,7 +172,7 @@ export default async function PropertyPage({
       ) : null}
 
       {showContacts ? (
-        <section className="grid gap-3">
+        <section data-tour="ficha-contactos" className="grid gap-3">
           {archived ? (
             <p className="text-sm text-muted-foreground">El inmueble está archivado: sus contactos son de solo lectura. Desarchívalo para vincular o desvincular.</p>
           ) : (
@@ -184,7 +185,7 @@ export default async function PropertyPage({
               {linkedContacts.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <Link href={`/contactos/${c.id}/editar`} className="font-medium hover:underline">
+                    <Link href={`/contactos/${c.id}`} className="font-medium hover:underline">
                       <span data-sensitive>{c.name}</span>
                     </Link>
                     <p data-sensitive className="truncate text-sm text-muted-foreground">{[c.roleName, c.phone, c.email].filter(Boolean).join(" · ")}</p>
@@ -198,7 +199,7 @@ export default async function PropertyPage({
       ) : null}
 
       {showLeases ? (
-        <section className="grid gap-3">
+        <section data-tour="ficha-alquiler" className="grid gap-3">
           {archived ? (
             <p className="text-sm text-muted-foreground">El inmueble está archivado: sus contratos de alquiler son de solo lectura.</p>
           ) : (
@@ -239,13 +240,7 @@ export default async function PropertyPage({
               <div>
                 <dt className="text-muted-foreground">Escritura</dt>
                 <dd>
-                  {p.deedUrl ? (
-                    <a href={p.deedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">
-                      Abrir enlace <ExternalLink className="size-3.5" />
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">-</span>
-                  )}
+                  {p.links.length > 0 ? <DocumentLink links={p.links} label="escritura" className="-m-2" /> : <span className="text-muted-foreground">-</span>}
                 </dd>
               </div>
             </dl>
@@ -257,7 +252,9 @@ export default async function PropertyPage({
         </div>
       </div>
 
-      <PropertyActions id={p.id} alias={p.alias} archived={archived} />
+      <div data-tour="ficha-acciones">
+        <PropertyActions id={p.id} alias={p.alias} archived={archived} />
+      </div>
     </main>
   );
 }

@@ -7,6 +7,7 @@ import { TransactionForm, type FormValues } from "@/features/transactions/compon
 import { loadFormOptions, todayInSpain } from "@/features/transactions/options";
 import { findTransaction } from "@/features/transactions/queries";
 import { findProperty } from "@/features/properties/queries";
+import { linksToFormValue } from "@/domain/links";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function NewTransactionPage({
   const { inmueble, duplicar, recurrente, fecha } = await searchParams;
   const options = await loadFormOptions();
   const today = todayInSpain();
-  let initial: FormValues = { propertyId: "", kind: "expense", date: today, amount: "", categoryId: "", serviceContractId: "", receiptUrl: "", notes: "" };
+  let initial: FormValues = { propertyId: "", kind: "expense", date: today, amount: "", categoryId: "", serviceContractId: "", links: "[]", notes: "" };
 
   // R-MOV-26: duplicar copia los campos; el usuario cambia lo que quiera antes de guardar.
   const source = duplicar ? await findTransaction(duplicar) : null;
@@ -34,7 +35,7 @@ export default async function NewTransactionPage({
       amount: centsToInput(recurring.amountCents!),
       categoryId: recurring.categoryId,
       serviceContractId: recurring.serviceContractId ?? "",
-      receiptUrl: "",
+      links: "[]",
       notes: recurring.notes ?? "",
     };
   } else if (source) {
@@ -45,7 +46,8 @@ export default async function NewTransactionPage({
       amount: centsToInput(source.amountCents),
       categoryId: source.categoryId,
       serviceContractId: source.serviceContractId ?? "",
-      receiptUrl: source.receiptUrl ?? "",
+      // R-ENL-10: duplicar copia los enlaces.
+      links: linksToFormValue(source.links),
       notes: source.notes ?? "",
     };
   } else if (inmueble && (await findProperty(inmueble))) {

@@ -1,5 +1,6 @@
-import { Copy, Pencil } from "lucide-react";
+import { Copy, Eye } from "lucide-react";
 import Link from "next/link";
+import { DocumentLink } from "@/components/ui/document-link";
 import { formatCents } from "@/domain/transaction";
 import { KIND_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -31,17 +32,15 @@ export function TransactionList({ rows, showProperty = true }: { rows: Transacti
               {row.kind === "income" ? "+" : "-"}
               {formatCents(row.amountCents)}
             </p>
-            {row.propertyArchived ? (
-              <span className="text-xs text-muted-foreground">Solo lectura</span>
-            ) : (
-              <>
-                <Link href={row.leaseId ? `/inmuebles/${row.propertyId}/alquiler/${row.leaseId}/cobro/${row.id}/editar` : `/movimientos/${row.id}/editar`} aria-label={`Editar ${row.categoryName} ${formatDate(row.date)}`} className="rounded-md p-2 hover:bg-accent">
-                  <Pencil className="size-4" />
-                </Link>
-                <Link href={row.leaseId ? `/inmuebles/${row.propertyId}/alquiler/${row.leaseId}/cobro/nuevo?duplicar=${row.id}` : `/movimientos/nuevo?duplicar=${row.id}`} aria-label={`Duplicar ${row.categoryName} ${formatDate(row.date)}`} className="rounded-md p-2 hover:bg-accent">
-                  <Copy className="size-4" />
-                </Link>
-              </>
+            <DocumentLink links={row.links} label="justificante" />
+            {row.propertyArchived ? <span className="text-xs text-muted-foreground">Solo lectura</span> : null}
+            <Link href={`/movimientos/${row.id}`} aria-label={`Ver ${row.categoryName} ${formatDate(row.date)}`} className="rounded-md p-2 hover:bg-accent">
+              <Eye className="size-4" />
+            </Link>
+            {row.propertyArchived ? null : (
+              <Link href={row.leaseId ? `/inmuebles/${row.propertyId}/alquiler/${row.leaseId}/cobro/nuevo?duplicar=${row.id}` : `/movimientos/nuevo?duplicar=${row.id}`} aria-label={`Duplicar ${row.categoryName} ${formatDate(row.date)}`} className="rounded-md p-2 hover:bg-accent">
+                <Copy className="size-4" />
+              </Link>
             )}
           </div>
         </li>

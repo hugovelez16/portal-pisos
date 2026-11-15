@@ -1,16 +1,43 @@
 import { describe, expect, it } from "vitest";
 import { parseLeaseForm } from "./schema";
 
-const IDS = { propertyId: "11111111-1111-4111-8111-111111111111", tenantId: "22222222-2222-4222-8222-222222222222" };
+const IDS = { propertyId: "11111111-1111-4111-8111-111111111111" };
+const T1 = "22222222-2222-4222-8222-222222222222";
+const T2 = "33333333-3333-4333-8333-333333333333";
 
-function form(values: Record<string, string>, types: string[] = []): FormData {
+function form(values: Record<string, string>, types: string[] = [], tenantIds: string[] = [T1]): FormData {
   const data = new FormData();
   for (const [key, value] of Object.entries({ ...IDS, startDate: "2026-01-01", endDate: "2027-01-01", baseRent: "700", ...values })) {
     data.set(key, value);
   }
   for (const type of types) data.append("passThroughServiceTypes", type);
+  for (const id of tenantIds) data.append("tenantIds", id);
   return data;
 }
+
+describe("parseLeaseForm: inquilinos", () => {
+  // R-ALQ-17
+  it("acepta uno o varios inquilinos cotitulares", () => {
+    const one = parseLeaseForm(form({}, [], [T1]));
+    expect(one.ok && one.data.tenantIds).toEqual([T1]);
+    const two = parseLeaseForm(form({}, [], [T1, T2]));
+    expect(two.ok && two.data.tenantIds).toEqual([T1, T2]);
+  });
+  // R-ALQ-17
+  it("rechaza un contrato sin inquilinos", () => {
+    const result = parseLeaseForm(form({}, [], []));
+    expect(!result.ok && result.fieldErrors.tenantIds).toBe("Elige al menos un inquilino");
+  });
+  // R-ALQ-17
+  it("rechaza inquilinos repetidos", () => {
+    const result = parseLeaseForm(form({}, [], [T1, T1]));
+    expect(!result.ok && result.fieldErrors.tenantIds).toBe("Un inquilino no puede estar repetido");
+  });
+  // R-ALQ-17
+  it("rechaza un identificador que no es uuid", () => {
+    expect(parseLeaseForm(form({}, [], ["abc"])).ok).toBe(false);
+  });
+});
 
 describe("parseLeaseForm", () => {
   it("acepta un contrato correcto y pasa la renta a centimos", () => {
@@ -52,6 +79,6 @@ describe("parseLeaseForm", () => {
   });
   // R-ALQ-07
   it("rechaza una URL que no sea http(s)", () => {
-    expect(parseLeaseForm(form({ signedContractUrl: "file:///C:/contrato.pdf" })).ok).toBe(false);
+    expect(parseLeaseForm(form({ links: JSON.stringify([{ name: "Contrato", url: "file:///C:/contrato.pdf" }]) })).ok).toBe(false);
   });
 });

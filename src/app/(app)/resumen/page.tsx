@@ -56,7 +56,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
         </p>
       ) : (
         <>
-          <div className="flex flex-wrap items-end gap-4">
+          <div data-tour="resumen-filtros" className="flex flex-wrap items-end gap-4">
             <form method="get" aria-label="Inmueble" className="grid w-full gap-1 sm:w-auto">
               <input type="hidden" name="periodo" value={period.kind === "year" ? "anio" : "mes"} />
               <input type="hidden" name="fecha" value={periodValue(period)} />

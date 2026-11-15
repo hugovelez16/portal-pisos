@@ -76,7 +76,7 @@ export type DemoServiceContract = {
 export type DemoLease = {
   key: string;
   propertyKey: string;
-  tenantKey: string;
+  tenantKeys: string[];
   startDate: string;
   endDate: string;
   terminationDate: string | null;
@@ -525,7 +525,7 @@ export function buildDemoData(today: string): DemoData {
     {
       key: "alcala-lucia",
       propertyKey: "alcala",
-      tenantKey: "lucia",
+      tenantKeys: ["lucia"],
       startDate: dateAt(now, -14, 1),
       endDate: dateAt(now, 10, 1),
       terminationDate: null,
@@ -536,7 +536,7 @@ export function buildDemoData(today: string): DemoData {
     {
       key: "malasana-karim",
       propertyKey: "malasana",
-      tenantKey: "karim",
+      tenantKeys: ["karim"],
       startDate: dateAt(now, -20, 1),
       endDate: dateAt(now, 4, 1),
       terminationDate: null,
@@ -547,7 +547,7 @@ export function buildDemoData(today: string): DemoData {
     {
       key: "ruzafa-sophie",
       propertyKey: "ruzafa",
-      tenantKey: "sophie",
+      tenantKeys: ["sophie"],
       startDate: dateAt(now, -11, 1),
       endDate: dateAt(now, 13, 1),
       terminationDate: null,

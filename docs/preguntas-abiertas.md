@@ -24,6 +24,6 @@ No hay preguntas pendientes.
 | D20, D22, D23 (Figma, dispositivo, tema) | ADR-0010 |
 | D11, D12, D13 (pagos, RGPD, nombre) | `docs/producto/vision.md` |
 | D24, D27, D29 (issues, agentes, estructura de docs) | `docs/flujo/` y `AGENTS.md` |
-| D28 (hoja de ruta) | `docs/specs/2026-11-09-base-proyecto-design.md` |
-| P1 a P8 y Q1 a Q4 (dominio) | `docs/dominio/borrador-modelo.md` |
+| D28 (hoja de ruta) | `docs/historico/2026-11-09-base-proyecto-design.md` |
+| P1 a P8 y Q1 a Q4 (dominio) | `docs/dominio/borrador-modelo.md` (histórico) y el fichero de cada entidad |
 | Preguntas de F1 decididas por el usuario (2026-11-10) | `docs/dominio/` (issue #50) |

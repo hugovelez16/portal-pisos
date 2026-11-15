@@ -42,6 +42,7 @@ export const PERIODICITY_LABELS = {
 export const FEEDBACK_KIND_LABELS = {
   bug: "Fallo",
   improvement: "Mejora",
+  question: "Pregunta",
 } as const;
 
 /** R-COM-02 */

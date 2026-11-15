@@ -26,7 +26,7 @@ async function main(): Promise<void> {
       await tx.delete(s.user).where(eq(s.user.email, DEMO_EMAIL));
 
       const userId = randomUUID();
-      await tx.insert(s.user).values({ id: userId, name: data.user.name, email: DEMO_EMAIL, emailVerified: true });
+      await tx.insert(s.user).values({ id: userId, name: data.user.name, email: DEMO_EMAIL, emailVerified: true, tourSeenAt: new Date() });
       await tx.insert(s.account).values({ id: randomUUID(), accountId: userId, providerId: "credential", userId, password });
 
       const categories = new Map(
@@ -40,7 +40,7 @@ async function main(): Promise<void> {
       for (const p of data.properties) {
         const [row] = await tx
           .insert(s.property)
-          .values({ ownerId: userId, ...p, block: null, addressExtra: null, deedUrl: null })
+          .values({ ownerId: userId, ...p, block: null, addressExtra: null, links: [] })
           .returning({ id: s.property.id });
         propertyIds.set(p.key, row!.id);
       }
@@ -97,7 +97,6 @@ async function main(): Promise<void> {
           .values({
             ownerId: userId,
             propertyId: propertyIds.get(l.propertyKey)!,
-            tenantId: tenantIds.get(l.tenantKey)!,
             startDate: l.startDate,
             endDate: l.endDate,
             terminationDate: l.terminationDate,
@@ -107,6 +106,9 @@ async function main(): Promise<void> {
           })
           .returning({ id: s.lease.id });
         leaseIds.set(l.key, row!.id);
+        await tx
+          .insert(s.leaseTenant)
+          .values(l.tenantKeys.map((key) => ({ leaseId: row!.id, tenantId: tenantIds.get(key)!, ownerId: userId })));
       }
 
       // Primero los movimientos (los gastos de origen deben existir antes de las lineas).

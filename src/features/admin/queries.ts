@@ -1,7 +1,7 @@
 import { and, count, desc, eq, gte, max, sql, type SQL } from "drizzle-orm";
 import { activeSince } from "@/domain/admin";
 import type { Role } from "@/domain/roles";
-import type { FeedbackKind, FeedbackSection } from "@/domain/feedback";
+import { parseFeedbackKind, type FeedbackKind, type FeedbackSection } from "@/domain/feedback";
 import { requireAdmin, requireFeedbackAdmin } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
 import { feedback, property, session, transaction, user } from "@/server/db/schema";
@@ -141,7 +141,7 @@ export async function listFeedback(filters: { kind?: FeedbackKind; section?: Fee
     .limit(FEEDBACK_LIMIT);
   return rows.map((row) => ({
     ...row,
-    kind: row.kind === "bug" ? "bug" : "improvement",
+    kind: parseFeedbackKind(row.kind) ?? "improvement",
     section: (row.section as FeedbackSection | null) ?? null,
   }));
 }
