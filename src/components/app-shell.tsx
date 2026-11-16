@@ -30,6 +30,11 @@ const MODULE_ICONS: Record<ModuleIconName, typeof Puzzle> = { Puzzle, FileText }
 
 // R-USR-16: la entrada solo se muestra al rol `admin`; la ruta se protege igualmente en el servidor.
 const ADMIN_ITEM = { href: "/admin", label: "Administración", icon: Shield } as const;
+const ADMIN_SUBITEMS = [
+  { href: "/admin/cuentas", label: "Cuentas" },
+  { href: "/admin/comentarios", label: "Comentarios" },
+  { href: "/admin/modulos", label: "Módulos" },
+] as const;
 
 function NavLinks({ pathname, isAdmin, enabledModules }: { pathname: string; isAdmin: boolean; enabledModules: string[] }) {
   // R-MOD-19, R-MOD-20: las entradas de un modulo solo salen si esta activo; la barrera real es requireModule.
@@ -41,12 +46,13 @@ function NavLinks({ pathname, isAdmin, enabledModules }: { pathname: string; isA
     <ul className="flex flex-col gap-1">
       {items.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
+        const isAdminItem = href === ADMIN_ITEM.href;
         return (
           <li key={href}>
             <Link
               href={href}
               data-tour={`nav-${href.slice(1)}`}
-              aria-current={active ? "page" : undefined}
+              aria-current={active && !isAdminItem ? "page" : undefined}
               className={cn(
                 "flex items-center gap-2 rounded-md px-2 py-2 text-sm",
                 active
@@ -57,6 +63,29 @@ function NavLinks({ pathname, isAdmin, enabledModules }: { pathname: string; isA
               <Icon className="size-4" aria-hidden="true" />
               {label}
             </Link>
+            {isAdminItem ? (
+              <ul aria-label="Secciones de administración" className="mt-1 flex flex-col gap-1 pl-4">
+                {ADMIN_SUBITEMS.map((sub) => {
+                  const subActive = pathname === sub.href || pathname.startsWith(`${sub.href}/`);
+                  return (
+                    <li key={sub.href}>
+                      <Link
+                        href={sub.href}
+                        aria-current={subActive ? "page" : undefined}
+                        className={cn(
+                          "block rounded-md px-2 py-1.5 text-sm",
+                          subActive
+                            ? "bg-accent font-medium text-accent-foreground"
+                            : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                        )}
+                      >
+                        {sub.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
           </li>
         );
       })}

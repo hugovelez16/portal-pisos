@@ -91,7 +91,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 
 ### Betas por invitación
 
-- **R-MOD-14.** Solo el admin cambia `betaGranted`, desde la pestaña
+- **R-MOD-14.** Solo el admin cambia `betaGranted`, desde la subpágina
   "Módulos" de Administración. La petición de un usuario no puede fijarlo.
 - **R-MOD-15.** Invitar a una cuenta crea la fila de `user_module` con
   `enabled` = `false` y `betaGranted` = `true` si no existía; el usuario

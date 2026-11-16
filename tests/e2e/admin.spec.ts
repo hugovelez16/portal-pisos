@@ -29,6 +29,30 @@ test("un usuario normal no ve Administracion en el menu y /admin responde 404", 
   await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Inmuebles" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Administración" })).toHaveCount(0);
   expect((await page.goto("/admin"))?.status()).toBe(404);
+  // R-USR-16: tampoco las subpaginas ni las URL antiguas con ?pestana=.
+  for (const path of ["/admin/cuentas", "/admin/comentarios", "/admin/modulos", "/admin?pestana=modulos"]) {
+    expect((await page.goto(path))?.status(), path).toBe(404);
+  }
+});
+
+// R-USR-16: /admin y las URL antiguas redirigen a su subpagina, con filtros, y el submenu marca la activa.
+test("el admin: /admin y ?pestana= redirigen a las subpaginas y el submenu marca la activa", async ({ page }) => {
+  await loginAsAdmin(page);
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/cuentas$/);
+  await page.goto("/admin?pestana=modulos");
+  await expect(page).toHaveURL(/\/admin\/modulos$/);
+  await page.goto("/admin?pestana=comentarios&tipo=question&seccion=properties");
+  await expect(page).toHaveURL(/\/admin\/comentarios\?tipo=question&seccion=properties$/);
+
+  const abrir = page.getByRole("button", { name: "Abrir menú" });
+  if (await abrir.isVisible()) await abrir.click();
+  const sub = page.getByRole("navigation", { name: "Principal" }).getByRole("list", { name: "Secciones de administración" });
+  await expect(sub.getByRole("link")).toHaveText(["Cuentas", "Comentarios", "Módulos"]);
+  await expect(sub.getByRole("link", { name: "Comentarios" })).toHaveAttribute("aria-current", "page");
+  await expect(sub.getByRole("link", { name: "Cuentas" })).not.toHaveAttribute("aria-current", "page");
+  await sub.getByRole("link", { name: "Módulos" }).click();
+  await expect(page).toHaveURL(/\/admin\/modulos$/);
 });
 
 // R-USR-15, R-USR-17, R-USR-18

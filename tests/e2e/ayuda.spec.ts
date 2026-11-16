@@ -55,7 +55,7 @@ test("la ayuda define los términos, envía una pregunta y el admin la ve y pued
   await adminPage.getByLabel("Contraseña").fill(PASSWORD);
   await adminPage.getByRole("button", { name: "Entrar" }).click();
   await expect(adminPage).toHaveURL(/\/panel$/);
-  await adminPage.goto("/admin?pestana=comentarios&tipo=question");
+  await adminPage.goto("/admin/comentarios?tipo=question");
   const row = adminPage.locator("li[data-feedback]").filter({ hasText: text });
   await expect(row).toContainText("Pregunta");
   await expect(row).toContainText(email);
