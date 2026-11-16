@@ -5,6 +5,10 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+### Cambiado
+
+- Capturas de la landing regeneradas con la versión v0.4.0 y la cuenta de demo con nombres de inquilinos sencillos ("Ana García López", "Juan Martínez Ruiz", "María Sánchez Pérez") (#236)
+
 ### Corregido
 
 - El e2e de aislamiento de cobros (`tests/e2e/cobro.spec.ts`) se marca con `test.slow()` para no agotar el timeout en el runner autoalojado; sigue comprobando las mismas reglas y aserciones, sin subir el timeout global (#230)
