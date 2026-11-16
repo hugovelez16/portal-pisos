@@ -28,7 +28,6 @@ export function FeedbackList({
   return (
     <div className="flex flex-col gap-3">
       <form method="get" role="search" aria-label="Filtro de comentarios" className="flex flex-wrap items-center gap-2">
-        <input type="hidden" name="pestana" value="comentarios" />
         <label htmlFor="fb-tipo" className="text-sm text-muted-foreground">Tipo</label>
         <Select
           id="fb-tipo"

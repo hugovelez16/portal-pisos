@@ -42,7 +42,7 @@ export async function banAccountAction(
       .where(eq(user.id, targetId));
     await tx.delete(session).where(eq(session.userId, targetId));
   });
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return null;
 }
 
@@ -54,7 +54,7 @@ export async function unbanAccountAction(targetId: string): Promise<AdminActionS
     .update(user)
     .set({ banned: false, banReason: null, banExpires: null, updatedAt: new Date() })
     .where(eq(user.id, targetId));
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return null;
 }
 
@@ -63,7 +63,7 @@ export async function deleteAccountAction(targetId: string): Promise<AdminAction
   const checked = await moderationTarget(targetId);
   if ("error" in checked) return { message: checked.error };
   await deleteAccount(getDb(), targetId);
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return null;
 }
 
@@ -76,6 +76,6 @@ export async function markFeedbackReviewedAction(feedbackId: string): Promise<Ad
     .update(feedback)
     .set({ reviewedAt: new Date() })
     .where(and(eq(feedback.id, id.data), isNull(feedback.reviewedAt)));
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return null;
 }
