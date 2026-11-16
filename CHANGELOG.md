@@ -11,6 +11,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Corregido
 
+- En Administración, Módulos, al guardar un módulo el desplegable "Estado" y el resto de campos muestran lo guardado sin recargar (React 19 reiniciaba el formulario al volver la acción); con un error de validación se conserva lo escrito y se ve el aviso; el formulario se envía con `onSubmit` y se remonta por los valores guardados de la fila, con test e2e en `tests/e2e/modulos.spec.ts` (#232)
 - El e2e de aislamiento de cobros (`tests/e2e/cobro.spec.ts`) se marca con `test.slow()` para no agotar el timeout en el runner autoalojado; sigue comprobando las mismas reglas y aserciones, sin subir el timeout global (#230)
 
 ## [0.4.0] - 2026-11-14
