@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,11 +17,28 @@ function Message({ state }: { state: ModuleAdminState }) {
   );
 }
 
+/**
+ * R-MOD-23: con `<form action>` React 19 reinicia el formulario al acabar la accion y el desplegable volvia al
+ * valor del primer render. Se envia con `onSubmit` (sin reinicio): si la validacion falla se conserva lo escrito,
+ * y la `key` (valores guardados) remonta el formulario con los valores nuevos cuando la fila cambia.
+ */
 function EditForm({ row }: { row: AdminModuleRow }) {
+  const key = JSON.stringify([row.status, row.name, row.description, row.sortOrder]);
+  return <EditFields key={key} row={row} />;
+}
+
+function EditFields({ row }: { row: AdminModuleRow }) {
   const [state, action, pending] = useActionState<ModuleAdminState, FormData>(updateModuleAction.bind(null, row.code), null);
   const id = (field: string) => `${field}-${row.code}`;
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-2">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="grid gap-3 sm:grid-cols-2"
+    >
       <div className="flex flex-col gap-1">
         <Label htmlFor={id("name")}>Nombre</Label>
         <Input id={id("name")} name="name" defaultValue={row.name} required maxLength={80} />
