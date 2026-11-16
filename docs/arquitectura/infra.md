@@ -60,6 +60,11 @@ Otras reglas del gateway:
   `30-trusted-proxies.sh` escribe las listas en `/tmp`.
 - Rate limit en `/api/auth`: 30 peticiones por minuto y IP, con ráfaga de 10;
   responde 429 al superarlo.
+- Límite por IP de las acciones públicas que envían correo (reenvío de
+  verificación, recuperación) o usan un token (`resetPasswordAction`): lo aplica
+  la app (R-USR-68), no el gateway, con la IP de `X-Forwarded-For` que el gateway
+  fija a la IP real validada. Los contadores viven en memoria y se reinician con
+  cada despliegue.
 - Cabeceras: HSTS, `X-Content-Type-Options`, `Referrer-Policy` y
   `X-Frame-Options: DENY`. La CSP no la pone el gateway: la envía la app con un
   nonce por petición (`src/proxy.ts`, `src/lib/csp.ts`), incluido

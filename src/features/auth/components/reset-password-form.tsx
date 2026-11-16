@@ -36,6 +36,10 @@ export function ResetPasswordForm({ token }: { token: string }) {
       setLinkFailed(true);
       return;
     }
+    if (result.status === "limit") {
+      setError("Demasiados intentos desde tu conexión. Espera un rato y vuelve a intentarlo.");
+      return;
+    }
     setError(result.message);
   }
 

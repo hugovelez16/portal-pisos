@@ -13,6 +13,13 @@ async function login(page: Page, email: string) {
   await expect(page).toHaveURL(/\/panel$/);
 }
 
+// Pulsa Guardar y espera a que la accion termine y la pagina se vuelva a pintar (respuesta POST y boton libre).
+async function save(page: Page) {
+  const button = page.locator('[data-module-admin="prueba"]').getByRole("button", { name: /^Guardar/ });
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), button.click()]);
+  await expect(button).toBeEnabled();
+}
+
 function uniqueEmail(tag: string) {
   return `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 }
@@ -118,17 +125,17 @@ test("aislamiento: el modulo activado por una cuenta no se activa en otra", asyn
 
 // R-MOD-14, R-MOD-15, R-MOD-23, R-MOD-24
 test.describe("administracion de modulos", () => {
-  test("un usuario normal recibe 404 en la pestana y el admin ve el recuento", async ({ page }) => {
+  test("un usuario normal recibe 404 en la subpagina y el admin ve el recuento", async ({ page }) => {
     await seedTestModule("available");
     const normal = uniqueEmail("normal");
     await createVerifiedUser(normal, "Normal");
     await login(page, normal);
-    expect((await page.goto("/admin?pestana=modulos"))?.status()).toBe(404);
+    expect((await page.goto("/admin/modulos"))?.status()).toBe(404);
     await page.context().clearCookies();
 
     await createVerifiedUser(ADMIN_EMAIL, "Admin").catch(() => undefined);
     await login(page, ADMIN_EMAIL);
-    await page.goto("/admin?pestana=modulos");
+    await page.goto("/admin/modulos");
     const row = page.locator('[data-module-admin="prueba"]');
     await expect(row).toContainText("Cuentas con el módulo activo: ");
   });
@@ -139,7 +146,7 @@ test.describe("administracion de modulos", () => {
     await createVerifiedUser(invitada, "Invitada");
     await createVerifiedUser(ADMIN_EMAIL, "Admin").catch(() => undefined);
     await login(page, ADMIN_EMAIL);
-    await page.goto("/admin?pestana=modulos");
+    await page.goto("/admin/modulos");
 
     const row = page.locator('[data-module-admin="prueba"]');
     await row.getByLabel("Nombre").fill("Prueba renombrada");
@@ -155,6 +162,32 @@ test.describe("administracion de modulos", () => {
     await row.getByRole("button", { name: `Quitar a ${invitada}` }).click();
     await expect(row).not.toContainText(invitada);
     expect(await userModuleOf(invitada, "prueba")).toEqual({ enabled: false, betaGranted: false });
+  });
+
+  // R-MOD-23: tras Guardar el formulario muestra lo guardado, sin recargar
+  test("tras guardar, el desplegable de estado y los campos muestran lo guardado; con error conservan lo escrito", async ({ page }) => {
+    await seedTestModule("available");
+    await createVerifiedUser(ADMIN_EMAIL, "Admin").catch(() => undefined);
+    await login(page, ADMIN_EMAIL);
+    await page.goto("/admin/modulos");
+
+    const row = page.locator('[data-module-admin="prueba"]');
+    await row.getByLabel("Estado").selectOption("hidden");
+    await row.getByLabel("Orden").fill("7");
+    await save(page);
+    await expect(row.getByLabel("Estado")).toHaveValue("hidden");
+    await expect(row.getByLabel("Orden")).toHaveValue("7");
+    await row.getByLabel("Estado").selectOption("disabled");
+    await save(page);
+    await expect(row.getByLabel("Estado")).toHaveValue("disabled");
+
+    // Error de validacion: nombre solo con espacios; se ve el error y no se pierde lo escrito.
+    await row.getByLabel("Estado").selectOption("beta");
+    await row.getByLabel("Nombre").fill("   ");
+    await save(page);
+    await expect(row.getByRole("alert")).toBeVisible();
+    await expect(row.getByLabel("Estado")).toHaveValue("beta");
+    await expect(row.getByLabel("Nombre")).toHaveValue("   ");
   });
 
   test("la cuenta invitada a una beta la ve con etiqueta Beta y la puede activar", async ({ page }) => {

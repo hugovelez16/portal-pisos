@@ -33,9 +33,21 @@ port_free() {
     ! (ss -ltn 2>/dev/null | awk '{print $4}' | grep -q ":$1\$")
 }
 
-# Desplazamiento determinista por ruta del worktree (1..499), saltando puertos ocupados
+# Puertos ya asignados a otros worktrees hermanos (aunque no esten levantados)
+port_claimed() {
+    local f
+    for f in "$(dirname "${WT}")"/*/"${ENV_FILE}"; do
+        [ -f "${f}" ] || continue
+        [ "$(cd "$(dirname "${f}")" && pwd)" = "$(pwd)" ] && continue
+        grep -q "^APP_PORT=$1\$" "${f}" && return 0
+    done
+    return 1
+}
+
+# Desplazamiento determinista por ruta del worktree (1..499), saltando puertos
+# ocupados o asignados a otro worktree
 offset=$(( $(printf '%s' "${WT}" | cksum | cut -d' ' -f1) % 499 + 1 ))
-while ! port_free $((3000 + offset)); do
+while ! port_free $((3000 + offset)) || port_claimed $((3000 + offset)); do
     offset=$(( offset % 499 + 1 ))
 done
 port=$((3000 + offset))

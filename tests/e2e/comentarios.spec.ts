@@ -55,14 +55,13 @@ test("un usuario envía un fallo y una mejora y el admin los ve y los marca como
   await expect(page.getByRole("status")).toContainText("hemos recibido tu pregunta");
 
   // R-COM-07, R-COM-08: el autor no accede a la lista.
-  expect((await page.goto("/admin?pestana=comentarios"))?.status()).toBe(404);
+  expect((await page.goto("/admin/comentarios"))?.status()).toBe(404);
 
   const adminPage = await browser.newPage();
   await createVerifiedUser(ADMIN_EMAIL, "Admin").catch(() => undefined);
   await login(adminPage, ADMIN_EMAIL);
-  await adminPage.goto("/admin");
-  await adminPage.getByRole("link", { name: "Comentarios" }).click();
-  await expect(adminPage).toHaveURL(/pestana=comentarios/);
+  await goToNav(adminPage, "Comentarios");
+  await expect(adminPage).toHaveURL(/\/admin\/comentarios$/);
 
   const bug = adminPage.locator("li[data-feedback]").filter({ hasText: bugText });
   await expect(bug).toContainText(author);

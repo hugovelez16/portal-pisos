@@ -164,6 +164,8 @@ test("una linea de un suministro que el contrato no repercute se rechaza", async
 
 // R-MOV-02, R-MOV-03, R-MOV-04, R-MOV-10, R-MOV-19
 test("un usuario no lee ni modifica los cobros de otro ni usa sus facturas o contratos", async ({ browser }) => {
+  // Dos usuarios, varios inmuebles, contratos y cobros: en el runner autoalojado agota los 30 s por defecto (#230).
+  test.slow();
   const ownerContext = await browser.newContext();
   const owner = await ownerContext.newPage();
   await newUser(owner, "cobro-duena");

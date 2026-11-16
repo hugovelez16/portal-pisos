@@ -17,6 +17,23 @@ export type NovedadesEntry = {
  */
 export const NOVEDADES: NovedadesEntry[] = [
   {
+    version: "0.5.0",
+    date: "2026-11-16",
+    groups: [
+      {
+        title: "Mejorado",
+        items: [
+          "Mejoras de seguridad en el envío de correos de verificación y de recuperación de contraseña.",
+          "La página de inicio muestra capturas actualizadas de la aplicación.",
+        ],
+      },
+      {
+        title: "Corregido",
+        items: ["Pequeñas correcciones de estabilidad."],
+      },
+    ],
+  },
+  {
     version: "0.4.0",
     date: "2026-11-14",
     groups: [

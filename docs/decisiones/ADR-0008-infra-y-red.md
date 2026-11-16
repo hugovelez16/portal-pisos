@@ -32,6 +32,10 @@ Manager (NPM) y un VPS con Nginx que hace de pasarela desde internet.
 - Dev y prod comparten máquina: si cae el host, caen los dos entornos.
 - Hay que configurar la confianza de `X-Forwarded-For` en el gateway para que
   el rate limit no use la IP de NPM.
+- El rate limit del gateway solo cubre `/api/auth`. Las acciones de servidor
+  públicas que envían correo hacen POST a páginas (sin ruta fija), así que su
+  límite por IP (R-USR-68, #241) lo aplica la app con la IP de `X-Forwarded-For`
+  que fija el gateway. Es en memoria: se reinicia con cada despliegue.
 - Los contenedores del stack de prod se endurecen (#117): el gateway usa
   `nginx-unprivileged` y el backup corre sin root; app, gateway y backup van con
   `read_only: true`, `cap_drop: [ALL]` y `no-new-privileges`. El gateway solo

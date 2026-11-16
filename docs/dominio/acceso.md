@@ -75,6 +75,20 @@ Desarrolla R-USR-07 y R-USR-38. Decisión del usuario (2026-11-12), versión
   por este flujo: la recuperación crea la contraseña y desde entonces se puede
   entrar de las dos formas (Google o email y contraseña).
 
+### Límite por IP
+
+Desarrolla R-USR-50 y R-USR-55. Decisión de la issue #241.
+
+- **R-USR-68.** Las peticiones públicas (sin sesión) que envían correo o usan
+  un token tienen un límite por IP del cliente: 10 por hora entre reenvío de
+  verificación y recuperación de contraseña juntos, y 20 por hora para fijar la
+  contraseña con el token del enlace. Superado el límite, no se envía ni se
+  consume nada y la respuesta es la de "límite superado" de R-USR-50 y R-USR-55,
+  sin revelar si la cuenta existe (R-USR-51). El límite se suma al de cada email.
+  Los contadores viven en memoria de la app y se reinician con cada
+  despliegue (límite conocido). Sin IP de cliente (sin gateway delante) no se
+  limita por IP.
+
 ### Contraseña desde Ajustes
 
 Desarrolla R-USR-38 y R-USR-59. Decisión del usuario (2026-11-12): sección
@@ -113,6 +127,8 @@ Desarrolla R-USR-38 y R-USR-59. Decisión del usuario (2026-11-12): sección
 | Pedir reenvío desde el login sin verificar | Se reenvía, sujeto al límite | R-USR-49, R-USR-50 |
 | Pedir recuperación con un email sin cuenta | Misma respuesta; no se envía nada | R-USR-54 |
 | Pedir una segunda recuperación a los 30 s | Se rechaza con el mensaje de límite | R-USR-55 |
+| Pedir correos para 11 emails distintos desde la misma IP en una hora | El 11.º se rechaza con el mensaje de límite; no se envía nada | R-USR-68 |
+| Fijar contraseña 21 veces desde la misma IP en una hora | La 21.ª se rechaza con el mensaje de límite | R-USR-68 |
 | Abrir el enlace de recuperación a 1 h y 1 min | No cambia la contraseña; muestra "caducado" y pedir otro | R-USR-56, R-USR-57 |
 | Abrir dos veces el mismo enlace de recuperación | El segundo muestra "ya usado" y pedir otro | R-USR-56, R-USR-57 |
 | Contraseña nueva de 9 caracteres o distinta en la repetición | Se rechaza; el enlace sigue vigente | R-USR-38, R-USR-58 |

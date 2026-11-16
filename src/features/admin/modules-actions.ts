@@ -57,7 +57,7 @@ export async function inviteToBetaAction(code: string, _prev: ModuleAdminState, 
     .insert(userModule)
     .values({ ownerId: account.id, moduleCode: code, enabled: false, betaGranted: true })
     .onConflictDoUpdate({ target: [userModule.ownerId, userModule.moduleCode], set: { betaGranted: true } });
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return null;
 }
 
