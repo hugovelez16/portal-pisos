@@ -5,6 +5,10 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+### Cambiado
+
+- Capturas de la landing regeneradas con la versión v0.4.0 y la cuenta de demo con nombres de inquilinos sencillos ("Ana García López", "Juan Martínez Ruiz", "María Sánchez Pérez") (#236)
+
 ## [0.4.0] - 2026-11-14
 
 ### Añadido

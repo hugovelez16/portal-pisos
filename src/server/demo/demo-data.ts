@@ -229,28 +229,28 @@ export function buildDemoData(today: string): DemoData {
 
   const tenants: DemoTenant[] = [
     {
-      key: "lucia",
-      name: "Lucía Marín Ortega",
+      key: "ana",
+      name: "Ana García López",
       idType: "dni",
       idNumber: dniWithLetter("12345678"),
       phone: "+34 600 111 201",
-      email: "lucia.marin@ejemplo.es",
+      email: "ana.garcia@ejemplo.es",
     },
     {
-      key: "karim",
-      name: "Karim El Idrissi",
+      key: "juan",
+      name: "Juan Martínez Ruiz",
       idType: "nie",
       idNumber: nieWithLetter("X", "1234567"),
       phone: "600 111 202",
-      email: "karim.elidrissi@ejemplo.es",
+      email: "juan.martinez@ejemplo.es",
     },
     {
-      key: "sophie",
-      name: "Sophie Laurent",
+      key: "maria",
+      name: "María Sánchez Pérez",
       idType: "passport",
       idNumber: "20AB12345",
       phone: "+33 611 111 203",
-      email: "sophie.laurent@ejemplo.es",
+      email: "maria.sanchez@ejemplo.es",
     },
   ];
 
@@ -346,7 +346,7 @@ export function buildDemoData(today: string): DemoData {
       provider: "FibraCasa",
       contractNumber: null,
       holder: "tenant",
-      tenantKey: "lucia",
+      tenantKey: "ana",
       holderName: null,
       contactKey: null,
       referenceAmountCents: 3990,
@@ -523,9 +523,9 @@ export function buildDemoData(today: string): DemoData {
   // Contratos de alquiler: empiezan antes del primer mes y acaban despues del actual.
   const leases: DemoLease[] = [
     {
-      key: "alcala-lucia",
+      key: "alcala-ana",
       propertyKey: "alcala",
-      tenantKeys: ["lucia"],
+      tenantKeys: ["ana"],
       startDate: dateAt(now, -14, 1),
       endDate: dateAt(now, 10, 1),
       terminationDate: null,
@@ -534,9 +534,9 @@ export function buildDemoData(today: string): DemoData {
       passThroughServiceTypes: ["electricity", "water"],
     },
     {
-      key: "malasana-karim",
+      key: "malasana-juan",
       propertyKey: "malasana",
-      tenantKeys: ["karim"],
+      tenantKeys: ["juan"],
       startDate: dateAt(now, -20, 1),
       endDate: dateAt(now, 4, 1),
       terminationDate: null,
@@ -545,9 +545,9 @@ export function buildDemoData(today: string): DemoData {
       passThroughServiceTypes: ["electricity"],
     },
     {
-      key: "ruzafa-sophie",
+      key: "ruzafa-maria",
       propertyKey: "ruzafa",
-      tenantKeys: ["sophie"],
+      tenantKeys: ["maria"],
       startDate: dateAt(now, -11, 1),
       endDate: dateAt(now, 13, 1),
       terminationDate: null,
@@ -703,7 +703,7 @@ export function buildDemoData(today: string): DemoData {
       startDate: dateAt(now, -11, 5),
       nextDate: dateAt(now, 0, 5),
       serviceContractKey: null,
-      leaseKey: "malasana-karim",
+      leaseKey: "malasana-juan",
       notes: null,
     },
     {
@@ -721,7 +721,7 @@ export function buildDemoData(today: string): DemoData {
       notes: null,
     },
   ];
-  const pendingKeys = new Set([`cobro-malasana-karim-${current}`, `ruzafa-comunidad-${current}`]);
+  const pendingKeys = new Set([`cobro-malasana-juan-${current}`, `ruzafa-comunidad-${current}`]);
 
   // Nunca se siembran apuntes posteriores a hoy.
   const upToToday = transactions.filter((tx) => tx.date <= today && !pendingKeys.has(tx.key));
