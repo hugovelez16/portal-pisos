@@ -5,6 +5,8 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-16
+
 ### Cambiado
 
 - Administración pasa de pestañas a subpáginas con submenú en el menú lateral (Cuentas, Comentarios y Módulos en `/admin/cuentas`, `/admin/comentarios` y `/admin/modulos`, también en el menú móvil); `/admin` y las URL antiguas `?pestana=` redirigen a su subpágina conservando los filtros (#233)
