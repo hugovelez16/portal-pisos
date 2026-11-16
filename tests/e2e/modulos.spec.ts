@@ -125,17 +125,17 @@ test("aislamiento: el modulo activado por una cuenta no se activa en otra", asyn
 
 // R-MOD-14, R-MOD-15, R-MOD-23, R-MOD-24
 test.describe("administracion de modulos", () => {
-  test("un usuario normal recibe 404 en la pestana y el admin ve el recuento", async ({ page }) => {
+  test("un usuario normal recibe 404 en la subpagina y el admin ve el recuento", async ({ page }) => {
     await seedTestModule("available");
     const normal = uniqueEmail("normal");
     await createVerifiedUser(normal, "Normal");
     await login(page, normal);
-    expect((await page.goto("/admin?pestana=modulos"))?.status()).toBe(404);
+    expect((await page.goto("/admin/modulos"))?.status()).toBe(404);
     await page.context().clearCookies();
 
     await createVerifiedUser(ADMIN_EMAIL, "Admin").catch(() => undefined);
     await login(page, ADMIN_EMAIL);
-    await page.goto("/admin?pestana=modulos");
+    await page.goto("/admin/modulos");
     const row = page.locator('[data-module-admin="prueba"]');
     await expect(row).toContainText("Cuentas con el módulo activo: ");
   });
@@ -146,7 +146,7 @@ test.describe("administracion de modulos", () => {
     await createVerifiedUser(invitada, "Invitada");
     await createVerifiedUser(ADMIN_EMAIL, "Admin").catch(() => undefined);
     await login(page, ADMIN_EMAIL);
-    await page.goto("/admin?pestana=modulos");
+    await page.goto("/admin/modulos");
 
     const row = page.locator('[data-module-admin="prueba"]');
     await row.getByLabel("Nombre").fill("Prueba renombrada");
@@ -169,7 +169,7 @@ test.describe("administracion de modulos", () => {
     await seedTestModule("available");
     await createVerifiedUser(ADMIN_EMAIL, "Admin").catch(() => undefined);
     await login(page, ADMIN_EMAIL);
-    await page.goto("/admin?pestana=modulos");
+    await page.goto("/admin/modulos");
 
     const row = page.locator('[data-module-admin="prueba"]');
     await row.getByLabel("Estado").selectOption("hidden");
