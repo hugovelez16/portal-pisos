@@ -5,13 +5,25 @@ const requestPasswordReset = vi.fn();
 const resetPassword = vi.fn();
 
 vi.mock("@/server/auth", () => ({ getAuth: () => ({ api: { sendVerificationEmail, requestPasswordReset, resetPassword } }) }));
+let clientIp: string | null = null;
+vi.mock("@/server/auth/client-ip", () => ({ getClientIp: async () => clientIp }));
 vi.mock("@/server/auth/verification-state", async () => {
   const { createResendLimiter, createLinkRegistry } = await import("@/domain/email-verification");
+  const { createIpLimiter } = await import("@/domain/ip-limit");
   const limiter = createResendLimiter();
   const resetLimiter = createResendLimiter();
-  return { getResendLimiter: () => limiter, getResetLimiter: () => resetLimiter, getLinkRegistry: () => createLinkRegistry() };
+  const ipMailLimiter = createIpLimiter({ max: 10 });
+  const ipTokenLimiter = createIpLimiter({ max: 20 });
+  return {
+    getResendLimiter: () => limiter,
+    getResetLimiter: () => resetLimiter,
+    getIpMailLimiter: () => ipMailLimiter,
+    getIpTokenLimiter: () => ipTokenLimiter,
+    getLinkRegistry: () => createLinkRegistry(),
+  };
 });
 
+import { testPassword } from "@/test/passwords";
 import { requestPasswordResetAction, resendVerificationAction, resetPasswordAction } from "./actions";
 
 describe("resendVerificationAction", () => {
@@ -166,5 +178,54 @@ describe("resetPasswordAction", () => {
 
   it("rechaza una entrada que no es un objeto", async () => {
     expect((await resetPasswordAction(null)).status).toBe("invalid");
+  });
+});
+
+describe("limite por IP (R-USR-68)", () => {
+  beforeEach(() => {
+    clientIp = null;
+    sendVerificationEmail.mockReset();
+    sendVerificationEmail.mockResolvedValue({ status: true });
+    requestPasswordReset.mockReset();
+    requestPasswordReset.mockResolvedValue({ status: true });
+    resetPassword.mockReset();
+    resetPassword.mockResolvedValue({ status: true });
+  });
+
+  // R-USR-68: 10 por hora y IP entre reenvio y recuperacion juntos, con emails distintos
+  it("rechaza la peticion 11 de una IP sin enviar nada", async () => {
+    clientIp = "203.0.113.10";
+    for (let i = 0; i < 5; i++) {
+      expect(await resendVerificationAction({ email: `ip-a${i}@mail.com` })).toEqual({ status: "sent" });
+      expect(await requestPasswordResetAction({ email: `ip-b${i}@mail.com` })).toEqual({ status: "sent" });
+    }
+    expect(await resendVerificationAction({ email: "ip-c@mail.com" })).toEqual({ status: "limit" });
+    expect(await requestPasswordResetAction({ email: "ip-d@mail.com" })).toEqual({ status: "limit" });
+    expect(sendVerificationEmail).toHaveBeenCalledTimes(5);
+    expect(requestPasswordReset).toHaveBeenCalledTimes(5);
+  });
+
+  // R-USR-68: otra IP no se ve afectada
+  it("no limita a otra IP", async () => {
+    clientIp = "203.0.113.11";
+    expect(await resendVerificationAction({ email: "otra-ip@mail.com" })).toEqual({ status: "sent" });
+  });
+
+  // R-USR-68: sin IP (sin gateway delante) no se limita por IP
+  it("no aplica el limite por IP si no hay IP", async () => {
+    clientIp = null;
+    for (let i = 0; i < 12; i++) {
+      expect(await requestPasswordResetAction({ email: `sin-ip${i}@mail.com` })).toEqual({ status: "sent" });
+    }
+  });
+
+  // R-USR-68: 20 por hora y IP para fijar contraseña con token
+  it("rechaza el intento 21 de fijar contraseña desde una IP sin llamar a Better Auth", async () => {
+    clientIp = "203.0.113.12";
+    const password = testPassword();
+    const input = { token: "tok", password, confirm: password };
+    for (let i = 0; i < 20; i++) expect(await resetPasswordAction(input)).toEqual({ status: "done" });
+    expect(await resetPasswordAction(input)).toEqual({ status: "limit" });
+    expect(resetPassword).toHaveBeenCalledTimes(20);
   });
 });
