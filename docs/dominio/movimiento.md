@@ -85,7 +85,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - **R-MOV-15.** Un cobro de alquiler es un movimiento con `kind` = `income` y
   `leaseId` con valor, y tiene líneas (Q1).
 - **R-MOV-16.** Un cobro tiene una sola línea `baseRent` y una `passThrough`
-  por suministro repercutido (Q1).
+  por suministro repercutido (Q1). En un contrato `total` la línea `baseRent`
+  es una parte del precio (R-EST-06).
 - **R-MOV-17.** Una línea `passThrough` tiene `serviceType`; una línea
   `baseRent` no tiene `serviceType` ni `sourceExpenseId`.
 - **R-MOV-35.** El `serviceType` de una línea `passThrough` está en
@@ -175,3 +176,4 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - Glosario: `docs/producto/glosario.md`.
 - Inmueble: `docs/dominio/inmueble.md`; categorías: `docs/dominio/categoria.md`.
 - Contratos: `docs/dominio/contrato-servicio.md` y `docs/dominio/alquiler.md`.
+- Vínculo al crear y gastos repercutidos: `docs/dominio/movimiento-vinculos.md`.
