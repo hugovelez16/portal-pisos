@@ -72,4 +72,10 @@ describe("filtersSchema", () => {
       hasta: "2026-01-31",
     });
   });
+
+  // R-MOV-47
+  it("acepta repercusion=sin e ignora otros valores", () => {
+    expect(filtersSchema.parse({ repercusion: "sin" })).toEqual({ repercusion: "sin" });
+    expect(filtersSchema.parse({ repercusion: "todo" })).toEqual({});
+  });
 });

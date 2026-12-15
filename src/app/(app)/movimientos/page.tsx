@@ -121,6 +121,18 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             />
           </div>
           <div className="grid content-start gap-1">
+            <label htmlFor="filtro-repercusion" className="text-sm font-medium">Repercusión</label>
+            <Select
+              id="filtro-repercusion"
+              name="repercusion"
+              defaultValue={filters.repercusion ?? ""}
+              options={[
+                { value: "", label: "Todos" },
+                { value: "sin", label: "Sin repercutir" },
+              ]}
+            />
+          </div>
+          <div className="grid content-start gap-1">
             <label htmlFor="filtro-desde" className="text-sm font-medium">Desde</label>
             <input id="filtro-desde" type="date" name="desde" defaultValue={filters.desde ?? ""} className={dateClass} />
           </div>

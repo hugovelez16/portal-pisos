@@ -52,7 +52,9 @@ el mismo PR que lo introduce.
 | Número de documento | `idNumber` | Campo de `Tenant` |
 | Contrato de alquiler | `Lease` | |
 | Fecha de rescisión | `terminationDate` | Campo de `Lease`; fin efectivo si tiene valor |
-| Renta base | `baseRent` | Campo de `Lease` (mensual, EUR) y valor de `lineType` |
+| Renta base | `baseRent` | Campo de `Lease` (EUR; mensual o precio total según `priceMode`) y valor de `lineType` |
+| Modo de precio | `priceMode` | Campo de `Lease`: `monthly` (renta mensual) o `total` (precio cerrado de la estancia) |
+| Queda por cobrar | sin nombre | En un contrato `total`: `baseRent` menos lo cobrado en líneas `baseRent` |
 | Fianza | `depositAmount` | Campo de `Lease`, importe en EUR |
 | Suministros repercutidos | `passThroughServiceTypes` | Campo de `Lease`: lista de `ServiceType` sin repetidos |
 | Movimiento | `Transaction` | Ingreso o gasto de un inmueble |

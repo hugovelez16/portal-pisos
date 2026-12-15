@@ -4,11 +4,33 @@ import { DocumentLink } from "@/components/ui/document-link";
 import { formatCents } from "@/domain/transaction";
 import { KIND_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import type { PassThroughSummary } from "@/domain/pass-through";
 import type { TransactionRow } from "../queries";
 
 function formatDate(value: string): string {
   const [year, month, day] = value.split("-");
   return `${day}/${month}/${year}`;
+}
+
+/** R-MOV-46: repercutido frente al importe del gasto, con enlace al cobro o a cada cobro si son varios. */
+function PassThroughMark({ row, passThrough }: { row: TransactionRow; passThrough: PassThroughSummary }) {
+  const { collectionIds } = passThrough;
+  return (
+    <p className="mt-1 text-sm text-muted-foreground">
+      <span data-sensitive>
+        Repercutido {formatCents(passThrough.amountCents)} de {formatCents(row.amountCents)}
+      </span>
+      {" · "}
+      {collectionIds.map((id, index) => (
+        <span key={id}>
+          {index > 0 ? ", " : null}
+          <Link href={`/movimientos/${id}`} className="underline">
+            {collectionIds.length === 1 ? "Ver cobro" : `Ver cobro ${index + 1}`}
+          </Link>
+        </span>
+      ))}
+    </p>
+  );
 }
 
 export function TransactionList({ rows, showProperty = true }: { rows: TransactionRow[]; showProperty?: boolean }) {
@@ -26,6 +48,7 @@ export function TransactionList({ rows, showProperty = true }: { rows: Transacti
               {showProperty ? <span data-sensitive>{` · ${row.propertyAlias}`}</span> : null}
             </p>
             {row.notes ? <p data-sensitive className="mt-1 truncate text-sm text-muted-foreground">{row.notes}</p> : null}
+            {row.passThrough ? <PassThroughMark row={row} passThrough={row.passThrough} /> : null}
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <p data-sensitive className={cn("mr-2 font-semibold tabular-nums", row.kind === "income" ? "text-primary" : "")}>

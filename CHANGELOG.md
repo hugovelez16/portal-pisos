@@ -8,9 +8,12 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 ### Añadido
 
 - IBI como tipo de servicio del inmueble: `propertyTax` se suma a los tipos de contrato de servicio (R-SRV-07) y a los suministros repercutibles al inquilino (R-ALQ-19), con etiqueta "IBI" en los formularios y en el asunto del recibo informal; la migración `0019` amplía el CHECK `service_contract_type_check` sin tocar datos (#251)
+- La lista de movimientos marca los gastos repercutidos al inquilino con "Repercutido X de Y" (suma de las líneas `passThrough` que los citan frente al importe del gasto) y un enlace al cobro, o a cada cobro si son varios; nuevo filtro "Repercusión: Sin repercutir" con los gastos de un contrato de servicio cuyo tipo repercute algún contrato de alquiler del inmueble y que ninguna línea cita; no hay datos nuevos, la marca se calcula al leer y borrar el cobro o el gasto la actualiza (`R-MOV-45` a `R-MOV-47`) (#250)
 
 ### Cambiado
 
+- Diseño de dominio de las estancias de precio total con cobros parciales (`R-EST-01` a `R-EST-11`), del vínculo a un contrato al crear un movimiento (`R-MOV-42` a `R-MOV-44`) y de los gastos repercutidos (`R-MOV-45` a `R-MOV-47`), con su spec en `docs/producto/2026-12-15-estancias-y-enlaces-design.md`; solo documentación, las issues 248, 249 y 250 siguen abiertas (#263)
+- Las reglas de eliminación y exportación de cuenta pasan de `docs/dominio/usuario.md` al nuevo `docs/dominio/cuenta-datos.md` sin cambiar sus IDs; `R-USR-25` y `R-USR-29` cubren ahora `user_module`, recibos y datos para recibos (R-MOD-25, R-RCB-28) (#209)
 - El CI decide qué ejecutar según los ficheros del PR: si solo cambian docs, skills, hooks o sus tests no corren lint, typecheck, tests unitarios ni e2e (Markdown y enlaces solo si cambia un `.md`); cualquier otro fichero cuenta como código de la app; además los tres workflows pasan de runner autoalojado a `ubuntu-latest` (#256)
 - Los skills del agente (`.claude/skills/*`) pueden invocarse desde el propio agente: se quita `disable-model-invocation` para encadenar triaje, trabajo de issues y entrega sin lanzar cada comando a mano (#255)
 
