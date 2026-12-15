@@ -20,10 +20,10 @@ export default async function NewCollectionPage({
   searchParams,
 }: {
   params: Promise<{ id: string; leaseId: string }>;
-  searchParams: Promise<{ duplicar?: string; recurrente?: string; fecha?: string }>;
+  searchParams: Promise<{ duplicar?: string; recurrente?: string; fecha?: string; notas?: string }>;
 }) {
   const { id, leaseId } = await params;
-  const { duplicar, recurrente, fecha } = await searchParams;
+  const { duplicar, recurrente, fecha, notas } = await searchParams;
   const p = await getProperty(id);
   const back = `/inmuebles/${id}?pestana=alquiler`;
   // R-MOV-14: un inmueble archivado no admite cobros nuevos.
@@ -69,6 +69,10 @@ export default async function NewCollectionPage({
   const recurring = template && template.leaseId === leaseId ? template : null;
   if (recurring && fecha) {
     initial = { ...initial, date: fecha, notes: recurring.notes ?? "" };
+  }
+  // R-MOV-44: el alta de movimiento abre el cobro con la fecha y las notas ya escritas.
+  if (!source && !recurring) {
+    initial = { ...initial, date: fecha && isValidDate(fecha) ? fecha : initial.date, notes: notas?.trim() ?? initial.notes };
   }
   const expenses = await listSourceExpenses(id);
 
