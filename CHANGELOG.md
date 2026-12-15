@@ -5,6 +5,10 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+### Añadido
+
+- IBI como tipo de servicio del inmueble: `propertyTax` se suma a los tipos de contrato de servicio (R-SRV-07) y a los suministros repercutibles al inquilino (R-ALQ-19), con etiqueta "IBI" en los formularios y en el asunto del recibo informal; la migración `0019` amplía el CHECK `service_contract_type_check` sin tocar datos (#251)
+
 ### Cambiado
 
 - El CI decide qué ejecutar según los ficheros del PR: si solo cambian docs, skills, hooks o sus tests no corren lint, typecheck, tests unitarios ni e2e (Markdown y enlaces solo si cambia un `.md`); cualquier otro fichero cuenta como código de la app; además los tres workflows pasan de runner autoalojado a `ubuntu-latest` (#256)
