@@ -5,6 +5,10 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+### Cambiado
+
+- El CI decide qué ejecutar según los ficheros del PR: si solo cambian docs, skills, hooks o sus tests no corren lint, typecheck, tests unitarios ni e2e (Markdown y enlaces solo si cambia un `.md`); cualquier otro fichero cuenta como código de la app; además los tres workflows pasan de runner autoalojado a `ubuntu-latest` (#256)
+
 ## [0.5.0] - 2026-11-16
 
 ### Cambiado

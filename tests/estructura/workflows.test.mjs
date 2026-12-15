@@ -87,24 +87,37 @@ test('ci: acciones fijadas por SHA', () => {
   }
 });
 
-// #221: todos los jobs corren en el runner autoalojado.
+// Todos los jobs corren en los runners alojados por GitHub.
 for (const f of ['ci', 'deploy-dev', 'deploy-prod']) {
-  test(`${f}: todos los jobs usan el runner autoalojado`, () => {
+  test(`${f}: todos los jobs usan ubuntu-latest`, () => {
     const wf = leer(`.github/workflows/${f}.yml`);
     const runs = wf.split('\n').filter((l) => /^\s+runs-on:/.test(l));
     assert.ok(runs.length > 0);
     for (const l of runs) {
-      assert.match(l, /runs-on: \[self-hosted, portal-pisos\]/, l);
+      assert.match(l, /runs-on: ubuntu-latest\s*$/, l);
     }
   });
 }
 
-test('ci: e2e usa puertos aleatorios y no instala dependencias del sistema', () => {
+test('ci: e2e usa puertos aleatorios e instala las dependencias de Chromium', () => {
   const ci = leer('.github/workflows/ci.yml');
   const e = job(ci, 'e2e');
   assert.match(e, /ports:\s*\n\s+- 5432\s*\n/);
   assert.match(e, /job\.services\.postgres\.ports\['5432'\]/);
-  assert.doesNotMatch(ci, /install-deps|--with-deps/);
+  assert.match(ci, /install --with-deps chromium/);
+  assert.match(ci, /install-deps chromium/);
+});
+
+test('ci: calidad y e2e dependen de la detección de cambios', () => {
+  const ci = leer('.github/workflows/ci.yml');
+  assert.match(job(ci, 'calidad'), /needs: cambios/);
+  const e = job(ci, 'e2e');
+  assert.match(e, /needs: cambios/);
+  assert.match(e, /if: needs\.cambios\.outputs\.app == 'true'/);
+  for (const paso of ['Lint', 'Typecheck', 'Tests unitarios']) {
+    const re = new RegExp(`name: ${paso}\\n\\s+if: needs\\.cambios\\.outputs\\.app == 'true'`);
+    assert.match(job(ci, 'calidad'), re, paso);
+  }
 });
 
 test('ci: el build de docker depende de la detección de cambios', () => {

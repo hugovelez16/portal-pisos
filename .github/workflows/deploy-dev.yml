@@ -21,7 +21,7 @@ env:
 
 jobs:
   version:
-    runs-on: [self-hosted, portal-pisos]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -37,7 +37,7 @@ jobs:
 
   build:
     needs: version
-    runs-on: [self-hosted, portal-pisos]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
@@ -90,7 +90,7 @@ jobs:
 
   tag:
     needs: [version, build]
-    runs-on: [self-hosted, portal-pisos]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
@@ -111,7 +111,7 @@ jobs:
   # repetir solo desde "Re-run failed jobs" sin volver a construir las imágenes.
   deploy:
     needs: [version, build, tag]
-    runs-on: [self-hosted, portal-pisos]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: {}
     env:

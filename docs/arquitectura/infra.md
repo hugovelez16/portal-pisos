@@ -92,41 +92,33 @@ imagen tools) y `gateway`. El gateway y el backup son imágenes propias
 ficheros del repo. Komodo hace pull de GHCR con un token que tiene el
 permiso `read:packages`.
 
-## Runner autoalojado de GitHub Actions
+## Runners de GitHub Actions
 
-Los tres workflows (`ci`, `deploy-dev` y `deploy-prod`) corren en un runner
-autoalojado para no gastar los 2.000 minutos mensuales de Actions.
+Los tres workflows (`ci`, `deploy-dev` y `deploy-prod`) corren en los runners
+alojados por GitHub (`runs-on: ubuntu-latest`). Antes usaban un runner
+autoalojado (`[self-hosted, portal-pisos]`, VM `gh-runner-01`), ya retirado de
+los workflows.
 
-| Dato | Valor |
-|---|---|
-| Máquina | VM `gh-runner-01` en Proxmox |
-| Instancias | 2 del runner en la misma VM, así que hay dos jobs a la vez como máximo |
-| Etiquetas | `self-hosted`, `linux`, `x64`, `portal-pisos` |
-| `runs-on` | `[self-hosted, portal-pisos]` en todos los jobs |
-
-El runner tiene Docker y las dependencias del sistema de Chromium; Node 22 lo
-instala `actions/setup-node`. Los workflows no usan `sudo`: Playwright solo descarga el navegador
-(`npx playwright install chromium`, sin `--with-deps`).
-
-Como dos E2E pueden coincidir en la VM, el Postgres del servicio se publica en
-un puerto aleatorio del host (`job.services.postgres.ports['5432']`) y la app
-de prueba usa otro puerto libre. El runner es persistente: los jobs que hacen
-`docker login` cierran sesión al terminar (`docker logout ghcr.io`) y no dejan
-secretos fuera del workspace.
+Los runners alojados traen Docker y Node; `actions/setup-node` fija Node 22.
+Playwright instala el navegador con sus dependencias del sistema
+(`--with-deps` o `install-deps`). Cada job parte de una máquina limpia, así que
+no queda sesión de `docker login` entre ejecuciones. Los minutos de Actions de
+un repo privado son limitados (2.000 al mes en el plan gratuito).
 
 Para ahorrar trabajo:
 
 - `calidad` junta los tests de hooks, markdownlint, enlaces, lint, typecheck y
   tests unitarios en un solo job.
+- El job `cambios` calcula qué ejecutar. Si el PR solo toca `docs/`,
+  `.claude/`, `.githooks/`, `scripts/`, plantillas de GitHub, tests de hooks y
+  estructura o ficheros `.md` de la raíz, `calidad` solo corre los tests de
+  hooks y estructura (más Markdown y enlaces si cambia un `.md`) y `e2e` se
+  omite. Cualquier otro fichero cuenta como código de la app.
 - El job `docker` del CI solo corre si el PR cambia `Dockerfile*`, `gateway/**`,
   `deploy/**`, `package.json` o `package-lock.json` (lo decide el job
   `cambios`). Un job omitido cuenta como superado.
 - `deploy-dev` no se ejecuta si la fusión solo cambia `docs/**`, `**/*.md` o
   `.github/ISSUE_TEMPLATE/**`.
-
-El repositorio debe seguir siendo **privado** mientras use un runner
-autoalojado: en un repo público, el código de un PR externo correría en la VM.
-Mientras sea privado, solo quien tiene acceso al repo lanza código en ella.
 
 ## Workflows de deploy
 

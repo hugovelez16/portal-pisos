@@ -16,7 +16,7 @@ jobs:
   # arranque del runner y una sola instalación de npm.
   calidad:
     needs: cambios
-    runs-on: [self-hosted, portal-pisos]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -52,7 +52,7 @@ jobs:
   e2e:
     needs: cambios
     if: needs.cambios.outputs.app == 'true'
-    runs-on: [self-hosted, portal-pisos]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
       postgres:
@@ -114,11 +114,13 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      # Las dependencias del sistema de Chromium ya están en la VM del runner
-      # (no hay sudo): solo se descarga el navegador.
+      # Las dependencias del sistema no van en la caché: se instalan siempre.
       - name: Instalar Chromium de Playwright
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install chromium
+        run: npx playwright install --with-deps chromium
+      - name: Dependencias del sistema de Chromium
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - name: E2E
         run: npm run test:e2e
 
@@ -126,7 +128,7 @@ jobs:
   # fichero que no sea claramente de documentación, skills o hooks cuenta como
   # código de la app. Un job saltado cuenta como superado.
   cambios:
-    runs-on: [self-hosted, portal-pisos]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       app: ${{ steps.filtro.outputs.app }}
@@ -163,7 +165,7 @@ jobs:
     name: docker (${{ matrix.imagen }})
     needs: cambios
     if: needs.cambios.outputs.docker == 'true'
-    runs-on: [self-hosted, portal-pisos]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
