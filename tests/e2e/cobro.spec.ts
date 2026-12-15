@@ -49,13 +49,24 @@ async function newLease(page: Page, path: string, tenant: string, rent: string, 
   return href!.split("/")[4]!;
 }
 
-async function newExpense(page: Page, v: { amount: string; date: string; property: string; category: string }) {
+/** Crea un contrato de servicio del tipo y proveedor indicados en el inmueble. */
+async function newServiceContract(page: Page, path: string, type: string, provider: string) {
+  await page.goto(`${path}?pestana=servicios`, { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Añadir contrato de servicio" }).first().click();
+  await chooseOption(page.getByLabel("Tipo de servicio"), type);
+  await page.getByLabel("Proveedor").fill(provider);
+  await page.getByRole("button", { name: "Guardar contrato" }).click();
+  await expect(page).toHaveURL(/pestana=servicios/);
+}
+
+async function newExpense(page: Page, v: { amount: string; date: string; property: string; category: string; contract?: string }) {
   await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
   await page.getByText("Gasto", { exact: true }).first().click();
   await page.getByLabel("Importe (€)").fill(v.amount);
   await page.getByLabel("Fecha").fill(v.date);
   await chooseOption(page.getByLabel("Inmueble"), v.property);
   await chooseOption(page.getByLabel("Categoría"), v.category);
+  if (v.contract) await chooseOption(page.getByLabel("Contrato de servicio (opcional)"), v.contract);
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
 }
@@ -139,6 +150,55 @@ test("cobro con lineas: alta, total, duplicado sin factura y borrado del gasto d
   await page.getByRole("link", { name: /^Ver Alquiler/ }).first().click();
   await page.getByRole("link", { name: "Editar", exact: true }).click();
   await expect(page.getByLabel("Factura de origen 1")).toHaveText("Sin factura");
+});
+
+// R-MOV-45, R-MOV-46, R-MOV-47, R-MOV-33, R-MOV-34
+test("la lista marca los gastos repercutidos y el filtro Sin repercutir", async ({ page }) => {
+  test.slow();
+  await newUser(page, "repercutido");
+  const path = await newProperty(page, "Piso Repercutido");
+  await newLease(page, path, "Marta Gil", "600", ["Luz"]);
+  await newServiceContract(page, path, "Luz", "Iberdrola");
+  await newServiceContract(page, path, "Comunidad", "Administración");
+  await newExpense(page, { amount: "52", date: iso(-5), property: "Piso Repercutido", category: "Luz", contract: "Luz - Iberdrola" });
+  await newExpense(page, { amount: "30", date: iso(-4), property: "Piso Repercutido", category: "Luz", contract: "Luz - Iberdrola" });
+  await newExpense(page, { amount: "60", date: iso(-3), property: "Piso Repercutido", category: "Comunidad", contract: "Comunidad - Administración" });
+
+  // R-MOV-47: solo los gastos de un tipo que el piso repercute; la comunidad nunca sale.
+  await page.goto("/movimientos?repercusion=sin", { waitUntil: "networkidle" });
+  await expect(page.getByText("-52,00 €")).toBeVisible();
+  await expect(page.getByText("-30,00 €")).toBeVisible();
+  await expect(page.getByText("-60,00 €")).toHaveCount(0);
+
+  // R-MOV-45, R-MOV-46: una linea de 40 que cita el gasto de 52.
+  await page.goto(`${path}?pestana=alquiler`, { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Registrar cobro de Marta Gil" }).click();
+  await page.getByRole("button", { name: "Añadir suministro" }).click();
+  await page.getByLabel("Importe del suministro 1 (€)").fill("40");
+  await chooseOption(page.getByLabel("Factura de origen 1"), /52,00/, false);
+  await page.getByRole("button", { name: "Guardar cobro" }).click();
+  await expect(page).toHaveURL(/pestana=movimientos$/);
+
+  await page.goto("/movimientos", { waitUntil: "networkidle" });
+  await expect(page.getByText("Repercutido 40,00 € de 52,00 €")).toBeVisible();
+  await expect(page.getByText(/^Repercutido [0-9]/)).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Ver cobro" })).toHaveCount(1);
+
+  // R-MOV-47: el gasto ya citado deja de salir; queda el de 30.
+  await page.goto("/movimientos?repercusion=sin", { waitUntil: "networkidle" });
+  await expect(page.getByText("-30,00 €")).toBeVisible();
+  await expect(page.getByText("-52,00 €")).toHaveCount(0);
+
+  // R-MOV-34: borrar el cobro quita la marca sin migracion y el gasto vuelve al filtro.
+  await page.goto("/movimientos", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: /^Ver Alquiler/ }).click();
+  await page.getByRole("link", { name: "Editar", exact: true }).click();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Borrar" }).click();
+  await expect(page).toHaveURL(/\/movimientos$/);
+  await expect(page.getByText(/^Repercutido [0-9]/)).toHaveCount(0);
+  await page.goto("/movimientos?repercusion=sin", { waitUntil: "networkidle" });
+  await expect(page.getByText("-52,00 €")).toBeVisible();
 });
 
 // R-MOV-35, R-ALQ-19

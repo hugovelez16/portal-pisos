@@ -1,14 +1,21 @@
-import { and, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { category, lease, leaseTenant, property, serviceContract, tenant, transaction } from "@/server/db/schema";
+import { category, lease, leaseTenant, property, rentCollectionLine, serviceContract, tenant, transaction } from "@/server/db/schema";
+import { summarizePassThrough, type PassThroughSummary } from "@/domain/pass-through";
 import type { TransactionCsvRow } from "@/domain/transaction-csv";
 import { SERVICE_TYPE_LABELS } from "@/lib/labels";
 import type { TransactionFilters } from "./schema";
 
 export type Transaction = typeof transaction.$inferSelect;
-export type TransactionRow = Transaction & { propertyAlias: string; categoryName: string; propertyArchived: boolean };
+export type TransactionRow = Transaction & {
+  propertyAlias: string;
+  categoryName: string;
+  propertyArchived: boolean;
+  /** R-MOV-45, R-MOV-46: lo repercutido y los cobros que citan este gasto; `null` si ninguna linea lo cita. */
+  passThrough: PassThroughSummary | null;
+};
 
 function filterConditions(ownerId: string, filters: TransactionFilters): SQL[] {
   const conditions: SQL[] = [eq(transaction.ownerId, ownerId)];
@@ -17,7 +24,55 @@ function filterConditions(ownerId: string, filters: TransactionFilters): SQL[] {
   if (filters.tipo) conditions.push(eq(transaction.kind, filters.tipo));
   if (filters.desde) conditions.push(gte(transaction.date, filters.desde));
   if (filters.hasta) conditions.push(lte(transaction.date, filters.hasta));
+  if (filters.repercusion === "sin") conditions.push(unpassedExpenseCondition(ownerId));
   return conditions;
+}
+
+/**
+ * R-MOV-47: gasto con contrato de servicio cuyo tipo repercute algun contrato de alquiler del mismo
+ * inmueble y que ninguna linea cita. Contratos y lineas se acotan por `owner_id` (ADR-0002).
+ */
+function unpassedExpenseCondition(ownerId: string): SQL {
+  return sql`${transaction.kind} = 'expense'
+    and ${transaction.serviceContractId} is not null
+    and exists (
+      select 1 from ${serviceContract} sc
+      inner join ${lease} l on l.property_id = ${transaction.propertyId} and l.owner_id = ${ownerId}
+      where sc.id = ${transaction.serviceContractId} and sc.owner_id = ${ownerId}
+        and sc.service_type = any(l.pass_through_service_types)
+    )
+    and not exists (
+      select 1 from ${rentCollectionLine} rcl
+      inner join ${transaction} cobro on cobro.id = rcl.transaction_id and cobro.owner_id = ${ownerId}
+      where rcl.source_expense_id = ${transaction.id}
+    )`;
+}
+
+type PassThroughRow = { expenseId: string; collectionId: string; amountCents: number };
+
+/**
+ * R-MOV-45, R-MOV-46, R-MOV-02: lo repercutido por gasto. Las lineas no llevan `owner_id`: se acotan
+ * por el del cobro que las contiene, que sale de la sesion.
+ */
+export async function listPassThroughByExpense(expenseIds: string[]): Promise<Map<string, PassThroughSummary>> {
+  if (expenseIds.length === 0) return new Map();
+  const actor = await requireUser();
+  const rows: PassThroughRow[] = await getDb()
+    .select({
+      expenseId: sql<string>`${rentCollectionLine.sourceExpenseId}`,
+      collectionId: rentCollectionLine.transactionId,
+      amountCents: rentCollectionLine.amountCents,
+    })
+    .from(rentCollectionLine)
+    .innerJoin(transaction, eq(transaction.id, rentCollectionLine.transactionId))
+    .where(
+      and(
+        eq(transaction.ownerId, actor.id),
+        eq(rentCollectionLine.lineType, "passThrough"),
+        inArray(rentCollectionLine.sourceExpenseId, expenseIds),
+      ),
+    );
+  return summarizePassThrough(rows);
 }
 
 /** R-MOV-02: toda lectura filtra por el `owner_id` de la sesion; nunca llega del cliente. */
@@ -40,11 +95,15 @@ export async function listTransactions(
     .where(and(...conditions))
     .orderBy(desc(transaction.date), desc(transaction.createdAt))
     .limit(filters.limit ?? 500);
+  const passThrough = await listPassThroughByExpense(
+    rows.filter((row) => row.transaction.kind === "expense").map((row) => row.transaction.id),
+  );
   return rows.map((row) => ({
     ...row.transaction,
     propertyAlias: row.propertyAlias,
     categoryName: row.categoryName,
     propertyArchived: row.propertyArchived !== null,
+    passThrough: passThrough.get(row.transaction.id) ?? null,
   }));
 }
 

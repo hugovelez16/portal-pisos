@@ -77,6 +77,8 @@ export const filtersSchema = z.object({
   tipo: z.enum(["income", "expense"]).optional().catch(undefined),
   desde: z.string().refine(isValidDate).optional().catch(undefined),
   hasta: z.string().refine(isValidDate).optional().catch(undefined),
+  // R-MOV-47: "sin" lista los gastos que se deberian repercutir y ninguna linea cita.
+  repercusion: z.literal("sin").optional().catch(undefined),
 });
 export type TransactionFilters = z.output<typeof filtersSchema>;
 
@@ -88,5 +90,6 @@ export function parseFilters(raw: Record<string, string | undefined>): Transacti
     tipo: raw.tipo || undefined,
     desde: raw.desde || undefined,
     hasta: raw.hasta || undefined,
+    repercusion: raw.repercusion || undefined,
   });
 }
