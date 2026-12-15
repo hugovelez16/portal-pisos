@@ -1,9 +1,8 @@
 # Alquiler: inquilino (`Tenant`) y contrato de alquiler (`Lease`)
 
-Estado: reglas de F1 (issues #5 y #50). Sale de las secciones "Inquilino" y
-"Contrato de alquiler" de `borrador-modelo.md`, de sus decisiones Q1, Q2, P2,
-P7 y P8, de ADR-0002, ADR-0004 y ADR-0005, de las reglas de `inmueble.md` y de
-las decisiones del usuario (2026-11-10).
+Estado: reglas de F1 (issues #5 y #50), de `borrador-modelo.md` (Q1, Q2, P2,
+P7 y P8), ADR-0002, ADR-0004, ADR-0005, `inmueble.md` y decisiones del usuario
+(2026-11-10). Estancias de precio total: #248.
 
 Un inquilino es una persona de la agenda de inquilinos del usuario. Un
 contrato de alquiler une un inmueble (`Property`) con su inquilino titular,
@@ -39,7 +38,8 @@ reglas van en sus ficheros.
 | Fecha de inicio | `startDate` | fecha | Sí | Sin hora |
 | Fecha de fin | `endDate` | fecha | Sí | Sin hora; fin pactado |
 | Fecha de rescisión | `terminationDate` | fecha | No | Sin hora (R-ALQ-31) |
-| Renta base | `baseRent` | importe en EUR | Sí | Siempre mensual (R-ALQ-33) |
+| Modo de precio | `priceMode` | `monthly` o `total` | Sí | R-EST-01 |
+| Renta base | `baseRent` | importe en EUR | Sí | Mensual o precio total de la estancia (R-ALQ-33) |
 | Fianza | `depositAmount` | importe en EUR | No | R-ALQ-34 |
 | Suministros repercutidos | `passThroughServiceTypes` | lista de `ServiceType` | No | Vacía si no se repercute nada |
 | Enlaces | `links` | lista de enlaces | No | PDF firmado (R-ENL-01) |
@@ -112,8 +112,9 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   nuevo con el mismo inquilino es un `Lease` nuevo.
 - **R-ALQ-32.** Un inmueble admite contratos con fechas solapadas (alquiler
   por habitaciones); los resúmenes suman todos.
-- **R-ALQ-33.** `baseRent` es siempre mensual. La actualización anual se hace
-  editando `baseRent`; en v1 no hay actualización automática.
+- **R-ALQ-33.** `baseRent` es mensual si `priceMode` = `monthly`, y el precio
+  total de la estancia si es `total` (R-EST-02). La actualización anual se
+  hace editando `baseRent`; no es automática.
 - **R-ALQ-34.** `depositAmount`, si tiene valor, es un importe en EUR mayor
   que 0 con 2 decimales como máximo.
 - **R-ALQ-15.** No se puede crear un contrato en un inmueble archivado
@@ -195,5 +196,5 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - Glosario: `docs/producto/glosario.md`.
 - Inmueble: `docs/dominio/inmueble.md` (R-INM-07 a R-INM-09, R-INM-23 a
   R-INM-25 y R-INM-27).
-- Relacionados: `contrato-servicio.md`, `contacto.md`, `movimiento.md` y
+- Relacionados: `alquiler-estancias.md`, `contrato-servicio.md`, `contacto.md`, `movimiento.md` y
   `usuario.md` en `docs/dominio/`.
