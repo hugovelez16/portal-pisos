@@ -143,7 +143,8 @@ test("un inmueble archivado no admite movimientos nuevos y los suyos son de solo
   await expect(page.getByText("Archivado", { exact: true })).toBeVisible();
 
   await page.goto("/movimientos", { waitUntil: "networkidle" });
-  await expect(page.getByText("Solo lectura")).toBeVisible();
+  // El estado es una columna secundaria: en movil se oculta, pero sigue en la fila.
+  await expect(page.getByRole("row").filter({ hasText: "Agua" })).toContainText("Solo lectura");
   await expect(page.getByRole("link", { name: /Ver Agua/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Duplicar Agua/ })).toHaveCount(0);
 });
@@ -174,7 +175,7 @@ test("categorias propias: nombre unico, renombrar, borrar y archivar", async ({ 
   await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
   await fillTransaction(page, { kind: "Gasto", amount: "20", date: "2026-11-02", property: "Piso Uno", category: "Jardinería" });
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
-  await expect(page.locator("li", { hasText: "Jardinería" })).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "Jardinería" })).toBeVisible();
 
   await page.goto("/ajustes/categorias", { waitUntil: "networkidle" });
   page.once("dialog", (dialog) => dialog.accept());
@@ -295,4 +296,37 @@ test("un movimiento con dos enlaces los lista por nombre y abre uno", async ({ p
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
   await expect(page.getByRole("link", { name: "Abrir justificante" })).toHaveAttribute("href", "https://example.com/poliza.pdf");
+});
+
+// Lista en tabla (#254): la fila entera abre el detalle, con teclado, sin que Duplicar la dispare ni haya desbordamiento horizontal.
+test("la fila de la lista de movimientos abre el detalle con clic y con teclado", async ({ page }) => {
+  await newUser(page, "tabla");
+  await newProperty(page, "Piso Tabla");
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await fillTransaction(page, { kind: "Gasto", amount: "41", date: "2026-11-05", property: "Piso Tabla", category: "Luz" });
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page.getByText("-41,00 €")).toBeVisible();
+
+  await page.goto("/movimientos", { waitUntil: "networkidle" });
+  await expect(page.getByRole("columnheader", { name: "Importe" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Fecha" })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  // Clic en la celda del importe (no en el enlace) abre el detalle.
+  // El enlace estirado cubre la celda, asi que se pulsa por coordenadas como lo haria una persona.
+  const box = await page.getByRole("cell", { name: "-41,00 €" }).boundingBox();
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await expect(page).toHaveURL(/\/movimientos\/[0-9a-f-]{36}$/);
+
+  // Teclado: Tab hasta el enlace de la fila y Enter.
+  await page.goto("/movimientos", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: /Ver Luz/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/movimientos\/[0-9a-f-]{36}$/);
+
+  // Duplicar no dispara la navegacion de la fila.
+  await page.goto("/movimientos", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: /Duplicar Luz/ }).click();
+  await expect(page).toHaveURL(/\/movimientos\/nuevo\?duplicar=/);
 });
