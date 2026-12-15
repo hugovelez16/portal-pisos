@@ -41,6 +41,12 @@ una parte del precio y la app dice cuánto queda por cobrar.
   (R-ALQ-36) y el borrado (R-ALQ-35) no cambian.
 - **R-EST-11.** Toda consulta de cobros y de queda por cobrar filtra por el
   `owner_id` de la sesión (ADR-0002).
+- **R-EST-12.** El listado de inquilinos ofrece el filtro "Con contrato
+  vigente": los inquilinos no archivados (R-ALQ-28, R-ALQ-29) con al menos un
+  contrato vigente hoy (R-ALQ-13, R-ALQ-14, R-ALQ-31). Cada uno se muestra con
+  el inmueble y las fechas de inicio y de fin efectiva de sus contratos
+  vigentes. No cambia el significado de la pestaña "Activos" (no archivado).
+  Filtra por `owner_id` de la sesión (R-ALQ-03).
 
 ## Casos límite
 
@@ -57,6 +63,8 @@ una parte del precio y la app dice cuánto queda por cobrar.
 | Queda por cobrar de un contrato `monthly` | No existe | R-EST-08 |
 | Contrato `total` en el resumen de renta mensual | No suma | R-EST-10 |
 | Contrato de otro usuario | Falla como "no existe" | R-EST-11 |
+| Inquilino con contrato solo futuro o finalizado | No sale en "Con contrato vigente" | R-EST-12 |
+| Inquilino archivado con contrato vigente | No sale en "Con contrato vigente" | R-EST-12 |
 
 ## Referencias
 

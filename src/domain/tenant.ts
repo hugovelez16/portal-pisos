@@ -1,6 +1,7 @@
 /**
  * Reglas de Inquilino (docs/dominio/alquiler.md). Funciones puras: sin I/O.
  */
+import { isLeaseActive } from "./lease";
 import type { Decision } from "./property";
 
 export { normalizeOptionalText, normalizeText } from "./property";
@@ -67,4 +68,20 @@ export function canUnarchiveTenant(tenant: ArchivableTenant): Decision<"not-arch
 /** R-ALQ-29: un inquilino archivado no se elige como titular de un contrato nuevo. */
 export function canBeLeaseHolder(tenant: ArchivableTenant): boolean {
   return tenant.archivedAt === null;
+}
+
+/**
+ * R-EST-12: agrupa por inquilino los contratos vigentes hoy (R-ALQ-13, R-ALQ-14, R-ALQ-31); el
+ * inquilino sin ninguno no aparece. Conserva el orden de entrada.
+ */
+export function groupActiveLeasesByTenant<T extends { tenantId: string; startDate: string; endDate: string; terminationDate: string | null }>(
+  rows: readonly T[],
+  today: string,
+): Map<string, T[]> {
+  const grouped = new Map<string, T[]>();
+  for (const row of rows) {
+    if (!isLeaseActive(row, today)) continue;
+    grouped.set(row.tenantId, [...(grouped.get(row.tenantId) ?? []), row]);
+  }
+  return grouped;
 }
