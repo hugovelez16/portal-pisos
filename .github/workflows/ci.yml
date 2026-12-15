@@ -146,8 +146,8 @@ jobs:
         run: |
           git diff --name-only "${BASE_SHA}...${HEAD_SHA}" > cambiados.txt
           # Ficheros que no afectan a la app: docs, skills y agentes de Claude,
-          # hooks de git y sus tests, plantillas de GitHub y scripts de flujo.
-          sin_app='^(docs/|\.claude/|\.githooks/|tests/(hooks|estructura)/|\.github/(ISSUE_TEMPLATE/|pull_request_template\.md)|scripts/|[^/]*\.md$)'
+          # hooks de git y sus tests, plantillas de GitHub y scripts de shell de flujo.
+          sin_app='^(docs/|\.claude/|\.githooks/|tests/(hooks|estructura)/|\.github/(ISSUE_TEMPLATE/|pull_request_template\.md)|scripts/[^/]*\.sh$|[^/]*\.md$)'
           if grep -Evq "${sin_app}" cambiados.txt; then app=true; else app=false; fi
           if grep -Eq '\.md$|^\.github/lychee\.toml$|^\.markdownlint' cambiados.txt; then md=true; else md=false; fi
           if grep -Eq '^(Dockerfile[^/]*|gateway/|deploy/|package\.json$|package-lock\.json$)' cambiados.txt; then docker=true; else docker=false; fi

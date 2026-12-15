@@ -110,7 +110,7 @@ Para ahorrar trabajo:
 - `calidad` junta los tests de hooks, markdownlint, enlaces, lint, typecheck y
   tests unitarios en un solo job.
 - El job `cambios` calcula qué ejecutar. Si el PR solo toca `docs/`,
-  `.claude/`, `.githooks/`, `scripts/`, plantillas de GitHub, tests de hooks y
+  `.claude/`, `.githooks/`, `scripts/*.sh`, plantillas de GitHub, tests de hooks y
   estructura o ficheros `.md` de la raíz, `calidad` solo corre los tests de
   hooks y estructura (más Markdown y enlaces si cambia un `.md`) y `e2e` se
   omite. Cualquier otro fichero cuenta como código de la app.
