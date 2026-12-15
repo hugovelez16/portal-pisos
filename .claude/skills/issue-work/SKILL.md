@@ -1,7 +1,6 @@
 ---
 name: issue-work
 description: Lleva una issue de principio a fin dentro de su worktree - lee la issue y el contexto que cita, implementa con TDD, verifica, pasa el subagente reviewer, hace commit, push y PR a develop con Closes #n, y hace squash merge a develop solo si los checks están en verde y el reviewer da APTO. Usar con "/issue-work <n>" (lo lanza issue-start).
-disable-model-invocation: true
 ---
 
 # issue-work

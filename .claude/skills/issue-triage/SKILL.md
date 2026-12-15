@@ -1,7 +1,6 @@
 ---
 name: issue-triage
 description: Revisa el backlog de portal-pisos, completa las issues incompletas y propone pasarlas a "Listo para agente". Usar cuando el usuario pregunte qué hay pendiente, pida revisar el backlog, hacer triaje o elegir la siguiente issue.
-disable-model-invocation: true
 ---
 
 # issue-triage

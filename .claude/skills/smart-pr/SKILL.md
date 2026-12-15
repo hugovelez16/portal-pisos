@@ -1,7 +1,6 @@
 ---
 name: smart-pr
 description: Sube la rama actual (push seguro con -u, nunca --force) y abre un PR a develop con la plantilla del repo, Closes #n y la entrada de CHANGELOG. Pide confirmación antes del push. Usar con "/smart-pr".
-disable-model-invocation: true
 ---
 
 # smart-pr

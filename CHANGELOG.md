@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Cambiado
 
+- Los skills del agente (`.claude/skills/*`) pueden invocarse desde el propio agente: se quita `disable-model-invocation` para encadenar triaje, trabajo de issues y entrega sin lanzar cada comando a mano
 - Administración pasa de pestañas a subpáginas con submenú en el menú lateral (Cuentas, Comentarios y Módulos en `/admin/cuentas`, `/admin/comentarios` y `/admin/modulos`, también en el menú móvil); `/admin` y las URL antiguas `?pestana=` redirigen a su subpágina conservando los filtros (#233)
 - Capturas de la landing regeneradas con la versión v0.4.0 y la cuenta de demo con nombres de inquilinos sencillos ("Ana García López", "Juan Martínez Ruiz", "María Sánchez Pérez") (#236)
 

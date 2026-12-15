@@ -1,7 +1,6 @@
 ---
 name: release
 description: Prepara una release de portal-pisos - abre el PR develop -> main con la versión fijada y el CHANGELOG, y tras el merge del usuario abre el PR que sube develop a la siguiente versión. Nunca hace el merge a main. Usar con "/release".
-disable-model-invocation: true
 ---
 
 # release

@@ -1,7 +1,6 @@
 ---
 name: daily-sync
 description: Sincroniza el checkout principal con origin - fetch con prune, informe de ramas y worktrees, y fast-forward de develop y main. Nunca hace merge, rebase ni borra nada sin confirmación. Usar con "/daily-sync".
-disable-model-invocation: true
 ---
 
 # daily-sync
