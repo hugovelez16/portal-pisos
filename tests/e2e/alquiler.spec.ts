@@ -135,6 +135,14 @@ test("contratos: alta, solape, rescision, inquilino archivado y archivado del in
   await expect(page.getByText("Finalizado")).toBeVisible();
   await expect(page.getByText("Vigente")).toHaveCount(1);
 
+  // R-EST-12: "Con contrato vigente" lista a Marta con el inmueble y no a Carlos (contrato finalizado).
+  await page.goto("/inquilinos", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: /Con contrato vigente \(1\)/ }).click();
+  await expect(page).toHaveURL(/estado=vigentes$/);
+  await expect(page.getByText("Marta Gil")).toBeVisible();
+  await expect(page.getByText(/Piso Alquilado · /)).toBeVisible();
+  await expect(page.getByText("Carlos Ruiz")).toHaveCount(0);
+
   // Archivar al inquilino de un contrato: no se ofrece en altas nuevas (R-ALQ-29).
   await page.goto("/inquilinos", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: /Carlos Ruiz/ }).click();
@@ -195,6 +203,12 @@ test("un usuario no ve ni modifica los inquilinos ni contratos de otro", async (
   expect((await other.goto(`${path}?pestana=alquiler`))?.status()).toBe(404);
   await other.goto("/inquilinos", { waitUntil: "networkidle" });
   await expect(other.getByText("Inquilino Secreto")).toHaveCount(0);
+  // R-EST-12, R-ALQ-03: el filtro "Con contrato vigente" tampoco muestra inquilinos de otro usuario.
+  await other.goto("/inquilinos?estado=vigentes", { waitUntil: "networkidle" });
+  await expect(other.getByText("Ningún inquilino tiene un contrato vigente hoy.")).toBeVisible();
+  await expect(other.getByText("Inquilino Secreto")).toHaveCount(0);
+  await owner.goto("/inquilinos?estado=vigentes", { waitUntil: "networkidle" });
+  await expect(owner.getByText("Inquilino Secreto")).toBeVisible();
 
   // R-ALQ-05: un contrato propio con el tenantId de otro usuario falla como "no existe".
   expect((await other.goto(`${path}/alquiler/nuevo`))?.status()).toBe(404);
