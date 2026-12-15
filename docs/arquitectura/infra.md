@@ -238,6 +238,7 @@ cada stack. Los valores no se versionan.
 | `POSTGRES_USER`, `POSTGRES_DB` | Usuario y base (por defecto `app`) |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Autenticación (obligatorias) |
 | `ADMIN_EMAILS`, `AUTH_RATE_LIMIT`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Como en `.env.example` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | SMTP de los correos de verificación y recuperación (ADR-0004). Las cinco o ninguna; sin ellas no se envía nada |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Clave pública de PostHog (UE), opcional; se lee en runtime. Sin ella no se carga |
 | `APP_PORT`, `APP_BIND`, `GATEWAY_TRUSTED_PROXIES` | Puerto, IP de publicación (por defecto `0.0.0.0`) y proxies del gateway |
 | `BACKUP_USER` | Solo prod. uid:gid del backup (por defecto `70:70`) |
