@@ -7,12 +7,19 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Cambiado
 
+- El CI decide qué ejecutar según los ficheros del PR: si solo cambian docs, skills, hooks o sus tests no corren lint, typecheck, tests unitarios ni e2e (Markdown y enlaces solo si cambia un `.md`); cualquier otro fichero cuenta como código de la app; además los tres workflows pasan de runner autoalojado a `ubuntu-latest` (#256)
 - Los skills del agente (`.claude/skills/*`) pueden invocarse desde el propio agente: se quita `disable-model-invocation` para encadenar triaje, trabajo de issues y entrega sin lanzar cada comando a mano (#255)
+
+## [0.5.0] - 2026-11-16
+
+### Cambiado
+
 - Administración pasa de pestañas a subpáginas con submenú en el menú lateral (Cuentas, Comentarios y Módulos en `/admin/cuentas`, `/admin/comentarios` y `/admin/modulos`, también en el menú móvil); `/admin` y las URL antiguas `?pestana=` redirigen a su subpágina conservando los filtros (#233)
 - Capturas de la landing regeneradas con la versión v0.4.0 y la cuenta de demo con nombres de inquilinos sencillos ("Ana García López", "Juan Martínez Ruiz", "María Sánchez Pérez") (#236)
 
 ### Corregido
 
+- `bin/orca-setup` ya no asigna a un worktree un puerto que otro worktree hermano tiene en su `.env` aunque no esté levantado, y el test de puertos distintos de `tests/estructura/orca.test.mjs` deja de fallar al azar en el runner (#239)
 - Mejora de seguridad: reenviar la verificación, recuperar la contraseña y fijar la contraseña nueva tienen ahora un límite por conexión (10 correos por hora y 20 cambios de contraseña por hora desde la misma IP), además del límite por email; superado, no se envía nada y se muestra el aviso de límite; los contadores están en memoria y se reinician con cada despliegue; regla `R-USR-68` (#241)
 - En Administración, Módulos, al guardar un módulo el desplegable "Estado" y el resto de campos muestran lo guardado sin recargar (React 19 reiniciaba el formulario al volver la acción); con un error de validación se conserva lo escrito y se ve el aviso; el formulario se envía con `onSubmit` y se remonta por los valores guardados de la fila, con test e2e en `tests/e2e/modulos.spec.ts` (#232)
 - El e2e de aislamiento de cobros (`tests/e2e/cobro.spec.ts`) se marca con `test.slow()` para no agotar el timeout en el runner autoalojado; sigue comprobando las mismas reglas y aserciones, sin subir el timeout global (#230)
