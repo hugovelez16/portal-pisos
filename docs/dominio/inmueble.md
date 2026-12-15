@@ -106,7 +106,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 - **R-INM-27.** Cuando se elimina la cuenta de un usuario, se borran todos
   sus inmuebles con sus contratos y movimientos; R-INM-14 no aplica.
   Bloquear la cuenta no borra ni modifica sus inmuebles. El detalle de
-  cuentas está en `usuario.md` (R-USR-25).
+  cuentas está en `cuenta-datos.md` (R-USR-25).
 
 - **R-INM-28.** `streetType` es uno de la lista cerrada de tipos de vía
   habituales en España (calle, avenida, plaza, paseo, camino, ronda,
