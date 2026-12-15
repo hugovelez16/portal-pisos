@@ -97,6 +97,9 @@ Pon también:
 - `ADMIN_EMAILS`: tu email (R-USR-35). Sin él nadie es admin.
 - `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`: solo si activas Google. Las
   dos o ninguna.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM`: el SMTP
+  que envía los correos de verificación y recuperación. Las cinco o ninguna;
+  sin ellas nadie recibe esos correos.
 
 `POSTGRES_PASSWORD` solo se aplica al crear el volumen. Si la cambias después,
 Postgres sigue con la antigua.
