@@ -3,6 +3,7 @@ import {
   canArchiveTenant,
   canBeLeaseHolder,
   canUnarchiveTenant,
+  groupActiveLeasesByTenant,
   isValidEmail,
   isValidPhone,
   normalizeEmail,
@@ -71,5 +72,44 @@ describe("archivado", () => {
     expect(canUnarchiveTenant({ archivedAt: null })).toEqual({ ok: false, reason: "not-archived" });
     expect(canBeLeaseHolder({ archivedAt: new Date() })).toBe(false);
     expect(canBeLeaseHolder({ archivedAt: null })).toBe(true);
+  });
+});
+
+describe("groupActiveLeasesByTenant", () => {
+  const TODAY = "2026-11-11";
+  const row = (tenantId: string, startDate: string, endDate: string, terminationDate: string | null = null) => ({
+    tenantId,
+    leaseId: `${tenantId}-${startDate}`,
+    startDate,
+    endDate,
+    terminationDate,
+  });
+
+  // R-EST-12, R-ALQ-13
+  it("incluye al inquilino con un contrato vigente hoy, extremos incluidos", () => {
+    const grouped = groupActiveLeasesByTenant([row("a", "2026-11-11", "2027-01-01"), row("b", "2026-01-01", "2026-11-11")], TODAY);
+    expect([...grouped.keys()]).toEqual(["a", "b"]);
+  });
+  // R-EST-12, R-ALQ-14
+  it("excluye el contrato que empieza despues de hoy", () => {
+    expect(groupActiveLeasesByTenant([row("a", "2026-11-12", "2027-01-01")], TODAY).size).toBe(0);
+  });
+  // R-EST-12, R-ALQ-13
+  it("excluye el contrato finalizado", () => {
+    expect(groupActiveLeasesByTenant([row("a", "2025-01-01", "2026-11-10")], TODAY).size).toBe(0);
+  });
+  // R-EST-12, R-ALQ-31
+  it("usa la fecha de fin efectiva: una rescision pasada lo excluye", () => {
+    expect(groupActiveLeasesByTenant([row("a", "2026-01-01", "2027-01-01", "2026-11-10")], TODAY).size).toBe(0);
+    expect(groupActiveLeasesByTenant([row("a", "2026-01-01", "2027-01-01", "2026-11-11")], TODAY).size).toBe(1);
+  });
+  // R-EST-12
+  it("agrupa por inquilino y deja solo los contratos vigentes", () => {
+    const grouped = groupActiveLeasesByTenant(
+      [row("a", "2025-01-01", "2026-01-01"), row("a", "2026-06-01", "2027-06-01"), row("a", "2026-07-01", "2027-07-01"), row("b", "2027-01-01", "2028-01-01")],
+      TODAY,
+    );
+    expect(grouped.get("a")?.map((r) => r.startDate)).toEqual(["2026-06-01", "2026-07-01"]);
+    expect(grouped.has("b")).toBe(false);
   });
 });

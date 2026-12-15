@@ -3,10 +3,60 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { leaseTenant, tenant } from "@/server/db/schema";
+import { groupActiveLeasesByTenant } from "@/domain/tenant";
+import { lease, leaseTenant, property, tenant } from "@/server/db/schema";
+import { todayIso } from "@/features/leases/queries";
 
 export type Tenant = typeof tenant.$inferSelect;
 export type TenantStatus = "active" | "archived";
+
+export type ActiveLease = { leaseId: string; propertyId: string; propertyAlias: string; startDate: string; endDate: string };
+export type TenantWithActiveLeases = Tenant & { activeLeases: ActiveLease[]; leaseCount?: number };
+
+/** R-EST-12, R-ALQ-03: inquilinos no archivados con contrato vigente hoy; todo filtra por `owner_id`. */
+async function loadActiveLeaseTenants(): Promise<TenantWithActiveLeases[]> {
+  const actor = await requireUser();
+  const rows = await getDb()
+    .select({
+      tenant,
+      leaseId: lease.id,
+      propertyId: property.id,
+      propertyAlias: property.alias,
+      startDate: lease.startDate,
+      endDate: lease.endDate,
+      terminationDate: lease.terminationDate,
+    })
+    .from(leaseTenant)
+    .innerJoin(tenant, and(eq(tenant.id, leaseTenant.tenantId), eq(tenant.ownerId, actor.id), isNull(tenant.archivedAt)))
+    .innerJoin(lease, and(eq(lease.id, leaseTenant.leaseId), eq(lease.ownerId, actor.id)))
+    .innerJoin(property, and(eq(property.id, lease.propertyId), eq(property.ownerId, actor.id)))
+    .where(eq(leaseTenant.ownerId, actor.id))
+    .orderBy(asc(tenant.name), asc(lease.startDate));
+  const byTenant = groupActiveLeasesByTenant(
+    rows.map((row) => ({ ...row, tenantId: row.tenant.id })),
+    todayIso(),
+  );
+  return [...byTenant.values()].map((leases) => ({
+    ...leases[0]!.tenant,
+    activeLeases: leases.map(({ leaseId, propertyId, propertyAlias, startDate, endDate, terminationDate }) => ({
+      leaseId,
+      propertyId,
+      propertyAlias,
+      startDate,
+      endDate: terminationDate ?? endDate,
+    })),
+  }));
+}
+
+/** R-EST-12: inquilinos con contrato vigente, con inmueble y fechas (fin efectiva, R-ALQ-31). */
+export async function listTenantsWithActiveLease(): Promise<TenantWithActiveLeases[]> {
+  return loadActiveLeaseTenants();
+}
+
+/** R-EST-12: numero de inquilinos con contrato vigente. */
+export async function countTenantsWithActiveLease(): Promise<number> {
+  return (await loadActiveLeaseTenants()).length;
+}
 
 /** R-ALQ-03: toda lectura filtra por el `owner_id` de la sesion; nunca llega del cliente. */
 export async function listTenants(status: TenantStatus): Promise<(Tenant & { leaseCount: number })[]> {
