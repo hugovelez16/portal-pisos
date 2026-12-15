@@ -12,6 +12,16 @@ describe("asunto propuesto del recibo informal", () => {
     ).toBe("Renta noviembre 2026 + agua repercutida");
   });
 
+  // R-RCB-06, R-ALQ-19
+  it("renta con IBI repercutido", () => {
+    expect(
+      proposeSubject("2026-11-03", [
+        { lineType: "baseRent", serviceType: null },
+        { lineType: "passThrough", serviceType: "propertyTax" },
+      ]),
+    ).toBe("Renta noviembre 2026 + IBI repercutido");
+  });
+
   // R-RCB-06
   it("solo renta", () => {
     expect(proposeSubject("2026-01-15", [{ lineType: "baseRent", serviceType: null }])).toBe("Renta enero 2026");
