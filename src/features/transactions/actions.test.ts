@@ -83,6 +83,66 @@ describe("enlace de un movimiento con un contrato de servicio", () => {
   });
 });
 
+describe("vincular un movimiento a un contrato de alquiler al crearlo", () => {
+  const LEASE = "88888888-8888-4888-8888-888888888888";
+  const incomeCategory = { id: CATEGORY, kind: "income", archivedAt: null };
+  function leaseForm(extra: Record<string, string> = {}): FormData {
+    const data = new FormData();
+    const values = { propertyId: PROPERTY, kind: "income", date: "2026-11-01", amount: "10", categoryId: CATEGORY, notes: "Nota", leaseId: LEASE, ...extra };
+    for (const [key, value] of Object.entries(values)) data.set(key, value);
+    return data;
+  }
+
+  // R-MOV-44: abre el cobro con contrato, inmueble, fecha y notas; no crea un ingreso sin lineas (R-MOV-15).
+  it("abre el cobro del contrato sin crear el ingreso", async () => {
+    selectResults.push([incomeCategory], [{ propertyId: PROPERTY }]);
+    await expect(createTransactionAction(null, leaseForm())).rejects.toThrow(
+      `REDIRECT /inmuebles/${PROPERTY}/alquiler/${LEASE}/cobro/nuevo?fecha=2026-11-01&notas=Nota`,
+    );
+    expect(writes).not.toHaveBeenCalled();
+  });
+  // R-MOV-03: un contrato de otro usuario se trata como inexistente.
+  it("rechaza un contrato de alquiler ajeno o inexistente", async () => {
+    selectResults.push([incomeCategory], []);
+    const result = await createTransactionAction(null, leaseForm());
+    expect(result?.message).toBe("Ese contrato de alquiler no existe");
+    expect(writes).not.toHaveBeenCalled();
+  });
+  // R-MOV-10
+  it("rechaza un contrato de alquiler de otro inmueble", async () => {
+    selectResults.push([incomeCategory], [{ propertyId: "99999999-9999-4999-8999-999999999999" }]);
+    const result = await createTransactionAction(null, leaseForm());
+    expect(result?.message).toBe("El contrato de alquiler es de otro inmueble");
+    expect(writes).not.toHaveBeenCalled();
+  });
+  // R-MOV-44: con un gasto no se ofrece ni se acepta un contrato de alquiler.
+  it("rechaza un contrato de alquiler en un gasto", async () => {
+    selectResults.push([category]);
+    const result = await createTransactionAction(null, leaseForm({ kind: "expense" }));
+    expect(result?.message).toBe("Un gasto no se puede vincular a un contrato de alquiler");
+    expect(writes).not.toHaveBeenCalled();
+  });
+  // R-MOV-09: nunca los dos contratos a la vez.
+  it("rechaza serviceContractId junto con leaseId", async () => {
+    selectResults.push([incomeCategory], [{ propertyId: PROPERTY }]);
+    const result = await createTransactionAction(null, leaseForm({ serviceContractId: CONTRACT }));
+    expect(result?.message).toBe("Un movimiento no puede enlazar un contrato de servicio y uno de alquiler");
+    expect(writes).not.toHaveBeenCalled();
+  });
+  it("rechaza un leaseId que no es un identificador", async () => {
+    selectResults.push([incomeCategory]);
+    const result = await createTransactionAction(null, leaseForm({ leaseId: "no-es-uuid" }));
+    expect(result?.message).toBe("Ese contrato de alquiler no existe");
+    expect(writes).not.toHaveBeenCalled();
+  });
+  // R-MOV-43: con un contrato de servicio el movimiento se crea como siempre.
+  it("sin leaseId crea el movimiento enlazado al contrato de servicio", async () => {
+    selectResults.push([category], [{ propertyId: PROPERTY }]);
+    await expect(createTransactionAction(null, form())).rejects.toThrow("REDIRECT /movimientos");
+    expect(writes).toHaveBeenCalledWith("insert");
+  });
+});
+
 describe("confirmar una plantilla recurrente", () => {
   const TEMPLATE = "77777777-7777-4777-8777-777777777777";
   function confirmForm(): FormData {
