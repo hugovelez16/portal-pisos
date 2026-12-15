@@ -89,3 +89,27 @@ export async function countPropertyLeases(propertyId: string): Promise<{ total: 
     .where(and(own, gte(sql`coalesce(${lease.terminationDate}, ${lease.endDate})`, todayIso())));
   return { total: all?.total ?? 0, currentOrFuture: open?.total ?? 0 };
 }
+
+export type LeaseOption = { id: string; propertyId: string; label: string };
+
+function esDate(iso: string): string {
+  return iso.split("-").reverse().join("/");
+}
+
+/**
+ * R-MOV-42: contratos de alquiler del usuario para vincular desde el alta de un movimiento,
+ * vigentes, finalizados y rescindidos (R-MOV-11). Solo filas con `owner_id` de la sesion (ADR-0002).
+ */
+export async function listLeaseOptions(): Promise<LeaseOption[]> {
+  const actor = await requireUser();
+  const rows = await getDb()
+    .select()
+    .from(lease)
+    .where(eq(lease.ownerId, actor.id))
+    .orderBy(desc(lease.startDate), asc(lease.createdAt));
+  const tenants = await tenantsOfLeases(actor.id, rows.map((row) => row.id));
+  return rows.map((row) => {
+    const names = (tenants.get(row.id) ?? []).map((t) => t.name).join(", ") || "Sin inquilino";
+    return { id: row.id, propertyId: row.propertyId, label: `${names} (${esDate(row.startDate)} a ${esDate(row.terminationDate ?? row.endDate)})` };
+  });
+}

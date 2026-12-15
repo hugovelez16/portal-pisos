@@ -71,6 +71,7 @@ export default async function NewTransactionPage({
         properties={options.properties}
         categories={options.categories}
         contracts={options.contracts}
+        leases={options.leases}
         submitLabel="Guardar movimiento"
         cancelHref="/movimientos"
         hiddenFields={
