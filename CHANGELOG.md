@@ -5,6 +5,10 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ## [Unreleased]
 
+### Añadido
+
+- La lista de movimientos marca los gastos repercutidos al inquilino con "Repercutido X de Y" (suma de las líneas `passThrough` que los citan frente al importe del gasto) y un enlace al cobro, o a cada cobro si son varios; nuevo filtro "Repercusión: Sin repercutir" con los gastos de un contrato de servicio cuyo tipo repercute algún contrato de alquiler del inmueble y que ninguna línea cita; no hay datos nuevos, la marca se calcula al leer y borrar el cobro o el gasto la actualiza (`R-MOV-45` a `R-MOV-47`) (#250)
+
 ### Cambiado
 
 - Diseño de dominio de las estancias de precio total con cobros parciales (`R-EST-01` a `R-EST-11`), del vínculo a un contrato al crear un movimiento (`R-MOV-42` a `R-MOV-44`) y de los gastos repercutidos (`R-MOV-45` a `R-MOV-47`), con su spec en `docs/producto/2026-12-15-estancias-y-enlaces-design.md`; solo documentación, las issues 248, 249 y 250 siguen abiertas (#263)
