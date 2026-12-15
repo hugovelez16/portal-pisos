@@ -8,7 +8,7 @@ Las reglas generales están en [../AGENTS.md](../AGENTS.md).
 | [producto/vision.md](producto/vision.md) | Qué es, qué entra en v1 y qué no | Para entender el producto o decidir el alcance |
 | [producto/glosario.md](producto/glosario.md) | Término de negocio y su nombre en código | Siempre que nombres algo en código o en docs |
 | [producto/2026-11-14-modulos-y-recibos-design.md](producto/2026-11-14-modulos-y-recibos-design.md) | Diseño del sistema de módulos y del módulo Recibos | Tareas de módulos o de recibos |
-| [dominio/](dominio/) | Entidades, reglas con ID y casos límite | Tareas de dominio, diseño o código de una entidad. Solo el fichero de esa entidad. Registro, login y verificación del email: [dominio/acceso.md](dominio/acceso.md) |
+| [dominio/](dominio/) | Entidades, reglas con ID y casos límite | Tareas de dominio, diseño o código de una entidad. Solo el fichero de esa entidad. Registro, login y verificación del email: [dominio/acceso.md](dominio/acceso.md). Eliminación y exportación de la cuenta: [dominio/cuenta-datos.md](dominio/cuenta-datos.md) |
 | [dominio/modulo.md](dominio/modulo.md) y [dominio/recibo.md](dominio/recibo.md) | Reglas `R-MOD` del sistema de módulos y `R-RCB` del módulo Recibos | Tareas de módulos o de recibos |
 | [decisiones/](decisiones/) | ADRs: el porqué de cada decisión | Si dudas de una decisión o vas a cambiarla |
 | [arquitectura/capas.md](arquitectura/capas.md) | Capas del código y reglas de dependencia | Tareas de código (desde F3) |

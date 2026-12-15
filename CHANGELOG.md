@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Cambiado
 
+- Las reglas de eliminación y exportación de cuenta pasan de `docs/dominio/usuario.md` al nuevo `docs/dominio/cuenta-datos.md` sin cambiar sus IDs; `R-USR-25` y `R-USR-29` cubren ahora `user_module`, recibos y datos para recibos (R-MOD-25, R-RCB-28) (#209)
 - El CI decide qué ejecutar según los ficheros del PR: si solo cambian docs, skills, hooks o sus tests no corren lint, typecheck, tests unitarios ni e2e (Markdown y enlaces solo si cambia un `.md`); cualquier otro fichero cuenta como código de la app; además los tres workflows pasan de runner autoalojado a `ubuntu-latest` (#256)
 - Los skills del agente (`.claude/skills/*`) pueden invocarse desde el propio agente: se quita `disable-model-invocation` para encadenar triaje, trabajo de issues y entrega sin lanzar cada comando a mano (#255)
 

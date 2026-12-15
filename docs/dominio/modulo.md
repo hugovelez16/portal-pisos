@@ -133,7 +133,8 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
   cada módulo y qué cuentas están invitadas a cada beta. Nunca ve los datos
   que el usuario guarda dentro del módulo (ADR-0002).
 - **R-MOD-25.** Si se elimina una cuenta, se borran sus filas de
-  `user_module` y los datos de sus módulos con ella (R-USR-25).
+  `user_module` y los datos de sus módulos con ella (R-USR-25). Esos datos
+  entran también en la exportación de cuenta (R-USR-29).
 
 ## Casos límite
 

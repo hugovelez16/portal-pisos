@@ -87,45 +87,11 @@ Las reglas R-USR-01 a R-USR-09, R-USR-37, R-USR-38 y R-USR-48 a R-USR-53
 - **R-USR-39.** Bloquear exige un `banReason` no vacío. El bloqueo es
   indefinido: no se usa `banExpires` y dura hasta que el admin desbloquea.
 
-### Eliminación de la cuenta
+### Eliminación y exportación de la cuenta
 
-- **R-USR-24.** El usuario puede eliminar su propia cuenta desde la app
-  (D12), y el admin puede eliminar otras cuentas desde `/admin` (R-USR-36).
-- **R-USR-25.** Eliminar una cuenta borra la cuenta y todos sus datos:
-  inmuebles con sus contratos de servicio, contratos de alquiler,
-  movimientos y vínculos, más contactos, inquilinos, categorías y roles
-  propios, comentarios (R-COM-10) y sesiones. R-INM-14 no aplica (R-INM-27).
-- **R-USR-26.** Una vez ejecutada (R-USR-42 o R-USR-43), la eliminación es
-  definitiva: no se puede deshacer desde la app.
-- **R-USR-27.** Tras eliminar una cuenta, su `email` queda libre para un alta
-  nueva, que empieza sin datos.
-- **R-USR-28.** Eliminar una cuenta no afecta a los datos de ninguna otra.
-- **R-USR-40.** Para eliminar su cuenta, el usuario escribe su `email`; si no
-  coincide (sin distinguir mayúsculas), se rechaza.
-- **R-USR-41.** Al confirmar, `deletionScheduledAt` toma el momento actual
-  más 30 días y se cierran las sesiones de la cuenta. Iniciar sesión antes de
-  esa fecha cancela la eliminación y deja `deletionScheduledAt` vacío.
-- **R-USR-42.** Llegada `deletionScheduledAt` sin cancelar, se borra todo
-  según R-USR-25.
-  - Cómo se ejecuta (decisión del usuario, 2026-11-12): una tarea de la
-    propia app, registrada en `src/instrumentation.ts`, borra al arrancar y
-    cada hora las cuentas vencidas, con el mismo borrado que `/admin`
-    (R-USR-43). Sin cron ni contenedores nuevos; basta una sola instancia.
-  - Llegada la fecha, iniciar sesión ya no cancela ni deja entrar.
-- **R-USR-43.** La eliminación desde `/admin` es inmediata, sin plazo.
-- **R-USR-44.** Los datos borrados siguen en los backups hasta que esas
-  copias rotan según la retención de ADR-0009 (7 diarias y 4 semanales); no
-  se borran a mano de las copias. La política de privacidad lo explica.
-
-### Exportación de datos
-
-- **R-USR-29.** El usuario puede exportar todos sus datos desde la app (D12).
-- **R-USR-30.** La exportación contiene solo los datos del usuario de la
-  sesión (R-USR-13) e incluye sus datos de cuenta (`name`, `email`,
-  `createdAt`), nunca la contraseña.
-- **R-USR-31.** El admin no puede exportar los datos de otra cuenta.
-- **R-USR-45.** La exportación es un ZIP con un CSV por entidad, con el
-  formato de R-MOV-32: separador `;`, coma decimal y UTF-8 con BOM.
+Las reglas R-USR-24 a R-USR-31 y R-USR-40 a R-USR-45 (eliminar la cuenta
+y exportar los datos, también los de módulos y recibos) están en
+[cuenta-datos.md](cuenta-datos.md).
 
 ### Avisos de vencimiento
 
@@ -167,11 +133,6 @@ Los de registro y acceso están en [acceso.md](acceso.md).
 | Admin bloquea sin motivo | Se rechaza | R-USR-39 |
 | Admin bloquea o elimina a otro admin o a sí mismo | Se rechaza | R-USR-36 |
 | Cuenta bloqueada intenta entrar con Google | Se rechaza | R-USR-21 |
-| Eliminar la cuenta escribiendo otro email | Se rechaza | R-USR-40 |
-| Entrar 10 días después de pedir la eliminación | Se cancela; conserva sus datos | R-USR-41 |
-| Pasan 30 días sin entrar | Se borra todo, movimientos incluidos | R-USR-25, R-USR-42 |
-| Alta con el email de una cuenta eliminada | Se acepta, sin datos | R-USR-27 |
-| Exportar con otro `owner_id` en la petición | Exporta solo los datos de la sesión | R-USR-30 |
 | `expiryNoticeDays` = `5` o `200` | Se rechaza | R-USR-46 |
 | Primer acceso tras el registro | Se abre el tutorial | R-USR-65 |
 | Saltar con Esc; o "Ver tutorial" ya visto | No vuelve a salir solo; `tourSeenAt` no cambia | R-USR-66, R-USR-67 |
