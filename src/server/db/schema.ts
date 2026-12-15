@@ -311,7 +311,7 @@ export const serviceContract = pgTable(
     index("service_contract_contact_id_idx").on(table.contactId),
     check(
       "service_contract_type_check",
-      sql`${table.serviceType} in ('water', 'electricity', 'gas', 'tv', 'internet', 'insurance', 'community', 'other')`,
+      sql`${table.serviceType} in ('water', 'electricity', 'gas', 'tv', 'internet', 'insurance', 'community', 'propertyTax', 'other')`,
     ),
     check("service_contract_holder_check", sql`${table.holder} in ('owner', 'tenant', 'other')`),
     // R-SRV-25, R-SRV-26

@@ -19,6 +19,7 @@ export const SERVICE_TYPE_LABELS = {
   internet: "Internet",
   insurance: "Seguro",
   community: "Comunidad",
+  propertyTax: "IBI",
   other: "Otros",
 } as const;
 

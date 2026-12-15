@@ -27,6 +27,11 @@ describe("parseServiceContractForm", () => {
   it("rechaza un serviceType desconocido", () => {
     expect(parseServiceContractForm(form({ serviceType: "phone" })).ok).toBe(false);
   });
+  // R-SRV-07
+  it("acepta propertyTax como serviceType", () => {
+    const result = parseServiceContractForm(form({ serviceType: "propertyTax" }));
+    expect(result.ok && result.data.serviceType).toBe("propertyTax");
+  });
   // R-SRV-08
   it("rechaza un holder vacio o desconocido", () => {
     expect(parseServiceContractForm(form({ holder: "" })).ok).toBe(false);

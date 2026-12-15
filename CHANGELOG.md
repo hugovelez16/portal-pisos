@@ -7,6 +7,7 @@ y versionado [SemVer](https://semver.org/lang/es/). Ver `docs/flujo/git.md`.
 
 ### Añadido
 
+- IBI como tipo de servicio del inmueble: `propertyTax` se suma a los tipos de contrato de servicio (R-SRV-07) y a los suministros repercutibles al inquilino (R-ALQ-19), con etiqueta "IBI" en los formularios y en el asunto del recibo informal; la migración `0019` amplía el CHECK `service_contract_type_check` sin tocar datos (#251)
 - La lista de movimientos marca los gastos repercutidos al inquilino con "Repercutido X de Y" (suma de las líneas `passThrough` que los citan frente al importe del gasto) y un enlace al cobro, o a cada cobro si son varios; nuevo filtro "Repercusión: Sin repercutir" con los gastos de un contrato de servicio cuyo tipo repercute algún contrato de alquiler del inmueble y que ninguna línea cita; no hay datos nuevos, la marca se calcula al leer y borrar el cobro o el gasto la actualiza (`R-MOV-45` a `R-MOV-47`) (#250)
 
 ### Cambiado

@@ -1,0 +1,2 @@
+ALTER TABLE "service_contract" DROP CONSTRAINT "service_contract_type_check";--> statement-breakpoint
+ALTER TABLE "service_contract" ADD CONSTRAINT "service_contract_type_check" CHECK ("service_contract"."service_type" in ('water', 'electricity', 'gas', 'tv', 'internet', 'insurance', 'community', 'propertyTax', 'other'));

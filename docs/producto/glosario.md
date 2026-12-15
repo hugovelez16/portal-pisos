@@ -33,8 +33,8 @@ el mismo PR que lo introduce.
 | Retirados | `contactName` / `contactPhone` / `contactEmail` | Ya no existen en `ServiceContract`: los sustituye `contactId` (#50) |
 | Fecha de inicio (alta) / fin (baja) | `startDate` / `endDate` | Vigencia de `ServiceContract` y `Lease`, fechas sin hora |
 | Vigente | `isActive` | Contrato en vigor: servicio según R-SRV-16, alquiler según R-ALQ-13 |
-| Contrato de servicio | `ServiceContract` | Agua, luz, gas, TV, internet, seguro, comunidad u otro |
-| Tipo de servicio | `ServiceType` / `serviceType` | `water`, `electricity`, `gas`, `tv`, `internet`, `insurance`, `community`, `other`; campo de `ServiceContract` y `RentCollectionLine` |
+| Contrato de servicio | `ServiceContract` | Agua, luz, gas, TV, internet, seguro, comunidad, IBI u otro |
+| Tipo de servicio | `ServiceType` / `serviceType` | `water`, `electricity`, `gas`, `tv`, `internet`, `insurance`, `community`, `propertyTax`, `other`; campo de `ServiceContract` y `RentCollectionLine` |
 | Titular | `holder` | A nombre de quién está el contrato de servicio: `owner`, `tenant` u `other` |
 | Nombre del titular | `holderName` | Campo de `ServiceContract` si `holder` = `other` |
 | Proveedor | `provider` | Compañía, aseguradora o administrador de un contrato de servicio |

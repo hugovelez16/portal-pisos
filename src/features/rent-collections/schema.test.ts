@@ -31,6 +31,13 @@ describe("formulario de cobro", () => {
     expect(result.data.notes).toBeNull();
   });
 
+  // R-ALQ-19
+  it("acepta propertyTax como suministro de una linea y rechaza uno desconocido", () => {
+    const ok = parseCollectionForm(form({ ...valid, lineServiceType: ["propertyTax", "water"] }));
+    expect(ok.ok && ok.data.lines[0]?.serviceType).toBe("propertyTax");
+    expect(parseCollectionForm(form({ ...valid, lineServiceType: ["phone", "water"] })).ok).toBe(false);
+  });
+
   // R-MOV-07
   it("rechaza importes de 0, negativos o con mas de 2 decimales", () => {
     for (const bad of ["0", "-50", "10.555", "", "abc"]) {

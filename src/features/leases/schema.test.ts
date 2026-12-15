@@ -46,6 +46,12 @@ describe("parseLeaseForm", () => {
     expect(result.ok && result.data.depositCents).toBe(140000);
     expect(result.ok && result.data.passThroughServiceTypes).toEqual(["water", "gas"]);
   });
+  // R-ALQ-19
+  it("acepta propertyTax entre los suministros repercutidos y rechaza uno desconocido", () => {
+    const ok = parseLeaseForm(form({}, ["propertyTax", "water"]));
+    expect(ok.ok && ok.data.passThroughServiceTypes).toEqual(["propertyTax", "water"]);
+    expect(parseLeaseForm(form({}, ["phone"])).ok).toBe(false);
+  });
   // R-ALQ-02
   it("descarta owner_id", () => {
     const result = parseLeaseForm(form({ owner_id: "otro" }));
