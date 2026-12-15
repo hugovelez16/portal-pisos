@@ -15,6 +15,7 @@ jobs:
   # Todo lo que no necesita Postgres ni navegador, en un solo job: un solo
   # arranque del runner y una sola instalación de npm.
   calidad:
+    needs: cambios
     runs-on: [self-hosted, portal-pisos]
     timeout-minutes: 15
     steps:
@@ -23,25 +24,34 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Instalar dependencias
-        run: npm ci
+      # Los tests de hooks y estructura no usan dependencias: corren siempre.
       - name: Tests de hooks y estructura
         run: node --test 'tests/**/*.test.mjs'
       - name: Lint de Markdown
+        if: needs.cambios.outputs.md == 'true'
         run: npx --yes markdownlint-cli2@0.18.1
       - name: Enlaces relativos
+        if: needs.cambios.outputs.md == 'true'
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --offline --no-progress --config .github/lychee.toml '**/*.md'
           fail: true
+      - name: Instalar dependencias
+        if: needs.cambios.outputs.app == 'true'
+        run: npm ci
       - name: Lint
+        if: needs.cambios.outputs.app == 'true'
         run: npm run lint
       - name: Typecheck
+        if: needs.cambios.outputs.app == 'true'
         run: npm run typecheck
       - name: Tests unitarios
+        if: needs.cambios.outputs.app == 'true'
         run: npm test
 
   e2e:
+    needs: cambios
+    if: needs.cambios.outputs.app == 'true'
     runs-on: [self-hosted, portal-pisos]
     timeout-minutes: 15
     services:
@@ -112,31 +122,40 @@ jobs:
       - name: E2E
         run: npm run test:e2e
 
-  # Decide si hay que construir las imágenes. El job `docker` se salta (y un
-  # job saltado cuenta como superado) si el PR no toca nada que las afecte.
+  # Decide qué hay que ejecutar según los ficheros del PR. Falla cerrado: un
+  # fichero que no sea claramente de documentación, skills o hooks cuenta como
+  # código de la app. Un job saltado cuenta como superado.
   cambios:
     runs-on: [self-hosted, portal-pisos]
     timeout-minutes: 5
     outputs:
+      app: ${{ steps.filtro.outputs.app }}
+      md: ${{ steps.filtro.outputs.md }}
       docker: ${{ steps.filtro.outputs.docker }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - name: Detectar cambios que afectan a las imágenes
+      - name: Detectar qué cambia el PR
         id: filtro
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if git diff --name-only "${BASE_SHA}...${HEAD_SHA}" \
-            | grep -Eq '^(Dockerfile[^/]*|gateway/|deploy/|package\.json$|package-lock\.json$)'; then
-            echo "docker=true" >> "$GITHUB_OUTPUT"
-            echo "[INFO] Hay cambios en las imágenes: se construyen"
-          else
-            echo "docker=false" >> "$GITHUB_OUTPUT"
-            echo "[INFO] Sin cambios en las imágenes: se omite el build"
-          fi
+          git diff --name-only "${BASE_SHA}...${HEAD_SHA}" > cambiados.txt
+          # Ficheros que no afectan a la app: docs, skills y agentes de Claude,
+          # hooks de git y sus tests, plantillas de GitHub y scripts de flujo.
+          sin_app='^(docs/|\.claude/|\.githooks/|tests/(hooks|estructura)/|\.github/(ISSUE_TEMPLATE/|pull_request_template\.md)|scripts/|[^/]*\.md$)'
+          if grep -Evq "${sin_app}" cambiados.txt; then app=true; else app=false; fi
+          if grep -Eq '\.md$|^\.github/lychee\.toml$|^\.markdownlint' cambiados.txt; then md=true; else md=false; fi
+          if grep -Eq '^(Dockerfile[^/]*|gateway/|deploy/|package\.json$|package-lock\.json$)' cambiados.txt; then docker=true; else docker=false; fi
+          {
+            echo "app=${app}"
+            echo "md=${md}"
+            echo "docker=${docker}"
+          } >> "$GITHUB_OUTPUT"
+          echo "[INFO] app=${app} md=${md} docker=${docker}"
+          cat cambiados.txt
 
   # Misma matriz y mismo scope de caché que los workflows de deploy: lo que no
   # ha cambiado sale de la caché de buildx. Solo lee la caché, no la escribe.
