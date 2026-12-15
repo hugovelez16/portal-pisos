@@ -330,3 +330,85 @@ test("la fila de la lista de movimientos abre el detalle con clic y con teclado"
   await page.getByRole("link", { name: /Duplicar Luz/ }).click();
   await expect(page).toHaveURL(/\/movimientos\/nuevo\?duplicar=/);
 });
+
+// R-MOV-42, R-MOV-43, R-MOV-44, R-MOV-09, R-MOV-15
+test("el alta vincula el movimiento a un contrato del inmueble y abre el cobro con uno de alquiler", async ({ page }) => {
+  await newUser(page, "vincular");
+  const path = await newProperty(page, "Piso Vinculo");
+  await newProperty(page, "Piso Sin Contratos");
+  const day = (offset: number) => {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    return date.toLocaleDateString("sv-SE");
+  };
+
+  await page.goto("/inquilinos/nuevo", { waitUntil: "networkidle" });
+  await page.getByLabel("Nombre y apellidos").fill("Ana Vinculo");
+  await page.getByRole("button", { name: "Guardar inquilino" }).click();
+  await expect(page).toHaveURL(/\/inquilinos$/);
+  // Contrato ya finalizado: tambien se ofrece (R-MOV-11).
+  await page.goto(`${path}/alquiler/nuevo`, { waitUntil: "networkidle" });
+  await page.getByLabel("Ana Vinculo", { exact: true }).check();
+  await page.getByLabel("Fecha de inicio").fill(day(-400));
+  await page.getByLabel("Fecha de fin").fill(day(-30));
+  await page.getByLabel("Renta mensual (€)").fill("700");
+  await page.getByRole("button", { name: "Guardar contrato" }).click();
+  await expect(page).toHaveURL(/pestana=alquiler$/);
+  await page.goto(`${path}?pestana=servicios`, { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Añadir contrato de servicio" }).first().click();
+  await chooseOption(page.getByLabel("Tipo de servicio"), "Luz");
+  await page.getByLabel("Proveedor").fill("Endesa");
+  await page.getByRole("button", { name: "Guardar contrato" }).click();
+  await expect(page).toHaveURL(/pestana=servicios/);
+
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  const link = page.getByLabel("Vincular a (opcional)");
+  await fillTransaction(page, { kind: "Ingreso", amount: "700", date: "2026-11-05", property: "Piso Vinculo", category: "Alquiler" });
+  await page.getByLabel("Notas").fill("Pago de noviembre");
+  const withIncome = await optionTexts(link);
+  expect(withIncome.some((t) => t.startsWith("Servicio: Luz - Endesa"))).toBe(true);
+  expect(withIncome.some((t) => t.startsWith("Alquiler: Ana Vinculo"))).toBe(true);
+
+  // R-MOV-42: al cambiar de inmueble el selector se vacia y solo ofrece los de ese inmueble.
+  await chooseOption(link, /^Alquiler: Ana Vinculo/);
+  await chooseOption(page.getByLabel("Inmueble"), "Piso Sin Contratos");
+  await expect(link).toHaveText(/Sin vincular/);
+  expect(await optionTexts(link)).toHaveLength(0);
+  await chooseOption(page.getByLabel("Inmueble"), "Piso Vinculo");
+
+  // R-MOV-44: con un gasto no se ofrecen contratos de alquiler.
+  await page.getByText("Gasto", { exact: true }).first().click();
+  const withExpense = await optionTexts(link);
+  expect(withExpense.some((t) => t.startsWith("Alquiler:"))).toBe(false);
+  expect(withExpense.some((t) => t.startsWith("Servicio: Luz - Endesa"))).toBe(true);
+
+  // R-MOV-44, R-MOV-15: el contrato de alquiler abre el cobro con fecha y notas, sin crear el ingreso.
+  await page.getByText("Ingreso", { exact: true }).first().click();
+  await chooseOption(page.getByLabel("Categoría"), "Alquiler");
+  await chooseOption(link, /^Alquiler: Ana Vinculo/);
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page).toHaveURL(/\/alquiler\/[0-9a-f-]{36}\/cobro\/nuevo\?fecha=2026-11-05/);
+  await expect(page.getByLabel("Fecha")).toHaveValue("2026-11-05");
+  await expect(page.getByLabel("Notas")).toHaveValue("Pago de noviembre");
+  await page.goto("/movimientos", { waitUntil: "networkidle" });
+  await expect(page.getByText("700,00 €")).toHaveCount(0);
+
+  // R-MOV-43: con un contrato de servicio el gasto se crea enlazado.
+  await page.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await fillTransaction(page, { kind: "Gasto", amount: "33", date: "2026-11-06", property: "Piso Vinculo", category: "Luz" });
+  await chooseOption(page.getByLabel("Vincular a (opcional)"), /^Servicio: Luz - Endesa/);
+  await page.getByRole("button", { name: "Guardar movimiento" }).click();
+  await expect(page).toHaveURL(/\/movimientos$/);
+  await expect(page.getByText("-33,00 €")).toBeVisible();
+
+  // R-MOV-03, ADR-0002: los contratos de otro usuario no se ofrecen.
+  const intruderContext = await page.context().browser()!.newContext();
+  const intruder = await intruderContext.newPage();
+  await newUser(intruder, "intruso-vinculo");
+  await newProperty(intruder, "Piso Intruso");
+  await intruder.goto("/movimientos/nuevo", { waitUntil: "networkidle" });
+  await chooseOption(intruder.getByLabel("Inmueble"), "Piso Intruso");
+  await intruder.getByText("Ingreso", { exact: true }).first().click();
+  expect(await optionTexts(intruder.getByLabel("Vincular a (opcional)"))).toHaveLength(0);
+  await intruderContext.close();
+});

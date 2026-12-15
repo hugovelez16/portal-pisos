@@ -19,6 +19,8 @@ export type FormValues = {
   amount: string;
   categoryId: string;
   serviceContractId: string;
+  /** R-MOV-42: contrato de alquiler elegido en el alta (no forma parte del esquema). */
+  leaseId?: string;
   links: string;
   notes: string;
 };
@@ -27,6 +29,9 @@ type Option = { id: string; label: string };
 type CategoryOption = Option & { kind: "income" | "expense" };
 type ContractOption = Option & { propertyId: string };
 
+const SERVICE_PREFIX = "service:";
+const LEASE_PREFIX = "lease:";
+
 type Props = {
   action: (state: TransactionFormState, formData: FormData) => Promise<TransactionFormState>;
   initial: FormValues;
@@ -34,6 +39,8 @@ type Props = {
   categories: CategoryOption[];
   /** R-MOV-09, R-MOV-10: contratos de servicio que se pueden enlazar (se filtran por inmueble). */
   contracts?: ContractOption[];
+  /** R-MOV-42: si se da (alta), el selector "Vincular a" ofrece tambien contratos de alquiler. */
+  leases?: ContractOption[];
   submitLabel: string;
   cancelHref: string;
   /** Alta rapida: solo los campos obligatorios. */
@@ -56,6 +63,7 @@ export function TransactionForm({
   properties,
   categories,
   contracts = [],
+  leases,
   submitLabel,
   cancelHref,
   compact,
@@ -68,7 +76,16 @@ export function TransactionForm({
   const [propertyId, setPropertyId] = useState(values.propertyId);
   const visiblePropertyId = state?.values?.propertyId ?? propertyId;
   const contractOptions = contracts.filter((c) => c.propertyId === visiblePropertyId);
+  const initialLink = values.leaseId ? `${LEASE_PREFIX}${values.leaseId}` : values.serviceContractId ? `${SERVICE_PREFIX}${values.serviceContractId}` : "";
+  const [link, setLink] = useState(initialLink);
   const visibleKind = state?.values?.kind ? (state.values.kind as "income" | "expense") : kind;
+  // R-MOV-42, R-MOV-44: contratos del inmueble elegido; los de alquiler solo con un ingreso.
+  // Si lo elegido deja de ser ofrecido (otro inmueble u otro tipo), el selector se vacia.
+  const linkOptions = [
+    ...contractOptions.map((c) => ({ value: `${SERVICE_PREFIX}${c.id}`, label: `Servicio: ${c.label}` })),
+    ...(visibleKind === "income" ? (leases ?? []).filter((l) => l.propertyId === visiblePropertyId).map((l) => ({ value: `${LEASE_PREFIX}${l.id}`, label: `Alquiler: ${l.label}` })) : []),
+  ];
+  const selectedLink = linkOptions.some((o) => o.value === link) ? link : "";
   const options = categories.filter((c) => c.kind === visibleKind || c.id === values.categoryId);
   const errorCount = Object.keys(errors).length;
   // React reinicia el formulario tras cada action; remontar los select hace que tomen lo escrito.
@@ -164,18 +181,40 @@ export function TransactionForm({
 
       {compact ? null : (
         <>
-          <Field id={id("serviceContractId")} label="Contrato de servicio" optional error={errors.serviceContractId}>
-            <Select
-              key={`${visiblePropertyId}-${stateKey}`}
-              id={id("serviceContractId")}
-              name="serviceContractId"
-              placeholder="Sin contrato"
-              defaultValue={contractOptions.some((c) => c.id === values.serviceContractId) ? values.serviceContractId : ""}
-              options={contractOptions.map((c) => ({ value: c.id, label: c.label }))}
-              aria-invalid={errors.serviceContractId ? true : undefined}
-              aria-describedby={errors.serviceContractId ? id("serviceContractId-error") : undefined}
-            />
-          </Field>
+          {leases ? (
+            <Field
+              id={id("link")}
+              label="Vincular a"
+              optional
+              error={errors.serviceContractId}
+              hint={selectedLink.startsWith(LEASE_PREFIX) ? "Al guardar se abre el cobro de este contrato con la fecha y las notas." : undefined}
+            >
+              <Select
+                id={id("link")}
+                placeholder="Sin vincular"
+                value={selectedLink}
+                onValueChange={setLink}
+                options={linkOptions}
+                aria-invalid={errors.serviceContractId ? true : undefined}
+                aria-describedby={errors.serviceContractId ? id("link-error") : undefined}
+              />
+              <input type="hidden" name="serviceContractId" value={selectedLink.startsWith(SERVICE_PREFIX) ? selectedLink.slice(SERVICE_PREFIX.length) : ""} />
+              <input type="hidden" name="leaseId" value={selectedLink.startsWith(LEASE_PREFIX) ? selectedLink.slice(LEASE_PREFIX.length) : ""} />
+            </Field>
+          ) : (
+            <Field id={id("serviceContractId")} label="Contrato de servicio" optional error={errors.serviceContractId}>
+              <Select
+                key={`${visiblePropertyId}-${stateKey}`}
+                id={id("serviceContractId")}
+                name="serviceContractId"
+                placeholder="Sin contrato"
+                defaultValue={contractOptions.some((c) => c.id === values.serviceContractId) ? values.serviceContractId : ""}
+                options={contractOptions.map((c) => ({ value: c.id, label: c.label }))}
+                aria-invalid={errors.serviceContractId ? true : undefined}
+                aria-describedby={errors.serviceContractId ? id("serviceContractId-error") : undefined}
+              />
+            </Field>
+          )}
           <LinksField defaultValue={values.links} error={errors.links} />
           <Field id={id("notes")} label="Notas" optional>
             <Textarea id={id("notes")} name="notes" rows={3} defaultValue={values.notes} />

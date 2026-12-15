@@ -2,13 +2,14 @@
 
 import { and, eq, isNull, or } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { withEvent } from "@/lib/posthog";
 import { categoryMatchesKind, type Kind } from "@/domain/category";
 import { validateContractLink } from "@/domain/service-contract";
 import { canModifyTransactions } from "@/domain/transaction";
 import { requireUser } from "@/server/auth/authorization";
 import { getDb } from "@/server/db/client";
-import { category, serviceContract, transaction } from "@/server/db/schema";
+import { category, lease, serviceContract, transaction } from "@/server/db/schema";
 import { parseOccurrenceFields } from "@/features/recurring/schema";
 import { claimOccurrence } from "@/features/recurring/state";
 import { todayInSpain } from "./options";
@@ -25,7 +26,36 @@ export type TransactionFormState = {
 const ARCHIVED_MESSAGE = "El inmueble está archivado: desarchívalo para cambiar sus movimientos";
 
 function fail(formData: FormData, extra: NonNullable<TransactionFormState>): TransactionFormState {
-  return { ...extra, values: formValues(formData) };
+  const leaseId = formData.get("leaseId");
+  return { ...extra, values: { ...formValues(formData), ...(typeof leaseId === "string" && leaseId ? { leaseId } : {}) } };
+}
+
+/** R-MOV-42: el contrato de alquiler elegido en el alta; `leaseId` no forma parte de `transactionSchema`. */
+function readLeaseId(formData: FormData): string | null {
+  const value = formData.get("leaseId");
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+}
+
+/**
+ * R-MOV-44, R-MOV-03, R-MOV-10: un contrato de alquiler solo se vincula en un ingreso y debe ser
+ * del usuario y del mismo inmueble; un contrato ajeno se trata como inexistente.
+ */
+async function checkLease(
+  actorId: string,
+  data: { propertyId: string; kind: Kind },
+  leaseId: string,
+): Promise<{ message: string } | null> {
+  if (data.kind !== "income") return { message: "Un gasto no se puede vincular a un contrato de alquiler" };
+  const missing = { message: "Ese contrato de alquiler no existe" };
+  if (!z.uuid().safeParse(leaseId).success) return missing;
+  const [row] = await getDb()
+    .select({ propertyId: lease.propertyId })
+    .from(lease)
+    .where(and(eq(lease.id, leaseId), eq(lease.ownerId, actorId)))
+    .limit(1);
+  if (!row) return missing;
+  if (row.propertyId !== data.propertyId) return { message: "El contrato de alquiler es de otro inmueble" };
+  return null;
 }
 
 /**
@@ -88,8 +118,18 @@ export async function createTransactionAction(_prev: TransactionFormState, formD
   const actor = await requireUser();
   const parsed = parseTransactionForm(formData);
   if (!parsed.ok) return fail(formData, { fieldErrors: parsed.fieldErrors });
-  const problem = await checkReferences(actor.id, parsed.data);
+  const leaseId = readLeaseId(formData);
+  const problem = await checkReferences(actor.id, parsed.data, undefined, leaseId);
   if (problem) return fail(formData, problem);
+
+  // R-MOV-44, R-MOV-15: con un contrato de alquiler no se crea nada aqui; el cobro lo crea con sus lineas.
+  if (leaseId !== null) {
+    const leaseProblem = await checkLease(actor.id, parsed.data, leaseId);
+    if (leaseProblem) return fail(formData, leaseProblem);
+    const query = new URLSearchParams({ fecha: parsed.data.date });
+    if (parsed.data.notes) query.set("notas", parsed.data.notes);
+    redirect(`/inmuebles/${parsed.data.propertyId}/alquiler/${leaseId}/cobro/nuevo?${query}`);
+  }
 
   const { amount, ...rest } = parsed.data;
   const values = { ...rest, amountCents: amount, ownerId: actor.id };
