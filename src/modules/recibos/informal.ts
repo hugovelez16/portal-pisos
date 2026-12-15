@@ -11,6 +11,7 @@ const PASS_THROUGH_NAMES: Record<string, { name: string; feminine: boolean }> = 
   internet: { name: "internet", feminine: false },
   insurance: { name: "seguro", feminine: false },
   community: { name: "comunidad", feminine: true },
+  propertyTax: { name: "IBI", feminine: false },
   other: { name: "otros", feminine: false },
 };
 

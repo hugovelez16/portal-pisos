@@ -54,7 +54,7 @@ Cada regla es una frase verificable. El código y los tests citan su ID.
 
 - **R-SRV-07.** `serviceType` es uno de: `water` (agua), `electricity` (luz),
   `gas` (gas), `tv` (TV), `internet` (internet), `insurance` (seguro),
-  `community` (comunidad) u `other` (otro). Cualquier otro valor se rechaza.
+  `community` (comunidad), `propertyTax` (IBI) u `other` (otro). Cualquier otro valor se rechaza.
 - **R-SRV-08.** `holder` es uno de: `owner` (el propietario), `tenant` (el
   inquilino) u `other` (otra persona). Cualquier otro valor se rechaza.
 - **R-SRV-09.** Los campos de texto se guardan sin espacios en blanco al

@@ -134,6 +134,13 @@
       "when": 1794684626053,
       "tag": "0018_fantastic_blacklash",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797359530776,
+      "tag": "0019_petite_black_tarantula",
+      "breakpoints": true
     }
   ]
 }

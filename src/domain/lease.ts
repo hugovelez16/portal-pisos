@@ -6,7 +6,7 @@ import { canEditProperty } from "./property";
 import { parseAmountToCents } from "./transaction";
 
 /** R-ALQ-19: tipos de servicio (glosario `ServiceType`). */
-export const SERVICE_TYPES = ["water", "electricity", "gas", "tv", "internet", "insurance", "community", "other"] as const;
+export const SERVICE_TYPES = ["water", "electricity", "gas", "tv", "internet", "insurance", "community", "propertyTax", "other"] as const;
 export type ServiceType = (typeof SERVICE_TYPES)[number];
 
 type Dates = { startDate: string; endDate: string; terminationDate: string | null };
