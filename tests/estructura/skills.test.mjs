@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const dirSkills = join(raiz, '.claude/skills');
 
-const CON_INVOCACION_DESACTIVADA = [
+const SKILLS = [
   'issue-triage',
   'issue-start',
   'issue-work',
@@ -18,7 +18,7 @@ const CON_INVOCACION_DESACTIVADA = [
   'workspace-dev',
   'workspace-clean',
 ];
-const ESPERADAS = ['issue-create', ...CON_INVOCACION_DESACTIVADA].sort();
+const ESPERADAS = ['issue-create', ...SKILLS].sort();
 
 function frontmatter(texto) {
   const m = texto.match(/^---\n([\s\S]*?)\n---\n/);
@@ -48,8 +48,7 @@ for (const nombre of ESPERADAS) {
     const lineas = texto.trimEnd().split('\n').length;
     const maximo = nombre === 'issue-work' ? 190 : 120;
     assert.ok(lineas <= maximo, `${nombre} tiene ${lineas} lineas`);
-    const desactivada = fm['disable-model-invocation'] === 'true';
-    assert.equal(desactivada, CON_INVOCACION_DESACTIVADA.includes(nombre));
+    assert.equal(fm['disable-model-invocation'], undefined, 'el agente debe poder invocarla');
   });
 }
 

@@ -1,7 +1,6 @@
 ---
 name: smart-commit
 description: Audita el estado de git, propone commits atómicos en español (Conventional Commits) y los ejecuta solo tras la confirmación del usuario. Usar con "/smart-commit".
-disable-model-invocation: true
 ---
 
 # smart-commit
