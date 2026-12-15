@@ -72,10 +72,10 @@ test("alta, enlace de un gasto, baja y borrado rechazado de un contrato de servi
   await page.getByLabel("Importe (€)").fill("45,10");
   await page.getByLabel("Fecha").fill("2026-11-01");
   await chooseOption(page.getByLabel("Inmueble"), "Otro piso");
-  expect((await optionTexts(page.getByLabel("Contrato de servicio (opcional)"))).filter((t) => t.includes("Iberdrola"))).toHaveLength(0);
+  expect((await optionTexts(page.getByLabel("Vincular a (opcional)"))).filter((t) => t.includes("Iberdrola"))).toHaveLength(0);
   await chooseOption(page.getByLabel("Inmueble"), "Piso Servicios");
   await chooseOption(page.getByLabel("Categoría"), /Luz/);
-  await chooseOption(page.getByLabel("Contrato de servicio (opcional)"), "Luz - Iberdrola");
+  await chooseOption(page.getByLabel("Vincular a (opcional)"), "Servicio: Luz - Iberdrola");
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
 

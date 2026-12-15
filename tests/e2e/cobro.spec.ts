@@ -66,7 +66,7 @@ async function newExpense(page: Page, v: { amount: string; date: string; propert
   await page.getByLabel("Fecha").fill(v.date);
   await chooseOption(page.getByLabel("Inmueble"), v.property);
   await chooseOption(page.getByLabel("Categoría"), v.category);
-  if (v.contract) await chooseOption(page.getByLabel("Contrato de servicio (opcional)"), v.contract);
+  if (v.contract) await chooseOption(page.getByLabel("Vincular a (opcional)"), `Servicio: ${v.contract}`);
   await page.getByRole("button", { name: "Guardar movimiento" }).click();
   await expect(page).toHaveURL(/\/movimientos$/);
 }
